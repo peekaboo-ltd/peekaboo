@@ -100,7 +100,7 @@ Third-party provider adapters (one folder each):
 - `cloudinary/` — media uploads / watermarking (`cloudinary.service.ts`).
 
 ### `src/locations/`
-Location search abstraction with pluggable providers: `googlePlaces.provider.ts`, `mapboxGeocode.provider.ts`, plus `locationSearch.facade.ts` and `parseCompositePlaceId.ts`. Provider is chosen by `MAPS_PROVIDER` (google | mapbox).
+Google Places API (New) pickup search uses `googlePlaces.provider.ts`, `locationSearch.facade.ts`, and `parseCompositePlaceId.ts`.
 
 ### `src/middlewares/`
 Express middlewares: `auth.middleware.ts` (JWT), `authorize.middleware.ts` (roles), `auditContext.middleware.ts` (AsyncLocalStorage user context for audit logs), `errors.middleware.ts`, `upload.middleware.ts` (multer).

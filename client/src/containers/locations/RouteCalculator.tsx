@@ -11,7 +11,7 @@ const RouteCalculator = ({
   onRouteCalculated: (distance: number, duration: number) => void;
 }) => {
   // Callers pass an inline callback; holding it in a ref keeps a re-render
-  // from re-requesting the same route (each request is billable on Mapbox).
+  // from re-requesting the same route (each request is billable).
   const onRouteCalculatedRef = useRef(onRouteCalculated);
   useEffect(() => {
     onRouteCalculatedRef.current = onRouteCalculated;

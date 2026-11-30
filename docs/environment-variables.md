@@ -119,9 +119,7 @@ Smoke test: `npm run mvend:smoke-test` (balance only) or `npm run mvend:smoke-te
 
 | Variable | Default | Required | Purpose & behavior | Read at |
 | --- | --- | --- | --- | --- |
-| `MAPS_PROVIDER` | `google` | Optional | Location search provider: `google` or `mapbox`. | `locationSearch.facade.ts:12`, `locationSearchSession.service.ts:27` |
-| `GOOGLE_MAPS_API_KEY` | — | Only if `MAPS_PROVIDER=google` | Google Places key for pickup-location search (WhatsApp Flows) and distance calculations. | `locationSearch.facade.ts:23,61` |
-| `MAPBOX_ACCESS_TOKEN` | — | Only if `MAPS_PROVIDER=mapbox` | Mapbox access token used when `MAPS_PROVIDER=mapbox`. | `locationSearch.facade.ts:16,54` |
+| `GOOGLE_MAPS_API_KEY` | — | Yes, for route quotes and WhatsApp pickup search | Google key with billing, Routes API, and Places API (New) enabled. | `personalDeliveryQuote.service.ts`, `googlePlaces.provider.ts` |
 | `DEFAULT_COUNTRY` | `RW` | Optional | Country code bias for location search results. | `locationSearch.facade.ts:37` |
 | `DEFAULT_CITY` | `Kigali` | Optional | City bias for location search results. | `locationSearch.facade.ts:38` |
 | `MAX_LOCATION_SUGGESTIONS` | `5` | Optional | Max autocomplete suggestions returned. | `locationSearch.facade.ts:34` |
@@ -180,8 +178,8 @@ Vite only exposes variables prefixed with `VITE_` to the browser; they are read 
 | Variable | Default | Required | Purpose & behavior | Read at |
 | --- | --- | --- | --- | --- |
 | `VITE_API_BASE_URL` | `http://localhost:8080/api/v1` | Yes (outside local dev) | Base URL of the backend API. Every axios request targets this. | `constants/environments.constants.ts:5` |
-| `VITE_MAP_STYLE_URL` | `https://tiles.openfreemap.org/styles/positron` | Optional | MapLibre style URL for every map. The default (OpenFreeMap) needs no key. | `constants/environments.constants.ts` |
-| `VITE_MAPBOX_ACCESS_TOKEN` | — | Yes, for place search | Public Mapbox token (`pk.…`). Used for place search and reverse lookups (Search Box API) and road routing (Directions API). Without it, search shows "Maps failed to load" and distance/ETA fall back to straight-line estimates. Restrict it by URL in the Mapbox account. | `constants/environments.constants.ts`, `utils/mapboxSearch.util.ts`, `utils/routing.util.ts` |
+| `VITE_GOOGLE_MAPS_API_KEY` | — | Yes, for maps | Google browser key with billing, Maps JavaScript API, Places API (New), Geocoding API, and Routes API enabled. | `constants/environments.constants.ts` |
+| `VITE_GOOGLE_MAPS_MAP_ID` | `DEMO_MAP_ID` | Optional | Map ID used for maps with advanced markers. | `constants/environments.constants.ts` |
 | `VITE_INACTIVITY_TIMEOUT` | `5` | Optional | Session inactivity timeout in **minutes** before the session-expired modal fires. | `constants/environments.constants.ts:7` |
 | `VITE_NODE_ENVIRONMENT` | falls back to Vite `MODE` | Optional | Overrides the client's detected `NODE_ENVIRONMENT` label. | `constants/environments.constants.ts` |
 | `VITE_PAYMENT_MODE` | `simulate` (non-production Vite MODE) / `live` (production) | Optional | UI payment mode aligned with server: `simulate`, `dev_price`, or `live`. Drives checkout disclaimers (`isPaymentSimulation` / `isDevPrice`). | `constants/environments.constants.ts` |

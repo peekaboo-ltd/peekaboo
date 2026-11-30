@@ -6,118 +6,91 @@ import {
   LocationSuggestion,
 } from "./locationSearch.types";
 
-const PLACES_AUTOCOMPLETE_URL =
-  "https://maps.googleapis.com/maps/api/place/autocomplete/json";
-const DETAILS_URL = "https://maps.googleapis.com/maps/api/place/details/json";
+const PLACES_URL = "https://places.googleapis.com/v1/places";
 
-/** Approximate Kigali center for location bias */
-const KIGALI_LAT = -1.9441;
-const KIGALI_LNG = 30.0619;
+interface PlacePrediction {
+  placeId: string;
+  text: { text: string };
+  structuredFormat?: {
+    mainText: { text: string };
+    secondaryText?: { text: string };
+  };
+}
+
+interface PlaceDetails {
+  displayName?: { text: string };
+  formattedAddress?: string;
+  location?: { latitude: number; longitude: number };
+}
 
 export class GooglePlacesProvider implements LocationSearchProvider {
   constructor(private readonly apiKey: string) {}
 
   async search(input: LocationSearchInput): Promise<LocationSuggestion[]> {
-    const limit = input.limit ?? 5;
     try {
-      const { data } = await axios.get(PLACES_AUTOCOMPLETE_URL, {
-        params: {
+      const { data } = await axios.post<{ suggestions?: { placePrediction?: PlacePrediction }[] }>(
+        `${PLACES_URL}:autocomplete`,
+        {
           input: input.query,
-          key: this.apiKey,
-          components: input.country
-            ? `country:${String(input.country).toLowerCase()}`
-            : "country:rw",
-          location: `${KIGALI_LAT},${KIGALI_LNG}`,
-          radius: 50000,
-          strictbounds: false,
+          includedRegionCodes: [(input.country || "RW").toLowerCase()],
+          locationBias: {
+            circle: { center: { latitude: -1.9441, longitude: 30.0619 }, radius: 50000 },
+          },
         },
-        timeout: 10000,
-      });
-
-      if (data.status === "ZERO_RESULTS") {
-        return [];
-      }
-
-      if (data.status !== "OK") {
-        logger.warn(
-          `Google Places Autocomplete status=${data.status} ${data.error_message || ""}`,
-        );
-        throw new Error("maps_provider_error");
-      }
-
-      const predictions: Array<{
-        place_id: string;
-        description: string;
-        structured_formatting?: {
-          main_text?: string;
-          secondary_text?: string;
-        };
-      }> = data.predictions || [];
-
-      return predictions.slice(0, limit).map((p) => ({
-        id: `google:${p.place_id}`,
-        title:
-          p.structured_formatting?.main_text ||
-          p.description.split(",")[0]?.trim() ||
-          p.description,
-        description: p.structured_formatting?.secondary_text || p.description,
-        provider: "google",
-        providerPlaceId: p.place_id,
-        raw: p,
-      }));
+        {
+          headers: {
+            "X-Goog-Api-Key": this.apiKey,
+            "X-Goog-FieldMask": "suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat",
+          },
+          timeout: 10000,
+        },
+      );
+      return (data.suggestions ?? [])
+        .flatMap(({ placePrediction }) => placePrediction ? [placePrediction] : [])
+        .slice(0, input.limit ?? 5)
+        .map((prediction) => ({
+          id: `google:${prediction.placeId}`,
+          title: prediction.structuredFormat?.mainText.text || prediction.text.text,
+          description: prediction.structuredFormat?.secondaryText?.text || prediction.text.text,
+          provider: "google",
+          providerPlaceId: prediction.placeId,
+          raw: prediction,
+        }));
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        logger.warn("Google Places Autocomplete request failed", {
-          message: error.message,
-        });
-      } else {
-        logger.warn("Google Places Autocomplete failed", { error });
-      }
-      throw error;
+      logger.warn("Google Places Autocomplete request failed", {
+        status: axios.isAxiosError(error) ? error.response?.status : undefined,
+      });
+      throw new Error("maps_provider_error");
     }
   }
 
   async resolvePlace(providerPlaceId: string): Promise<LocationSuggestion> {
     try {
-      const { data } = await axios.get(DETAILS_URL, {
-        params: {
-          place_id: providerPlaceId,
-          key: this.apiKey,
-          fields: "geometry,name,formatted_address",
+      const { data } = await axios.get<PlaceDetails>(
+        `${PLACES_URL}/${encodeURIComponent(providerPlaceId)}`,
+        {
+          headers: {
+            "X-Goog-Api-Key": this.apiKey,
+            "X-Goog-FieldMask": "location,displayName,formattedAddress",
+          },
+          timeout: 10000,
         },
-        timeout: 10000,
-      });
-
-      if (data.status !== "OK" || !data.result) {
-        logger.warn("Google Place Details non-OK status", {
-          status: data.status,
-        });
-        throw new Error("maps_provider_error");
-      }
-
-      const r = data.result;
-      const lat = r.geometry?.location?.lat;
-      const lng = r.geometry?.location?.lng;
-
+      );
       return {
         id: `google:${providerPlaceId}`,
-        title: r.name || r.formatted_address || "Selected place",
-        description: r.formatted_address,
+        title: data.displayName?.text || data.formattedAddress || "Selected place",
+        description: data.formattedAddress,
         provider: "google",
         providerPlaceId,
-        latitude: typeof lat === "number" ? lat : undefined,
-        longitude: typeof lng === "number" ? lng : undefined,
-        raw: r,
+        latitude: data.location?.latitude,
+        longitude: data.location?.longitude,
+        raw: data,
       };
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        logger.warn("Google Place Details request failed", {
-          message: error.message,
-        });
-      } else {
-        logger.warn("Google Place Details failed", { error });
-      }
-      throw error;
+      logger.warn("Google Place Details request failed", {
+        status: axios.isAxiosError(error) ? error.response?.status : undefined,
+      });
+      throw new Error("maps_provider_error");
     }
   }
 }

@@ -1,4 +1,4 @@
-export type MapsProviderName = "google" | "mapbox";
+export type MapsProviderName = "google";
 
 export type LocationSuggestion = {
   id: string;

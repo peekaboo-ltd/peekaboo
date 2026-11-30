@@ -1,9 +1,10 @@
-import { ENVIRONMENTS } from '@/constants/environments.constants';
-import type { LatLng } from '@/components/maps/mapGl';
+import { loadGoogleMapsLibrary } from '@/utils/googleMapsApi.util';
 import {
   calculateHaversineDistance,
   estimateTwoWheelerTime,
 } from '@/utils/locations.util';
+
+type LatLng = google.maps.LatLngLiteral;
 
 export interface DrivingRoute {
   distanceKm: number;
@@ -28,54 +29,33 @@ const straightLineRoute = (from: LatLng, to: LatLng): DrivingRoute => {
   };
 };
 
-interface MapboxDirectionsResponse {
-  routes?: {
-    distance: number;
-    duration: number;
-    geometry: { coordinates: [number, number][] };
-  }[];
-}
-
-/**
- * Road route between two points. Uses the Mapbox Directions API when
- * VITE_MAPBOX_ACCESS_TOKEN is set, and otherwise (or on any failure) returns a
- * straight-line estimate, so callers always get numbers to show.
- */
 export const fetchDrivingRoute = async (
   from: LatLng,
   to: LatLng,
   signal?: AbortSignal,
 ): Promise<DrivingRoute> => {
-  const token = ENVIRONMENTS.MAPBOX_ACCESS_TOKEN;
-  if (!token) return straightLineRoute(from, to);
-
   try {
-    const coordinates = `${from.lng},${from.lat};${to.lng},${to.lat}`;
-    const parameters = new URLSearchParams({
-      geometries: 'geojson',
-      overview: 'full',
-      access_token: token,
+    const { Route } = await loadGoogleMapsLibrary('routes');
+    signal?.throwIfAborted();
+    const { routes } = await Route.computeRoutes({
+      origin: from,
+      destination: to,
+      travelMode: 'DRIVING',
+      fields: ['distanceMeters', 'durationMillis', 'path'],
     });
-    const response = await fetch(
-      `https://api.mapbox.com/directions/v5/mapbox/driving/${coordinates}?${parameters.toString()}`,
-      { signal },
-    );
-    if (!response.ok) throw new Error(`Directions request failed: ${response.status}`);
-
-    const body = (await response.json()) as MapboxDirectionsResponse;
-    const route = body.routes?.[0];
-    if (!route) throw new Error('Directions returned no route');
-
+    signal?.throwIfAborted();
+    const route = routes?.[0];
+    if (!route?.distanceMeters || !route.durationMillis || !route.path?.length) {
+      return straightLineRoute(from, to);
+    }
     return {
-      distanceKm: route.distance / 1000,
-      // Two-wheelers filter through traffic, so trim the car estimate by ~15%.
-      durationMinutes: Math.round((route.duration / 60) * 0.85),
-      path: route.geometry.coordinates.map(([lng, lat]) => ({ lat, lng })),
+      distanceKm: route.distanceMeters / 1000,
+      durationMinutes: Math.round((route.durationMillis / 60000) * 0.85),
+      path: route.path.map(({ lat, lng }) => ({ lat, lng })),
       isRoadRoute: true,
     };
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    console.error('Error calculating route:', error);
+  } catch {
+    signal?.throwIfAborted();
     return straightLineRoute(from, to);
   }
 };

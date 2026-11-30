@@ -48,11 +48,7 @@ export class PersonalDeliveryQuoteService {
       throw new ValidationError("Pickup and drop-off must be different places");
     }
 
-    const provider = String(process.env.MAPS_PROVIDER || "google").toLowerCase();
-    const route =
-      provider === "mapbox"
-        ? await this.mapboxRoute(params.pickup, params.dropoff)
-        : await this.googleRoute(params.pickup, params.dropoff);
+    const route = await this.googleRoute(params.pickup, params.dropoff);
 
     if (
       !Number.isFinite(route.distanceMetres) ||
@@ -79,57 +75,34 @@ export class PersonalDeliveryQuoteService {
     const key = process.env.GOOGLE_MAPS_API_KEY;
     if (!key) throw new Error("GOOGLE_MAPS_API_KEY is not configured");
 
-    const { data } = await axios.get(
-      "https://maps.googleapis.com/maps/api/directions/json",
+    const { data } = await axios.post<{
+      routes?: { distanceMeters: number; duration: string }[];
+    }>(
+      "https://routes.googleapis.com/directions/v2:computeRoutes",
       {
-        params: {
-          origin: `${pickup.latitude},${pickup.longitude}`,
-          destination: `${dropoff.latitude},${dropoff.longitude}`,
-          mode: "driving",
-          key,
+        origin: { location: { latLng: pickup } },
+        destination: { location: { latLng: dropoff } },
+        travelMode: "DRIVE",
+      },
+      {
+        headers: {
+          "X-Goog-Api-Key": key,
+          "X-Goog-FieldMask": "routes.distanceMeters,routes.duration",
         },
         timeout: 10000,
       },
-    );
+    ).catch((error: unknown) => {
+      // Axios errors carry the request headers, including the API key.
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      throw new Error(`Google could not calculate this route${status ? ` (HTTP ${status})` : ""}`);
+    });
 
-    const leg = data?.routes?.[0]?.legs?.[0];
-    if (data?.status !== "OK" || !leg) {
-      throw new Error(data?.error_message || "Google could not calculate this route");
-    }
-
-    return {
-      distanceMetres: Number(leg.distance?.value),
-      durationSeconds: Number(leg.duration?.value),
-    };
-  }
-
-  private async mapboxRoute(
-    pickup: QuoteCoordinates,
-    dropoff: QuoteCoordinates,
-  ): Promise<RouteMetrics> {
-    const accessToken = process.env.MAPBOX_ACCESS_TOKEN;
-    if (!accessToken) throw new Error("MAPBOX_ACCESS_TOKEN is not configured");
-
-    const coordinates = [
-      `${pickup.longitude},${pickup.latitude}`,
-      `${dropoff.longitude},${dropoff.latitude}`,
-    ].join(";");
-    const { data } = await axios.get(
-      `https://api.mapbox.com/directions/v5/mapbox/driving/${coordinates}`,
-      {
-        params: { access_token: accessToken, overview: "false" },
-        timeout: 10000,
-      },
-    );
-
-    const route = data?.routes?.[0];
-    if (data?.code !== "Ok" || !route) {
-      throw new Error(data?.message || "Mapbox could not calculate this route");
-    }
+    const route = data.routes?.[0];
+    if (!route) throw new Error("Google could not calculate this route");
 
     return {
-      distanceMetres: Number(route.distance),
-      durationSeconds: Number(route.duration),
+      distanceMetres: route.distanceMeters,
+      durationSeconds: Number(route.duration?.match(/^(\d+(?:\.\d+)?)s$/)?.[1]),
     };
   }
 }

@@ -37,7 +37,7 @@ Ports for the deployed server/client can be overridden via `PORT` / `CLIENT_PORT
 | Messaging | WhatsApp Business API (Cloud API + Flows), Resend (email), Pindo (SMS) |
 | Push notifications | OneSignal |
 | Media | Cloudinary |
-| Maps | Google Maps, Mapbox (configurable provider) |
+| Maps | Google Maps |
 | Web client | React 19, Vite, Redux Toolkit, TanStack Table, Tailwind CSS, shadcn/ui |
 | Mobile | Flutter, go_router, Riverpod, dio, OneSignal |
 | Deployment | PM2, `scripts/deploy.sh` |

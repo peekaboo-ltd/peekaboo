@@ -24,13 +24,12 @@ export class LocationSearchSessionService {
     query: string;
     suggestions: LocationSuggestion[];
   }): Promise<string> {
-    const mapsProvider = (process.env.MAPS_PROVIDER || "google").toLowerCase();
     const expiresAt = new Date(
       Date.now() + defaultTtlMinutes() * 60 * 1000,
     );
     const row = await this.repo.save({
       flowToken: params.flowToken ?? null,
-      provider: mapsProvider,
+      provider: "google",
       query: params.query,
       suggestionsJson: params.suggestions.map((s) => ({
         id: s.id,
@@ -63,10 +62,7 @@ export class LocationSearchSessionService {
     if (!selected) {
       try {
         const parsed = parseCompositePlaceId(params.compositePlaceId);
-        selected = await resolveLocationPlace(
-          parsed.provider,
-          parsed.providerPlaceId,
-        );
+        selected = await resolveLocationPlace(parsed.providerPlaceId);
       } catch {
         return null;
       }
@@ -84,7 +80,7 @@ export class LocationSearchSessionService {
 
     try {
       const parsed = parseCompositePlaceId(selected.id);
-      return await resolveLocationPlace(parsed.provider, parsed.providerPlaceId);
+      return await resolveLocationPlace(parsed.providerPlaceId);
     } catch {
       return null;
     }
