@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { OrderLocation } from '@/types/order.type';
-import { calculateHaversineDistance, hasCoordinates } from '@/utils/locations.util';
-import { reverseLookup } from '@/utils/mapboxSearch.util';
-import { useI18n, type Language } from '@/i18n/i18n';
+import { hasCoordinates } from '@/utils/locations.util';
+import { loadGoogleMapsLibrary } from '@/utils/googleMapsApi.util';
 
 export interface NearestPlace {
   /** Name of the closest point of interest, e.g. "Kacyiru Police Station". */
@@ -19,65 +18,50 @@ const EMPTY_PLACE: NearestPlace = { placeName: null, address: null };
  */
 const MAX_POI_DISTANCE_METRES = 200;
 
-// Mapbox bills each reverse lookup, so results are memoised for the lifetime of
-// the tab. Coordinates are rounded to ~1m to keep the key stable across
-// re-renders.
+// Both the Places and Geocoding APIs bill per call, so results are memoised for
+// the lifetime of the tab. Coordinates are rounded to ~1m to keep the key stable
+// across re-renders.
 const cache = new Map<string, Promise<NearestPlace>>();
 
-const cacheKey = (latitude: number, longitude: number, language: Language) =>
-  `${latitude.toFixed(5)},${longitude.toFixed(5)},${language}`;
-
-interface Position {
-  lat: number;
-  lng: number;
-}
+const cacheKey = (latitude: number, longitude: number) =>
+  `${latitude.toFixed(5)},${longitude.toFixed(5)}`;
 
 const findNearestPoi = async (
-  position: Position,
-  language: Language
+  placesLibrary: google.maps.PlacesLibrary,
+  position: google.maps.LatLngLiteral,
 ): Promise<string | null> => {
-  const [nearest] = await reverseLookup({
-    latitude: position.lat,
-    longitude: position.lng,
-    types: 'poi',
-    language,
+  const { places } = await placesLibrary.Place.searchNearby({
+    fields: ['displayName'],
+    locationRestriction: { center: position, radius: MAX_POI_DISTANCE_METRES },
+    maxResultCount: 1,
+    rankPreference: placesLibrary.SearchNearbyRankPreference.DISTANCE,
   });
-  if (!nearest?.name) return null;
-
-  const distanceMetres =
-    calculateHaversineDistance(
-      { latitude: position.lat, longitude: position.lng },
-      { latitude: nearest.latitude, longitude: nearest.longitude }
-    ) * 1000;
-
-  return distanceMetres <= MAX_POI_DISTANCE_METRES ? nearest.name : null;
+  return places[0]?.displayName ?? null;
 };
 
-const findAddress = async (
-  position: Position,
-  language: Language
-): Promise<string | null> => {
-  const [nearest] = await reverseLookup({
-    latitude: position.lat,
-    longitude: position.lng,
-    types: 'address,street,neighborhood,locality,place',
-    language,
+const findAddress = (
+  geocodingLibrary: google.maps.GeocodingLibrary,
+  position: google.maps.LatLngLiteral
+): Promise<string | null> =>
+  new Promise((resolve) => {
+    const geocoder = new geocodingLibrary.Geocoder();
+    geocoder.geocode({ location: position }, (results, status) => {
+      if (status !== 'OK' || !results?.length) {
+        resolve(null);
+        return;
+      }
+      resolve(results[0]?.formatted_address ?? null);
+    });
   });
-  if (!nearest) return null;
-  return (
-    nearest.fullAddress ||
-    [nearest.name, nearest.placeFormatted].filter(Boolean).join(', ') ||
-    null
-  );
-};
 
 const lookupNearestPlace = async (
-  position: Position,
-  language: Language
+  placesLibrary: google.maps.PlacesLibrary,
+  geocodingLibrary: google.maps.GeocodingLibrary,
+  position: google.maps.LatLngLiteral
 ): Promise<NearestPlace> => {
   const [placeName, address] = await Promise.all([
-    findNearestPoi(position, language).catch(() => null),
-    findAddress(position, language).catch(() => null),
+    findNearestPoi(placesLibrary, position).catch(() => null),
+    findAddress(geocodingLibrary, position).catch(() => null),
   ]);
   return { placeName, address };
 };
@@ -88,12 +72,11 @@ const lookupNearestPlace = async (
  * Locations picked through the place search already carry their name and
  * address, so those are returned as-is with no network call. Only locations
  * saved as raw coordinates — a dropped pin, a WhatsApp order, "use my current
- * location" — are looked up against Mapbox.
+ * location" — are looked up against Google.
  */
 export const useNearestPlace = (
   location?: OrderLocation | null
 ): NearestPlace & { isLoading: boolean } => {
-  const { language } = useI18n();
   const persistedName = location?.name?.trim() || null;
   const persistedAddress = location?.formattedAddress?.trim() || null;
   const isPersisted = Boolean(persistedName || persistedAddress);
@@ -112,11 +95,16 @@ export const useNearestPlace = (
     }
 
     const position = { lat: Number(latitude), lng: Number(longitude) };
-    const key = cacheKey(position.lat, position.lng, language);
+    const key = cacheKey(position.lat, position.lng);
 
     let cached = cache.get(key);
     if (!cached) {
-      cached = lookupNearestPlace(position, language);
+      cached = Promise.all([
+        loadGoogleMapsLibrary('places'),
+        loadGoogleMapsLibrary('geocoding'),
+      ]).then(([placesLibrary, geocodingLibrary]) =>
+        lookupNearestPlace(placesLibrary, geocodingLibrary, position),
+      );
       cache.set(key, cached);
     }
 
@@ -139,7 +127,7 @@ export const useNearestPlace = (
     return () => {
       active = false;
     };
-  }, [isPersisted, language, latitude, longitude]);
+  }, [isPersisted, latitude, longitude]);
 
   if (isPersisted) {
     return {

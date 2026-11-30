@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { ColumnDef } from '@tanstack/react-table';
+import { AdvancedMarker, Map, Pin } from '@vis.gl/react-google-maps';
 import Table from '@/components/table/Table';
-import { BaseMap, MapPin } from '@/components/maps/mapGl';
+import { ENVIRONMENTS } from '@/constants/environments.constants';
 import { useFetchUsersTracking } from '@/hooks/users/users.hooks';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useAppSelector } from '@/states/hooks';
@@ -164,18 +165,21 @@ const UsersTrackingPage = () => {
       </header>
 
       <section className="border rounded-md overflow-hidden h-[420px]">
-        <BaseMap initialCenter={mapCenter} initialZoom={11}>
+        <Map defaultCenter={mapCenter} defaultZoom={11} mapId={ENVIRONMENTS.GOOGLE_MAPS_MAP_ID}>
           {mapMarkers.map(({ user: trackedUser, coordinates, color }) => (
-            <MapPin
+            <AdvancedMarker
               key={trackedUser.id}
               position={coordinates}
               title={trackedUser.name || trackedUser.email || trackedUser.id}
-              background={color}
-              borderColor={color}
-              glyphColor="var(--paper)"
-            />
+            >
+              <Pin
+                background={color}
+                borderColor={color}
+                glyphColor="var(--paper)"
+              />
+            </AdvancedMarker>
           ))}
-        </BaseMap>
+        </Map>
       </section>
 
       <Table

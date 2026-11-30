@@ -10,12 +10,10 @@ import { controlClassName } from './control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import {
-  createSessionToken,
   retrievePlace,
   suggestPlaces,
-  type SearchFeature,
   type SearchSuggestion,
-} from '@/utils/mapboxSearch.util';
+} from '@/utils/googlePlaces.util';
 import { useI18n } from '@/i18n/i18n';
 
 export interface PlaceSearchResult {
@@ -25,7 +23,7 @@ export interface PlaceSearchResult {
   };
   formattedAddress: string;
   name: string;
-  /** Mapbox feature id (older saved locations hold a Google place id here). */
+  /** Google place ID. */
   placeId?: string;
 }
 
@@ -70,11 +68,8 @@ const PlaceSearch = ({
   } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLUListElement>(null);
-  // One token per search: every suggest call plus the final retrieve bill as a
-  // single Mapbox session.
-  const sessionTokenRef = useRef<string | null>(null);
+  const sessionRef = useRef<{ token?: google.maps.places.AutocompleteSessionToken }>({});
   const suggestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const suggestAbortRef = useRef<AbortController | null>(null);
   const predictionRequest = useRef(0);
   const [mapsFailed, setMapsFailed] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -89,10 +84,8 @@ const PlaceSearch = ({
   );
 
   const handlePlaceSelect = useCallback(
-    (place: SearchFeature) => {
-      const formattedAddress =
-        place.fullAddress ||
-        [place.name, place.placeFormatted].filter(Boolean).join(', ');
+    (place: Awaited<ReturnType<typeof retrievePlace>>) => {
+      const { formattedAddress } = place;
       const result: PlaceSearchResult = {
         coordinates: {
           latitude: Number(place.latitude.toFixed(8)),
@@ -100,7 +93,7 @@ const PlaceSearch = ({
         },
         formattedAddress,
         name: place.name || '',
-        placeId: place.mapboxId,
+        placeId: place.placeId,
       };
 
       setInputValue(formattedAddress || place.name || '');
@@ -117,7 +110,7 @@ const PlaceSearch = ({
   useEffect(
     () => () => {
       if (suggestTimerRef.current) clearTimeout(suggestTimerRef.current);
-      suggestAbortRef.current?.abort();
+      predictionRequest.current += 1;
     },
     [],
   );
@@ -178,9 +171,9 @@ const PlaceSearch = ({
 
     const requestId = ++predictionRequest.current;
     if (suggestTimerRef.current) clearTimeout(suggestTimerRef.current);
-    suggestAbortRef.current?.abort();
 
     if (newValue.length <= 2) {
+      sessionRef.current = {};
       setPredictions([]);
       setMapsFailed(false);
       setIsSearching(false);
@@ -193,16 +186,11 @@ const PlaceSearch = ({
     setMapsFailed(false);
     updateDropdownPosition();
     suggestTimerRef.current = setTimeout(() => {
-      const controller = new AbortController();
-      suggestAbortRef.current = controller;
-      sessionTokenRef.current ??= createSessionToken();
-
       suggestPlaces({
         query: newValue,
-        sessionToken: sessionTokenRef.current,
+        session: sessionRef.current,
         country: countryKey ? countryKey.split(',') : undefined,
         language,
-        signal: controller.signal,
       })
         .then((suggestions) => {
           if (requestId !== predictionRequest.current) return;
@@ -212,7 +200,7 @@ const PlaceSearch = ({
           updateDropdownPosition();
         })
         .catch(() => {
-          if (controller.signal.aborted || requestId !== predictionRequest.current) return;
+          if (requestId !== predictionRequest.current) return;
           setPredictions([]);
           setMapsFailed(true);
           setIsSearching(false);
@@ -251,18 +239,19 @@ const PlaceSearch = ({
   ) => {
     e.preventDefault();
     e.stopPropagation();
-    const sessionToken = sessionTokenRef.current ?? createSessionToken();
-    // retrieve closes the billing session; the next search starts a new one.
-    sessionTokenRef.current = null;
+    sessionRef.current = {};
+    const requestId = ++predictionRequest.current;
 
-    retrievePlace({ mapboxId: suggestion.mapboxId, sessionToken, language })
+    retrievePlace(suggestion)
       .then((place) => {
-        if (!place) return;
+        if (requestId !== predictionRequest.current) return;
         handlePlaceSelect(place);
         setPredictions([]);
         setDropdownPosition(null);
       })
-      .catch(() => setMapsFailed(true));
+      .catch(() => {
+        if (requestId === predictionRequest.current) setMapsFailed(true);
+      });
   };
 
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -379,19 +368,24 @@ const PlaceSearch = ({
 
       {!isSearching && predictions.map((prediction) => (
         <li
-          key={prediction.mapboxId}
+          key={prediction.placeId}
           className="cursor-pointer px-4 py-2.5 transition-[background-color] duration-200 ease-(--ease-flat) hover:bg-(--surface)"
           onMouseDown={(e) => handleSuggestionClick(prediction, e)}
           role="option"
         >
           <strong className="block text-sm font-normal text-(--ink)">
-            {prediction.name}
+            {prediction.mainText?.toString() || prediction.text.toString()}
           </strong>
           <address className="mt-0.5 block text-[0.8125rem] not-italic text-(--muted)">
-            {prediction.placeFormatted || prediction.fullAddress}
+            {prediction.secondaryText?.toString()}
           </address>
         </li>
       ))}
+      {!isSearching && predictions.length > 0 && (
+        <li role="presentation" className="px-4 py-1 text-right text-xs text-(--muted)" translate="no">
+          Google Maps
+        </li>
+      )}
     </ul>
   ) : null;
 

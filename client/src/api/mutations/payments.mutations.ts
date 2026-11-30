@@ -1,5 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { createBaseQuery } from '..';
+import type { RefundReason } from '@/types/payment.types';
 
 export const paymentsMutationsApiSlice = createApi({
   reducerPath: 'paymentsMutationsApi',
@@ -29,10 +30,10 @@ export const paymentsMutationsApiSlice = createApi({
       }),
     }),
     adminRefundPayment: builder.mutation({
-      query: ({ id, method, amount }: { id: string; method: 'rollback' | 'credit'; amount?: number }) => ({
+      query: ({ id, reason, amount }: { id: string; reason: RefundReason; amount?: number }) => ({
         url: `/payments/admin/${id}/refund`,
         method: 'POST',
-        body: { method, amount },
+        body: { reason, amount },
       }),
     }),
   }),

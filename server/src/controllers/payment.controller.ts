@@ -6,6 +6,8 @@ import { AuthenticatedRequest } from '../types/auth.types';
 import { PaymentStatus } from '../types/payment-status.types';
 import { UUID } from '../types';
 import { ValidationError } from '../helpers/errors.helper';
+import { isRefundReason } from '../services/paymentRefund';
+import { WAJUB_REFUND_REASONS } from '../types/wajub.types';
 
 const paymentService = new PaymentService();
 const orderService = new OrderService();
@@ -37,8 +39,6 @@ export const PaymentController = {
           paymentUrl:
             result.paymentUrl ||
             result.metadata?.paymentUrl ||
-            result.metadata?.hostedCheckoutUrl ||
-            result.metadata?.cardProcessingUrl ||
             result.externalReferenceId,
         });
       }
@@ -114,8 +114,6 @@ export const PaymentController = {
           paymentUrl:
             result.paymentUrl ||
             result.metadata?.paymentUrl ||
-            result.metadata?.hostedCheckoutUrl ||
-            result.metadata?.cardProcessingUrl ||
             result.externalReferenceId,
         });
       }
@@ -202,21 +200,21 @@ export const PaymentController = {
     }
   },
 
-  // ADMIN: REFUND (rollback reverses the debit; credit pays the payer back)
+  // ADMIN: REFUND (body: { reason, amount? }; omit amount for the full remainder)
   async adminRefundPayment(req: Request, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const { method, amount } = req.body || {};
-      if (method !== 'rollback' && method !== 'credit') {
-        throw new ValidationError("method must be 'rollback' or 'credit'");
+      const { reason, amount } = req.body || {};
+      if (!isRefundReason(reason)) {
+        throw new ValidationError(`reason must be one of: ${WAJUB_REFUND_REASONS.join(', ')}`);
       }
       const parsedAmount =
         amount === undefined || amount === null || amount === '' ? undefined : Number(amount);
       if (parsedAmount !== undefined && !Number.isFinite(parsedAmount)) {
         throw new ValidationError('amount must be a number');
       }
-      const payment = await paymentService.refundMvendPayment(id as UUID, {
-        method,
+      const payment = await paymentService.refundPayment(id as UUID, {
+        reason,
         amount: parsedAmount,
         requestedById: (req as AuthenticatedRequest).user?.id as UUID | undefined,
       });
@@ -229,10 +227,10 @@ export const PaymentController = {
     }
   },
 
-  // ADMIN: MVEND MERCHANT BALANCE
+  // ADMIN: WAJUB BALANCE
   async getProviderBalance(_req: Request, res: Response, next: NextFunction) {
     try {
-      const balance = await paymentService.getMvendAccountBalance();
+      const balance = await paymentService.getProviderBalance();
       return res.status(200).json({
         message: 'Balance fetched successfully',
         data: balance,

@@ -6,7 +6,7 @@ import { useGetOrder } from '@/hooks/orders/orders.hooks';
 import { useGetPayment } from '@/hooks/payments/payment.hooks';
 import { useAppSelector } from '@/states/hooks';
 import { UUID } from '@/types';
-import { canRefundPayment, PaymentStatus, PaymentType } from '@/types/payment.types';
+import { canRefundPayment, getPaymentRefunds, PaymentStatus, PaymentType } from '@/types/payment.types';
 import RefundPaymentModal from './RefundPaymentModal';
 import { formatCurrency, formatDate } from '@/utils/strings.util';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -121,12 +121,18 @@ const PaymentDetailsPage = () => {
     spenn: 'Spenn',
   };
 
-  const refund = payment.metadata?.mvendRefund;
-  const refundLabel = refund
-    ? `${t(`paymentRefund.state.${refund.state}`)} · ${t(
-        refund.method === 'rollback' ? 'paymentRefund.methodRollback' : 'paymentRefund.methodCredit',
-      )} · ${formatCurrency(refund.amount, payment.currency)}`
-    : undefined;
+  const refunds = getPaymentRefunds(payment);
+  const legacyRefund = payment.metadata?.mvendRefund;
+  const refundLabel = refunds.length
+    ? refunds
+        .map(
+          (refund) =>
+            `${t(`paymentRefund.state.${refund.state}`)} · ${formatCurrency(refund.amount, payment.currency)}`,
+        )
+        .join(', ')
+    : legacyRefund
+      ? `${t(`paymentRefund.state.${legacyRefund.state}`)} · ${formatCurrency(legacyRefund.amount, payment.currency)} (MVend)`
+      : undefined;
 
   const linkedOrder =
     payment.type === PaymentType.ORDER && order?.id === payment.entityId ? order : undefined;

@@ -10,8 +10,8 @@ export function parseCompositePlaceId(compositeId: string): ParsedCompositePlace
   if (idx <= 0 || idx === compositeId.length - 1) {
     throw new Error("Invalid pickup selection id");
   }
-  const provider = compositeId.slice(0, idx) as MapsProviderName;
-  if (provider !== "google" && provider !== "mapbox") {
+  const provider = compositeId.slice(0, idx);
+  if (provider !== "google") {
     throw new Error("Unsupported maps provider in pickup selection");
   }
   return {

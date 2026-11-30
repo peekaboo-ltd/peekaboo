@@ -1,40 +1,33 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import type { Order } from '../../types/order.type';
-import { BaseMap, MapLine, MapPin, MapViewport, type LatLng } from '@/components/maps/mapGl';
 import { fetchDrivingRoute } from '@/utils/routing.util';
+import React from 'react';
+import {
+  AdvancedMarker,
+  Map,
+  Pin,
+  useMap,
+} from '@vis.gl/react-google-maps';
+import type { Order } from '../../types/order.type';
+import { ENVIRONMENTS } from '../../constants/environments.constants';
 import { useI18n } from '@/i18n/i18n';
+import { hasCoordinates } from '@/utils/locations.util';
 
 interface OrderMapProps {
   order: Order;
   riderLocation?: { lat: number; lng: number };
 }
 
-const toPosition = (location?: { latitude?: number | null; longitude?: number | null } | null) =>
-  location?.latitude && location?.longitude
-    ? { lat: location.latitude, lng: location.longitude }
+const toPosition = (location: Order['locationFrom']) =>
+  location && hasCoordinates(location)
+    ? { lat: Number(location.latitude), lng: Number(location.longitude) }
     : null;
 
 export const OrderMap: React.FC<OrderMapProps> = ({ order, riderLocation }) => {
   const { t } = useI18n();
-  const pickupLat = order.locationFrom?.latitude;
-  const pickupLng = order.locationFrom?.longitude;
-  const dropoffLat = order.locationTo?.latitude;
-  const dropoffLng = order.locationTo?.longitude;
+  const pickup = toPosition(order.locationFrom);
+  const dropoff = toPosition(order.locationTo);
+  const mapCenter = pickup ?? dropoff;
 
-  const pickup = useMemo(
-    () => toPosition({ latitude: pickupLat, longitude: pickupLng }),
-    [pickupLat, pickupLng],
-  );
-  const dropoff = useMemo(
-    () => toPosition({ latitude: dropoffLat, longitude: dropoffLng }),
-    [dropoffLat, dropoffLng],
-  );
-  const positions = useMemo(
-    () => [pickup, dropoff].filter((position): position is LatLng => position !== null),
-    [pickup, dropoff],
-  );
-
-  if (!positions.length) {
+  if (!mapCenter) {
     return (
       <div className="flex items-center justify-center h-96 bg-(--surface) rounded-lg">
         <p className="text-muted-foreground">{t('order.map.noCoordinates')}</p>
@@ -44,67 +37,79 @@ export const OrderMap: React.FC<OrderMapProps> = ({ order, riderLocation }) => {
 
   return (
     <div className="h-96 w-full rounded-lg overflow-hidden">
-      <BaseMap initialCenter={positions[0]} initialZoom={12}>
-        <MapViewport positions={positions} emptyCenter={positions[0]} emptyZoom={12} />
-
-        {pickup && dropoff ? <RouteLine origin={pickup} destination={dropoff} /> : null}
-
-        {pickup ? (
-          <MapPin
-            position={pickup}
-            title={t('order.map.pickup')}
-            background="var(--paper)"
-            borderColor="var(--ink)"
-            glyphColor="var(--ink)"
-          />
-        ) : null}
-
-        {dropoff ? (
-          <MapPin
-            position={dropoff}
-            title={t('order.map.delivery')}
-            background="var(--ink)"
-            borderColor="var(--ink)"
-            glyphColor="var(--paper)"
-          />
-        ) : null}
-
-        {riderLocation ? (
-          <MapPin
-            position={riderLocation}
-            title={t('order.map.rider')}
-            background="var(--chart-3)"
-            borderColor="var(--ink)"
-            glyphColor="var(--paper)"
-          />
-        ) : null}
-      </BaseMap>
+      <Map
+        defaultCenter={mapCenter}
+        defaultZoom={12}
+        mapId={ENVIRONMENTS.GOOGLE_MAPS_MAP_ID}
+      >
+        {pickup && (
+          <AdvancedMarker position={pickup} title={t('order.map.pickup')}>
+            <Pin background="var(--paper)" borderColor="var(--ink)" glyphColor="var(--ink)" />
+          </AdvancedMarker>
+        )}
+        {dropoff && (
+          <AdvancedMarker position={dropoff} title={t('order.map.delivery')}>
+            <Pin background="var(--ink)" borderColor="var(--ink)" glyphColor="var(--paper)" />
+          </AdvancedMarker>
+        )}
+        {riderLocation && (
+          <AdvancedMarker position={riderLocation} title={t('order.map.rider')}>
+            <Pin background="var(--chart-3)" borderColor="var(--ink)" glyphColor="var(--paper)" />
+          </AdvancedMarker>
+        )}
+        {pickup && dropoff && <OrderRoute origin={pickup} destination={dropoff} />}
+      </Map>
     </div>
   );
 };
 
-/** Road route when a routing service is configured; a dashed straight line otherwise. */
-const RouteLine: React.FC<{ origin: LatLng; destination: LatLng }> = ({
-  origin,
-  destination,
-}) => {
-  const [route, setRoute] = useState<{ path: LatLng[]; isRoadRoute: boolean } | null>(null);
+const OrderRoute: React.FC<{
+  origin: google.maps.LatLngLiteral;
+  destination: google.maps.LatLngLiteral;
+}> = ({ origin, destination }) => {
+  const map = useMap();
+  const { lat: fromLat, lng: fromLng } = origin;
+  const { lat: toLat, lng: toLng } = destination;
 
-  useEffect(() => {
+  React.useEffect(() => {
+    if (!map) return;
+
+    const ink = getComputedStyle(document.documentElement)
+      .getPropertyValue('--ink')
+      .trim();
+
     const controller = new AbortController();
-    fetchDrivingRoute(origin, destination, controller.signal)
-      .then(setRoute)
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [origin, destination]);
+    const from = { lat: fromLat, lng: fromLng };
+    const to = { lat: toLat, lng: toLng };
+    if (fromLat !== toLat || fromLng !== toLng) {
+      map.fitBounds(new google.maps.LatLngBounds().extend(from).extend(to), 48);
+    }
 
-  const path = route?.path ?? [origin, destination];
-  return (
-    <MapLine
-      path={path}
-      color="var(--ink)"
-      width={4}
-      dashed={!route?.isRoadRoute}
-    />
-  );
+    const polyline = new google.maps.Polyline({
+      map,
+      path: [from, to],
+      strokeColor: ink,
+      strokeWeight: 4,
+    });
+    const dashedLine = [{
+      icon: { path: 'M 0,-1 0,1', strokeColor: ink, strokeOpacity: 0.8, scale: 2 },
+      offset: '0',
+      repeat: '12px',
+    }];
+    polyline.setOptions({ strokeOpacity: 0, icons: dashedLine });
+
+    void fetchDrivingRoute(from, to, controller.signal)
+      .then(({ path, isRoadRoute }) => {
+        if (controller.signal.aborted || !isRoadRoute) return;
+        polyline.setOptions({ path, strokeOpacity: 0.8, icons: [] });
+      })
+      .catch(() => undefined);
+
+    return () => {
+      controller.abort();
+      polyline.setMap(null);
+    };
+  }, [map, fromLat, fromLng, toLat, toLng]);
+
+  return null;
 };

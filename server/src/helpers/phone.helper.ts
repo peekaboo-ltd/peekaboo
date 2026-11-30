@@ -113,7 +113,7 @@ export function formatPhoneForProvider(
   return e164 ? e164.slice(1) : null;
 }
 
-// Mobile-money gateways (MVend) take the Rwandan MSISDN without the
+// Mobile-money gateways take the Rwandan MSISDN without the
 // plus sign: 250XXXXXXXXX. Returns null for non-Rwandan or invalid numbers.
 export function formatPhoneMsisdn(
   input: string | null | undefined,

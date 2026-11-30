@@ -99,7 +99,11 @@ const PaymentsPage = () => {
   } = useFetchAdminPayments();
 
   const { fetchPaymentStats, stats } = useFetchPaymentStats();
-  const { fetchProviderBalance, balance: providerBalance } = useFetchProviderBalance();
+  const {
+    fetchProviderBalance,
+    balance: providerBalance,
+    currency: providerBalanceCurrency,
+  } = useFetchProviderBalance();
 
   useEffect(() => {
     fetchProviderBalance();
@@ -376,7 +380,9 @@ const PaymentsPage = () => {
 
         {providerBalance !== undefined && (
           <p className="type-meta">
-            {t('payments.providerBalance', { amount: formatCurrency(providerBalance) })}
+            {t('payments.providerBalance', {
+              amount: formatCurrency(providerBalance, providerBalanceCurrency),
+            })}
           </p>
         )}
 

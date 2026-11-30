@@ -117,15 +117,15 @@ Small shared utilities (e.g. `utils.ts` — `cn()` class-merge helper).
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api/v1
-VITE_MAP_STYLE_URL=...                  # optional; defaults to OpenFreeMap Positron
-VITE_MAPBOX_ACCESS_TOKEN=...            # place search, reverse lookups, road routing
+VITE_GOOGLE_MAPS_API_KEY=...             # maps, places, geocoding, routes
+VITE_GOOGLE_MAPS_MAP_ID=...              # optional map ID
 VITE_INACTIVITY_TIMEOUT=5            # minutes before session-expired modal
 VITE_NODE_ENVIRONMENT=development    # optional override; drives dev pricing UI disclaimer
 ```
 
 Every variable is documented in [environment-variables.md](environment-variables.md).
 
-**Payment modes:** set `VITE_PAYMENT_MODE` to `simulate`, `dev_price`, or `live` (aligned with server `PAYMENT_MODE`). The UI shows simulated-payment or 10 RWF disclaimers via `isPaymentSimulation` / `isDevPrice`. The server is the source of truth for charging.
+**Payment modes:** set `VITE_PAYMENT_MODE` to `simulate`, `dev_price`, or `live` (aligned with server `PAYMENT_MODE`). The UI shows simulated-payment or 500 RWF disclaimers via `isPaymentSimulation` / `isDevPrice`. The server is the source of truth for charging.
 
 ## Key commands (from `client/`)
 

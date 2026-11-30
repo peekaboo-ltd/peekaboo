@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { createBaseQuery } from '..';
-import type { PublicPaymentStatus } from '@/types/payment.types';
+import type { ProviderBalance, PublicPaymentStatus } from '@/types/payment.types';
 
 export interface AdminPaymentsQueryParams {
   page?: number;
@@ -66,7 +66,7 @@ export const paymentsQueriesApiSlice = createApi({
         method: 'GET',
       }),
     }),
-    fetchProviderBalance: builder.query<{ message: string; data: Record<string, unknown> }, void>({
+    fetchProviderBalance: builder.query<{ message: string; data: ProviderBalance }, void>({
       query: () => ({
         url: `/payments/admin/balance`,
         method: 'GET',

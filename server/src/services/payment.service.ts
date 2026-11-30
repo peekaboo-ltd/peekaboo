@@ -15,26 +15,24 @@ import {
 } from '../types/payment.types';
 import { PaymentStatus } from '../types/payment-status.types';
 import {
-  generateMvendTxref,
-  MVEND_TIMEOUT,
-  MvendService,
   PROVIDER_UNREACHABLE,
-} from '../integrations/mvend/mvend.service';
-import { MVEND_MIN_DEBIT_RWF } from '../integrations/mvend/mvend.config';
-import { MvendCallbackPayload, MvendResult } from '../types/mvend.types';
+  WAJUB_TIMEOUT,
+  WajubService,
+} from '../integrations/wajub/wajub.service';
+import { WAJUB_MIN_AMOUNT_RWF } from '../integrations/wajub/wajub.config';
+import { mapWajubRefundStatus, toWajubChannel } from '../integrations/wajub/wajub.status';
+import { WajubBalance, WajubRefundReason, WajubTransaction } from '../types/wajub.types';
 import {
-  extractCallbackTxref,
-  reconcileMvendPayment,
-  recoverMvendTimeout,
+  reconcileWajubPayment,
   ReconcileOutcome,
   ReconcileSource,
-} from './mvendReconciliation';
+} from './paymentReconciliation';
 import {
   assertRefundable,
-  MvendRefundMethod,
-  MvendRefundRecord,
-  MvendRefundState,
-} from './mvendRefund';
+  getRefundRecords,
+  mergeProviderRefunds,
+  PaymentRefundRecord,
+} from './paymentRefund';
 import { PaymentChannel, PaymentProvider } from '../types/payment-provider.types';
 import { Request } from 'express';
 import {
@@ -87,7 +85,7 @@ type InitiationContext = {
 
 export class PaymentService {
   private readonly paymentRepository: Repository<Payment>;
-  private readonly mvendService: MvendService;
+  private readonly wajubService: WajubService;
   private readonly orderActivityService: OrderActivityService;
   private readonly orderAssignmentService: OrderAssignmentService;
   private readonly emailService: EmailService;
@@ -95,7 +93,7 @@ export class PaymentService {
 
   constructor() {
     this.paymentRepository = AppDataSource.getRepository(Payment);
-    this.mvendService = new MvendService();
+    this.wajubService = new WajubService();
     this.orderActivityService = new OrderActivityService();
     this.orderAssignmentService = new OrderAssignmentService();
     this.emailService = new EmailService();
@@ -131,61 +129,7 @@ export class PaymentService {
       phoneNumberFormatted: formatPhoneMsisdn(context.customerPhone),
     });
 
-    const result = await this.initiateProviderPayment(
-      payment,
-      newPayment,
-      context,
-    );
-
-    logger.debug('Payment initiation result', {
-      entityId: payment.entityId,
-      provider: context.provider,
-      channelName: context.requestedMethod,
-      success: result?.success,
-      status: result?.data?.status,
-      errorCode: result?.error?.code,
-      errorMessage: result?.error?.message,
-    });
-
-    if (result?.success && result.data?.transactionId) {
-      await this.applyInitiationResult(newPayment, result);
-      this.sendPaymentInitiatedEmail(payment, context.chargeAmount);
-      return newPayment;
-    }
-
-    if (result && !result.success) {
-      if (result.error?.code === MVEND_TIMEOUT) {
-        return this.reconcileMvendTimeout(newPayment, payment, context, result);
-      }
-
-      // The provider was never reached, so no transaction exists on their side
-      // and marking this payment failed is safe. It is an outage, not a bad
-      // request: 503 keeps it out of the client-error bucket and tells callers
-      // the same request is worth retrying later.
-      const isProviderUnreachable =
-        result.error?.code === PROVIDER_UNREACHABLE;
-
-      newPayment.status = PaymentStatus.FAILED;
-      newPayment.metadata = {
-        ...(newPayment.metadata || {}),
-        initiationError: result.error,
-      };
-      await this.paymentRepository.update(newPayment.id, {
-        status: newPayment.status,
-        metadata: newPayment.metadata,
-      });
-
-      const failureMessage =
-        result.error?.message ||
-        'Payment could not be initiated. Please try again.';
-
-      throw isProviderUnreachable
-        ? new AppError(failureMessage, 503)
-        : new ValidationError(failureMessage);
-    }
-
-    this.sendPaymentInitiatedEmail(payment, context.chargeAmount);
-    return newPayment;
+    return this.initiateWajubPayment(payment, newPayment, context);
   }
 
   // FETCH PAYMENTS
@@ -408,29 +352,54 @@ export class PaymentService {
     return payment;
   }
 
-  // MVend callbacks are unsigned and undocumented, so the body is only used
-  // to find the payment; the outcome always comes from gettransactionstatus.
-  // The controller authenticates the request by its secret URL token.
-  async processMvendCallback(
-    payload: MvendCallbackPayload,
-  ): Promise<{ payment: Payment; outcome: ReconcileOutcome }> {
-    const txref = extractCallbackTxref(payload);
-    if (!txref) {
-      throw new ValidationError('MVend callback did not include a transaction reference');
+  // WAJUB WEBHOOK (signature already verified by the controller).
+  // The event only says which payment changed; the outcome is always re-read
+  // from GET /payments/{id}, so duplicate or out-of-order deliveries are
+  // harmless.
+  async processWajubPaymentEvent(event: {
+    id: string;
+    event: string;
+    data: Record<string, any>;
+  }): Promise<{ payment: Payment; outcome: ReconcileOutcome } | undefined> {
+    const externalId = typeof event.data?.id === 'string' ? event.data.id : undefined;
+    if (!externalId) {
+      logger.warning('Wajub payment event without a payment id', { eventId: event.id, event: event.event });
+      return undefined;
     }
 
-    const payment = await this.paymentRepository.findOne({
-      where: { externalReferenceId: txref, provider: PaymentProvider.MVEND },
-    });
-    logger.debug('MVend callback payment lookup', { txref, matchedPaymentId: payment?.id });
+    const payment = await this.findWajubPayment(externalId);
     if (!payment) {
-      throw new NotFoundError('Payment not found');
+      // Payments created outside Peekaboo (Konsole, payment links) land here.
+      logger.info('Wajub event for an unknown payment, ignoring', {
+        eventId: event.id,
+        event: event.event,
+        externalId,
+      });
+      return undefined;
     }
 
-    return this.reconcileMvend(payment, 'callback', payload);
+    return this.reconcileWajub(payment, 'webhook', event.id);
   }
 
-  // Re-checks a payment against MVend. Used by the reconciliation cron and
+  async processWajubRefundEvent(event: {
+    id: string;
+    event: string;
+    data: Record<string, any>;
+  }): Promise<Payment | undefined> {
+    const externalId = typeof event.data?.transaction === 'string' ? event.data.transaction : undefined;
+    if (!externalId) {
+      logger.warning('Wajub refund event without a payment id', { eventId: event.id, event: event.event });
+      return undefined;
+    }
+    const payment = await this.findWajubPayment(externalId);
+    if (!payment) {
+      logger.info('Wajub refund event for an unknown payment, ignoring', { eventId: event.id, externalId });
+      return undefined;
+    }
+    return this.syncRefundsFromProvider(payment.id as UUID);
+  }
+
+  // Re-checks a payment against Wajub. Used by the reconciliation cron and
   // available for manual refreshes.
   async refreshPaymentStatusFromProvider(
     paymentId: UUID,
@@ -443,24 +412,31 @@ export class PaymentService {
         referenceType: LogReferenceTypes.PAYMENT,
       });
     }
-    if (payment.provider !== PaymentProvider.MVEND) {
-      throw new ValidationError('Provider status refresh is only supported for MVend payments');
+    if (payment.provider !== PaymentProvider.WAJUB) {
+      throw new ValidationError('Provider status refresh is only supported for Wajub payments');
     }
-    return this.reconcileMvend(payment, source);
+    return this.reconcileWajub(payment, source);
   }
 
-  // PENDING MVend payments old enough that a callback should have arrived,
-  // but young enough to still be worth polling.
-  async findPendingMvendPayments(options: {
+  // PENDING Wajub payments old enough that a webhook should have arrived.
+  // Wajub expires unpaid payments after WAJUB_PAYMENT_EXPIRY_MINUTES, so a
+  // payment polled past that point resolves to FAILED; the upper bound only
+  // stops the cron from retrying lookups that keep erroring forever.
+  async findPendingWajubPayments(options: {
     minAgeMs?: number;
     maxAgeMs?: number;
     limit?: number;
   } = {}): Promise<Payment[]> {
-    const { minAgeMs = 60_000, maxAgeMs = 24 * 60 * 60_000, limit = 50 } = options;
+    const expiryMs = this.wajubService.getConfig().paymentExpiryMinutes * 60_000;
+    const {
+      minAgeMs = 60_000,
+      maxAgeMs = expiryMs + 24 * 60 * 60_000,
+      limit = 50,
+    } = options;
     const now = Date.now();
     return this.paymentRepository.find({
       where: {
-        provider: PaymentProvider.MVEND,
+        provider: PaymentProvider.WAJUB,
         status: PaymentStatus.PENDING,
         externalReferenceId: Not(IsNull()),
         createdAt: Between(new Date(now - maxAgeMs), new Date(now - minAgeMs)),
@@ -470,30 +446,51 @@ export class PaymentService {
     });
   }
 
-  private reconcileMvend(
+  // SUCCESSFUL Wajub payments with a refund Wajub has not finalised yet.
+  async findPaymentsWithOpenRefunds(limit = 50): Promise<Payment[]> {
+    return this.paymentRepository
+      .createQueryBuilder('payment')
+      .where('payment.provider = :provider', { provider: PaymentProvider.WAJUB })
+      .andWhere(
+        `EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(payment.metadata->'refunds', '[]'::jsonb)) AS r
+          WHERE r->>'state' IN ('requested', 'pending', 'processing'))`,
+      )
+      .orderBy('payment.updatedAt', 'ASC')
+      .take(limit)
+      .getMany();
+  }
+
+  private findWajubPayment(externalId: string): Promise<Payment | null> {
+    return this.paymentRepository.findOne({
+      where: { externalReferenceId: externalId, provider: PaymentProvider.WAJUB },
+    });
+  }
+
+  private reconcileWajub(
     payment: Payment,
     source: ReconcileSource,
-    callbackPayload?: MvendCallbackPayload,
+    eventId?: string,
+    transaction?: WajubTransaction,
   ): Promise<{ payment: Payment; outcome: ReconcileOutcome }> {
-    return reconcileMvendPayment(
+    return reconcileWajubPayment(
       payment,
       {
-        getTransactionStatus: (txref) => this.mvendService.getTransactionStatus(txref),
+        getPayment: (externalId) => this.wajubService.getPayment(externalId),
         updatePaymentStatus: (id, status, metadata) =>
           this.updatePaymentStatus(id as UUID, status, metadata),
         updateMetadata: async (id, metadata) => {
           await this.paymentRepository.update(id as UUID, { metadata });
         },
       },
-      { source, callbackPayload },
+      { source, eventId, transaction },
     );
   }
 
   private resolveInitiationContext(payment: CreatePaymentDto): InitiationContext {
     const mode = getPaymentMode();
     const isSimulated = mode === 'simulate';
-    const provider = PaymentProvider.MVEND;
-    const providerMinimum = MVEND_MIN_DEBIT_RWF;
+    const provider = PaymentProvider.WAJUB;
+    const providerMinimum = WAJUB_MIN_AMOUNT_RWF;
     const requestedMethod =
       payment.channelName || payment.method || payment.metadata?.channelName || PaymentChannel.MOMO;
 
@@ -523,11 +520,20 @@ export class PaymentService {
     const { chargeAmount, isDevPrice, catalogAmount, isSimulated: simulated } =
       resolveChargeableAmount(Number(payment.amount));
 
-    // Providers reject amounts below their minimum. Never charge a different
-    // amount than displayed, so complete these as simulated and say so in the
-    // metadata.
-    const belowProviderMinimum =
-      !simulated && chargeAmount < providerMinimum;
+    // Wajub refuses amounts below its minimum. Reject up front (before any
+    // record is saved) rather than charging a different amount or marking an
+    // unpaid order as paid.
+    if (!simulated && chargeAmount < providerMinimum) {
+      logger.info('Charge below provider minimum rejected', {
+        entityId: payment.entityId,
+        provider,
+        chargeAmount,
+        minimum: providerMinimum,
+      });
+      throw new ValidationError(
+        `Mobile money payments must be at least ${providerMinimum} RWF.`,
+      );
+    }
 
     const metadata: Record<string, any> = {
       ...(payment.metadata || {}),
@@ -539,16 +545,10 @@ export class PaymentService {
             chargedAmount: DEVELOPMENT_PAYMENT_AMOUNT_RWF,
           }
         : {}),
-      ...(simulated || belowProviderMinimum
+      ...(simulated
         ? {
             simulated: true,
             catalogAmount,
-          }
-        : {}),
-      ...(belowProviderMinimum
-        ? {
-            providerMinimumNotMet: true,
-            providerMinimum,
           }
         : {}),
     };
@@ -561,15 +561,6 @@ export class PaymentService {
       });
     }
 
-    if (belowProviderMinimum) {
-      logger.info('Charge below provider minimum, completing as simulated', {
-        entityId: payment.entityId,
-        provider,
-        chargeAmount,
-        minimum: providerMinimum,
-      });
-    }
-
     return {
       provider,
       requestedMethod,
@@ -577,7 +568,7 @@ export class PaymentService {
       chargeAmount,
       catalogAmount,
       isDevPrice,
-      isSimulated: simulated || belowProviderMinimum,
+      isSimulated: simulated,
       metadata,
     };
   }
@@ -647,157 +638,154 @@ export class PaymentService {
     return updated;
   }
 
-  private async initiateProviderPayment(
+  // Wajub Direct API: create the payment, then charge it on the payer's
+  // operator. Both calls carry idempotency keys derived from our payment id,
+  // so a retried request can never create or charge twice.
+  private async initiateWajubPayment(
     payment: CreatePaymentDto,
     newPayment: Payment,
     context: InitiationContext,
-  ): Promise<any> {
-    const localNumber = formatPhoneMsisdn(context.customerPhone);
-    if (!localNumber) {
-      return {
-        success: false,
-        error: {
-          code: 'INVALID_PHONE',
-          message: 'A valid Rwandan mobile number is required for mobile money',
-        },
-      };
-    }
-
-    return this.initiateMvendPayment(newPayment, context, localNumber);
-  }
-
-  private async initiateMvendPayment(
-    newPayment: Payment,
-    context: InitiationContext,
-    msisdn: string,
-  ): Promise<any> {
-    // Persist our txref before calling MVend so a callback, the cron or the
-    // timeout recovery can always find this payment, even if the response is
-    // lost.
-    const txref = generateMvendTxref();
-    newPayment.externalReferenceId = txref;
-    newPayment.metadata = { ...(newPayment.metadata || {}), mvendTxref: txref };
-    await this.paymentRepository.update(newPayment.id, {
-      externalReferenceId: txref,
-      metadata: newPayment.metadata,
-    });
-
-    const result = await this.mvendService.requestPayment({
-      txref,
-      amount: context.chargeAmount,
-      paymentAccount: msisdn,
-    });
-    return this.toMvendInitiationResult(txref, result);
-  }
-
-  private toMvendInitiationResult(txref: string, result: MvendResult): any {
-    if (!result.success && !result.duplicate) {
-      return { success: false, error: result.error };
-    }
-    const paymentRef = result.data?.paymentref;
-    return {
-      success: true,
-      data: {
-        transactionId: txref,
-        status: PaymentStatus.PENDING,
-        message: result.data?.response_errormsg,
-        metadata: {
-          mvendTxref: txref,
-          mvendStatusCode: result.data?.status_code,
-          ...(paymentRef !== undefined && paymentRef !== null
-            ? { mvendPaymentRef: String(paymentRef) }
-            : {}),
-          ...(result.duplicate ? { mvendDuplicateOnInitiation: true } : {}),
-        },
-      },
-    };
-  }
-
-  // The debit request timed out. Look the txref up and, if MVend has no
-  // record, resend it once (same txref, so no double debit). An accepted or
-  // unknown outcome stays PENDING for the callback/cron; a definite
-  // rejection fails the payment.
-  private async reconcileMvendTimeout(
-    newPayment: Payment,
-    payment: CreatePaymentDto,
-    context: InitiationContext,
-    result: any,
   ): Promise<Payment> {
-    const txref = newPayment.externalReferenceId as string;
-    const msisdn = formatPhoneMsisdn(context.customerPhone) as string;
+    const msisdn = formatPhoneMsisdn(context.customerPhone);
+    if (!msisdn) {
+      await this.markInitiationFailed(newPayment, {
+        code: 'INVALID_PHONE',
+        message: 'A valid Rwandan mobile number is required for mobile money',
+      });
+      throw new ValidationError('A valid Rwandan mobile number is required for mobile money');
+    }
+    const phone = `+${msisdn}`;
+    const channel = toWajubChannel(context.requestedMethod);
 
-    const recovery = await recoverMvendTimeout(txref, {
-      getTransactionStatus: (ref) => this.mvendService.getTransactionStatus(ref),
-      resend: () =>
-        this.mvendService.requestPayment({
-          txref,
-          amount: context.chargeAmount,
-          paymentAccount: msisdn,
-        }),
-    });
+    const created = await this.wajubService.createPayment(
+      {
+        amount: context.chargeAmount,
+        currency: payment.currency || 'RWF',
+        phone,
+        name: payment.customerName || undefined,
+        email: payment.customerEmail || undefined,
+        description: payment.description || `Peekaboo order ${payment.entityId}`,
+        reference: newPayment.id,
+        metadata: {
+          paymentId: newPayment.id,
+          entityId: payment.entityId,
+          type: payment.type,
+        },
+        channels: [channel],
+      },
+      `pay:${newPayment.id}:create`,
+    );
 
-    newPayment.status =
-      recovery.outcome === 'rejected' ? PaymentStatus.FAILED : PaymentStatus.PENDING;
+    if (!created.success || !created.data) {
+      // Creating a Wajub payment never charges anyone, so failing here is
+      // always safe, even after a timeout.
+      await this.markInitiationFailed(newPayment, created.error);
+      throw this.initiationError(created.error);
+    }
+
+    const externalId = created.data.id;
+    newPayment.externalReferenceId = externalId;
     newPayment.metadata = {
       ...(newPayment.metadata || {}),
-      initiationError: result.error,
-      mvendTimeoutRecovery: {
-        ...recovery.detail,
-        outcome: recovery.outcome,
-        checkedAt: new Date().toISOString(),
-      },
+      wajubPaymentId: externalId,
+      wajubChannel: channel,
+      wajubSandbox: Boolean(created.data.sandbox),
+      ...(created.data.expires_at ? { wajubExpiresAt: created.data.expires_at } : {}),
     };
     await this.paymentRepository.update(newPayment.id, {
-      status: newPayment.status,
+      externalReferenceId: externalId,
       metadata: newPayment.metadata,
     });
 
-    logger.info('MVend timeout recovery finished', {
+    const charge = await this.wajubService.chargePayment(
+      externalId,
+      { channel, phone },
+      `pay:${newPayment.id}:charge`,
+    );
+
+    logger.debug('Wajub charge result', {
       paymentId: newPayment.id,
-      txref,
-      outcome: recovery.outcome,
+      externalId,
+      channel,
+      success: charge.success,
+      httpStatus: charge.httpStatus ?? charge.error?.httpStatus,
+      status: charge.data?.status,
+      errorCode: charge.error?.code,
+      providerCode: charge.error?.providerCode,
     });
 
-    if (recovery.outcome === 'rejected') {
-      throw new ValidationError(
-        recovery.detail.error?.message || 'Payment could not be initiated. Please try again.',
-      );
-    }
-    if (recovery.outcome === 'accepted') {
+    if (charge.success && charge.data) {
+      newPayment.metadata = {
+        ...(newPayment.metadata || {}),
+        wajubLastStatus: charge.data.status,
+        providerMessage: charge.message,
+      };
+      await this.paymentRepository.update(newPayment.id, { metadata: newPayment.metadata });
       this.sendPaymentInitiatedEmail(payment, context.chargeAmount);
+
+      // 200 means paid at once; settle it now instead of waiting for the webhook.
+      if (charge.data.status !== 'pending' && charge.data.status !== 'processing') {
+        const { payment: reconciled } = await this.reconcileWajub(
+          newPayment,
+          'initiation',
+          undefined,
+          charge.data,
+        );
+        return reconciled;
+      }
+      return newPayment;
     }
-    return newPayment;
+
+    const error = charge.error;
+    // Ambiguous: the prompt may have reached the payer. Keep it PENDING; the
+    // webhook or the reconciliation cron settles it.
+    if (error?.code === WAJUB_TIMEOUT || error?.httpStatus === 409) {
+      newPayment.metadata = { ...(newPayment.metadata || {}), initiationError: error };
+      await this.paymentRepository.update(newPayment.id, { metadata: newPayment.metadata });
+      logger.info('Wajub charge outcome unknown, leaving payment pending', {
+        paymentId: newPayment.id,
+        externalId,
+        errorCode: error?.code,
+      });
+      return newPayment;
+    }
+
+    // Definite refusal (declined, wrong network, outage before delivery).
+    // Cancel on Wajub so the abandoned payment can never be charged later.
+    await this.markInitiationFailed(newPayment, error);
+    this.wajubService.cancelPayment(externalId).catch((cancelError) =>
+      logger.error('Failed to cancel refused Wajub payment', {
+        paymentId: newPayment.id,
+        externalId,
+        message: cancelError?.message,
+      }),
+    );
+    throw this.initiationError(error);
   }
 
-  private async applyInitiationResult(
+  private async markInitiationFailed(
     newPayment: Payment,
-    result: any,
+    error: Record<string, any> | undefined,
   ): Promise<void> {
-    newPayment.externalReferenceId = result.data?.transactionId;
-    newPayment.status = result.data?.status as PaymentStatus;
+    newPayment.status = PaymentStatus.FAILED;
     newPayment.metadata = {
       ...(newPayment.metadata || {}),
-      ...(result.data?.metadata || {}),
-      ...(result.data?.paymentUrl
-        ? { paymentUrl: result.data.paymentUrl }
-        : {}),
-      providerMessage: result.data?.message,
+      initiationError: error,
+      ...(error?.providerCode ? { wajubFailureCode: error.providerCode } : {}),
     };
-    newPayment.paymentUrl = result.data?.paymentUrl;
-
     await this.paymentRepository.update(newPayment.id, {
-      externalReferenceId: newPayment.externalReferenceId,
       status: newPayment.status,
       metadata: newPayment.metadata,
-      method: newPayment.method,
     });
+  }
 
-    if (result.data?.status === PaymentStatus.SUCCESSFUL) {
-      await this.updatePaymentStatus(
-        newPayment.id as UUID,
-        result.data?.status as PaymentStatus,
-      );
-    }
+  // An unreachable provider is an outage, not a bad request: 503 keeps it out
+  // of the client-error bucket and tells callers to retry later.
+  private initiationError(error: { code?: string; message?: string } | undefined): Error {
+    const message = error?.message || 'Payment could not be initiated. Please try again.';
+    return error?.code === PROVIDER_UNREACHABLE || error?.code === WAJUB_TIMEOUT
+      ? new AppError(message, 503)
+      : new ValidationError(message);
   }
 
   private sendPaymentInitiatedEmail(
@@ -1044,26 +1032,26 @@ export class PaymentService {
     return this.updatePaymentStatus(paymentId, status);
   }
 
-  // ADMIN: REFUND AN MVEND PAYMENT (rollback or credit)
-  // The refund is claimed under a row lock before MVend is called, so a
-  // double submit can never send two refunds. The payment status stays
-  // SUCCESSFUL; the refund is tracked in metadata.mvendRefund.
+  // ADMIN: REFUND A WAJUB PAYMENT (full, or partial up to what is left)
+  // The refund is claimed under a row lock before Wajub is called, so a
+  // double submit can never send two refunds; the claim key doubles as the
+  // Wajub idempotency key and refund reference. The payment status stays
+  // SUCCESSFUL; refunds are tracked in metadata.refunds.
   @AuditUpdate({
     entityType: AuditLogEntityTypes.PAYMENT,
     getEntityId: (args) => args[0],
   })
-  async refundMvendPayment(
+  async refundPayment(
     paymentId: UUID,
-    options: { method: MvendRefundMethod; amount?: number; requestedById?: UUID },
+    options: { amount?: number; reason: WajubRefundReason; requestedById?: UUID },
   ): Promise<Payment> {
-    const refundTxref = generateMvendTxref();
-    const claimed = await AppDataSource.transaction(async (manager) => {
+    const { payment, record } = await AppDataSource.transaction(async (manager) => {
       const repository = manager.getRepository(Payment);
-      const payment = await repository.findOne({
+      const locked = await repository.findOne({
         where: { id: paymentId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!payment) {
+      if (!locked) {
         throw new NotFoundError('Payment not found', {
           referenceId: paymentId,
           referenceType: LogReferenceTypes.PAYMENT,
@@ -1072,84 +1060,150 @@ export class PaymentService {
 
       let amount: number;
       try {
-        amount = assertRefundable(payment, options.method, options.amount);
+        amount = assertRefundable(locked, options.amount);
       } catch (error: any) {
         throw new ValidationError(error.message);
       }
 
-      const record: MvendRefundRecord = {
-        method: options.method,
-        txref: refundTxref,
+      const records = getRefundRecords(locked.metadata);
+      const claim: PaymentRefundRecord = {
+        key: `refund:${locked.id}:${records.length + 1}`,
         amount,
+        reason: options.reason,
         state: 'requested',
         requestedAt: new Date().toISOString(),
         requestedById: options.requestedById,
       };
-      const metadata: Record<string, any> = {
-        ...(payment.metadata || {}),
-        mvendRefund: record,
-        mvendRefundHistory: [
-          ...((payment.metadata?.mvendRefundHistory as MvendRefundRecord[]) || []),
-          ...(payment.metadata?.mvendRefund ? [payment.metadata.mvendRefund] : []),
-        ],
+      locked.metadata = { ...(locked.metadata || {}), refunds: [...records, claim] };
+      await repository.update(locked.id, { metadata: locked.metadata });
+      return { payment: locked, record: claim };
+    });
+
+    const result = await this.wajubService.createRefund(
+      {
+        payment: payment.externalReferenceId as string,
+        amount: record.amount,
+        reason: record.reason,
+        reference: record.key,
+        metadata: { paymentId: payment.id },
+      },
+      record.key,
+    );
+
+    let patch: Partial<PaymentRefundRecord>;
+    if (result.success && result.data) {
+      patch = {
+        wajubRefundId: result.data.id,
+        state: mapWajubRefundStatus(result.data.status),
+        ...(result.data.fee_amount !== undefined ? { feeAmount: Number(result.data.fee_amount) } : {}),
       };
-      await repository.update(payment.id, { metadata });
-      payment.metadata = metadata;
-      return { payment, record };
-    });
-
-    const { payment, record } = claimed;
-    const result =
-      options.method === 'rollback'
-        ? await this.mvendService.rollback(payment.externalReferenceId as string, refundTxref)
-        : await this.mvendService.makePayment({
-            txref: refundTxref,
-            amount: record.amount,
-            creditAccount: formatPhoneMsisdn(payment.customerPhone) as string,
-            narration: `Refund ${payment.externalReferenceId}`,
-          });
-
-    const state: MvendRefundState =
-      result.success || result.duplicate
-        ? 'accepted'
-        : result.error?.code === MVEND_TIMEOUT
-          ? 'unknown'
-          : 'failed';
-    const paymentRef = result.data?.paymentref;
-    const finished: MvendRefundRecord = {
-      ...record,
-      state,
-      completedAt: new Date().toISOString(),
-      statusCode: result.data?.status_code,
-      ...(paymentRef !== undefined && paymentRef !== null ? { paymentRef: String(paymentRef) } : {}),
-      ...(result.data?.transactionstatus ? { transactionStatus: result.data.transactionstatus } : {}),
-      ...(result.error && state !== 'accepted' ? { error: { code: result.error.code, message: result.error.message } } : {}),
-    };
-
-    payment.metadata = { ...(payment.metadata || {}), mvendRefund: finished };
-    await this.paymentRepository.update(payment.id, { metadata: payment.metadata });
-
-    logger.info('MVend refund finished', {
-      paymentId: payment.id,
-      method: options.method,
-      state,
-      refundTxref,
-    });
-
-    if (state === 'failed') {
-      throw new ValidationError(result.error?.message || 'MVend rejected the refund');
+    } else if (result.error?.code === WAJUB_TIMEOUT) {
+      // Outcome unknown: stays 'requested'; the cron finds it by reference.
+      patch = { error: { code: result.error.code, message: result.error.message } };
+    } else {
+      patch = {
+        state: 'failed',
+        error: {
+          code: result.error?.code || 'WAJUB_ERROR',
+          message: result.error?.message || 'Wajub rejected the refund',
+        },
+      };
     }
-    return payment;
+
+    const updated = await this.updateRefundRecords(payment.id as UUID, (records) =>
+      records.map((existing) =>
+        existing.key === record.key
+          ? { ...existing, ...patch, updatedAt: new Date().toISOString() }
+          : existing,
+      ),
+    );
+
+    logger.info('Wajub refund requested', {
+      paymentId: payment.id,
+      key: record.key,
+      amount: record.amount,
+      state: patch.state ?? record.state,
+      wajubRefundId: patch.wajubRefundId,
+    });
+
+    if (patch.state === 'failed') {
+      throw new ValidationError(patch.error?.message || 'Wajub rejected the refund');
+    }
+    return updated;
   }
 
-  // ADMIN: MVEND MERCHANT BALANCE
-  async getMvendAccountBalance(): Promise<Record<string, any>> {
-    const result = await this.mvendService.getAccountBalance();
-    if (!result.success || !result.data) {
-      throw new AppError(result.error?.message || 'Could not fetch the MVend balance', 502);
+  // Pulls the payment's refunds from Wajub and merges them into metadata.
+  // Called from refund.* webhooks and the reconciliation cron.
+  async syncRefundsFromProvider(paymentId: UUID): Promise<Payment> {
+    const payment = await this.paymentRepository.findOne({ where: { id: paymentId } });
+    if (!payment) {
+      throw new NotFoundError('Payment not found', {
+        referenceId: paymentId,
+        referenceType: LogReferenceTypes.PAYMENT,
+      });
     }
-    const { status_code: _code, response_errormsg: _message, ...balance } = result.data;
-    return balance;
+    if (payment.provider !== PaymentProvider.WAJUB || !payment.externalReferenceId) {
+      return payment;
+    }
+
+    const remote = await this.wajubService.listRefunds(payment.externalReferenceId);
+    if (!remote.success || !remote.data) {
+      logger.error('Wajub refund lookup failed', { paymentId, error: remote.error });
+      return payment;
+    }
+
+    const now = new Date();
+    return this.updateRefundRecords(paymentId, (records) => {
+      const { records: merged } = mergeProviderRefunds(records, remote.data!, now.toISOString());
+      // A claim Wajub still doesn't know after 15 minutes never reached it
+      // (its create call failed in transit); release it so admins can retry.
+      const cutoff = now.getTime() - 15 * 60_000;
+      return merged.map((record) =>
+        record.state === 'requested' && !record.wajubRefundId && Date.parse(record.requestedAt) < cutoff
+          ? {
+              ...record,
+              state: 'failed' as const,
+              updatedAt: now.toISOString(),
+              error: { code: 'WAJUB_REFUND_NOT_FOUND', message: 'Wajub has no record of this refund request' },
+            }
+          : record,
+      );
+    });
+  }
+
+  private async updateRefundRecords(
+    paymentId: UUID,
+    update: (records: PaymentRefundRecord[]) => PaymentRefundRecord[],
+  ): Promise<Payment> {
+    return AppDataSource.transaction(async (manager) => {
+      const repository = manager.getRepository(Payment);
+      const locked = await repository.findOne({
+        where: { id: paymentId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!locked) {
+        throw new NotFoundError('Payment not found', {
+          referenceId: paymentId,
+          referenceType: LogReferenceTypes.PAYMENT,
+        });
+      }
+      const before = getRefundRecords(locked.metadata);
+      const after = update(before);
+      if (JSON.stringify(before) !== JSON.stringify(after)) {
+        locked.metadata = { ...(locked.metadata || {}), refunds: after };
+        await repository.update(locked.id, { metadata: locked.metadata });
+      }
+      return locked;
+    });
+  }
+
+  // ADMIN: WAJUB BALANCE
+  async getProviderBalance(): Promise<WajubBalance> {
+    const result = await this.wajubService.getBalance();
+    if (!result.success || !result.data) {
+      throw new AppError(result.error?.message || 'Could not fetch the Wajub balance', 502);
+    }
+    return result.data;
   }
 
   // ADMIN: EXPORT PAYMENTS (returns all matching payments without pagination)

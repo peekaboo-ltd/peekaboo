@@ -66,6 +66,6 @@ This glossary is the copywriting source of truth for English, French, and Kinyar
 - Use sentence case for headings and actions in all three languages.
 - Prefer “commande” for the product object in French; reserve “livraison” for the physical service or journey.
 - Use “komande” consistently for the product object in Kinyarwanda. Use “itangwa” or a natural verb such as “gushyikiriza” for the physical delivery.
-- Keep `RWF`, `OTP`, order references, email addresses, street addresses, Peekaboo, MTN MoMo, Airtel Money, Google, Mapbox, and WhatsApp unchanged.
+- Keep `RWF`, `OTP`, order references, email addresses, street addresses, Peekaboo, MTN MoMo, Airtel Money, Google and WhatsApp unchanged.
 - Translate user-visible status labels, but never translate the server enum values used by APIs.
 - Legal translations must preserve the English meaning and require final review by qualified Rwandan legal counsel before publication.
