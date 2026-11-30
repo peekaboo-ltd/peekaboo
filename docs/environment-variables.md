@@ -21,9 +21,9 @@ This document is the exhaustive reference for every environment variable used ac
 
 | Variable | Default | Required | Purpose & behavior | Read at |
 | --- | --- | --- | --- | --- |
-| `NODE_ENV` | (unset) | Optional | Runtime environment. Controls payment-config startup strictness (MVend config issues throw in production) and OneSignal. **Does not** control payment amounts — use `PAYMENT_MODE` instead. | `app.ts`, `oneSignalClient.ts:114` |
-| `PAYMENT_MODE` | `simulate` (non-production) / `live` (production) | Optional | Payment behavior: `simulate` (instant SUCCESSFUL, no provider), `dev_price` (real provider, 10 RWF), `live` (real provider, catalog amount). Forced to `live` when `NODE_ENV=production`. | `paymentMode.helper.ts`, `payment.service.ts` |
-| `PUBLIC_API_BASE_URL` | — | Yes (for payments) | Public base URL of this API. Used to build the MVend callback URL registered on MPS (`${PUBLIC_API_BASE_URL}/api/v1/webhooks/mvend/${MVEND_CALLBACK_TOKEN}`). Startup warns if unset. | `mvend.config.ts` |
+| `NODE_ENV` | (unset) | Optional | Runtime environment. Controls payment-config startup strictness (Wajub config issues throw in production) and OneSignal. **Does not** control payment amounts — use `PAYMENT_MODE` instead. | `app.ts`, `oneSignalClient.ts:114` |
+| `PAYMENT_MODE` | `simulate` (non-production) / `live` (production) | Optional | Payment behavior: `simulate` (instant SUCCESSFUL, no provider), `dev_price` (real provider, 500 RWF, Wajub's RWF minimum), `live` (real provider, catalog amount). Forced to `live` when `NODE_ENV=production`. | `paymentMode.helper.ts`, `payment.service.ts` |
+| `PUBLIC_API_BASE_URL` | — | Optional | Public base URL of this API. The Wajub webhook endpoint registered in Konsole is `${PUBLIC_API_BASE_URL}/api/v1/webhooks/wajub`. | docs only |
 | `PORT` | `8080` | Optional | Server port. `server.ts` reads it (default `8080`); the deploy script sets it when starting under PM2. Default local URL: http://localhost:8080 | `server.ts:37`, deploy script |
 
 ### Database
@@ -63,29 +63,35 @@ This document is the exhaustive reference for every environment variable used ac
 | `WHATSAPP_FLOW_PRIVATE_KEY` | — | Optional (for Flows) | RSA private key used to decrypt WhatsApp Flow **data-exchange** requests. **Gotcha:** when set through an env file, newlines must be escaped (`\n`). | `whatsapp.flows.helper.ts:25` |
 | `WHATSAPP_ORDER_INITIAL_FEE` | `1500` | Optional | Initial fee applied to orders created via WhatsApp. **Not in `.env.example`** — set it to override `DEFAULT_ORDER_FEE` in `whatsapp.service.ts:32`. | `whatsapp.service.ts:574` |
 
-### MVend (payment gateway)
+### Wajub (payment gateway)
+
+Payments use Wajub's Direct API: the server creates a payment, then charges it on `rw.mtn` (MTN MoMo) or `rw.airtel` (Airtel Money) so the payer gets the prompt on their phone. Amounts are in whole RWF; Wajub refuses RWF payments below 500, so smaller charges are rejected with a validation error before any payment is recorded.
 
 | Variable | Default | Required | Purpose & behavior | Read at |
 | --- | --- | --- | --- | --- |
-| `MVEND_APP_ID` | — | Yes | MPS application ID (`appid`). | `mvend.config.ts` |
-| `MVEND_APP_KEY` | — | Yes | MPS service key (`appkey`). | `mvend.config.ts` |
-| `MVEND_SALT` | — | Yes | App salt. HMAC-SHA256 key for each request's `integrity_hash` (fields: timestamp, txref, amount, currency, payment_account, creditaccount, rollback_txref). | `mvend.hash.ts` |
-| `MVEND_CALLBACK_TOKEN` | — | Yes | Random secret (24+ chars) in the callback URL path. MVend does not sign callbacks, so the token authenticates them, and every callback is re-confirmed with `gettransactionstatus`. | `mvend.config.ts` |
-| `MVEND_BASE_URL` | `https://qa.mvendpay.com` | Optional | Use `https://live.mvendpay.com` in production. | `mvend.config.ts` |
-| `MVEND_PAYMENTS_PATH` | `/mpay/requestpayment` | Optional | Payments endpoint path. | `mvend.config.ts` |
-| `MVEND_CURRENCY` | `RWF` | Optional | Currency sent on debits and credits. | `mvend.config.ts` |
-| `MVEND_USE_TOKEN_AUTH` | `false` | Optional | Sends `Authorization: Token {token}` obtained from `/auth/user/token`. | `mvend.service.ts` |
-| `MVEND_AUTH_STRING` | — | If token auth | `auth_string` for `/auth/user/token`. | `mvend.service.ts` |
+| `WAJUB_SECRET_KEY` | — | Yes | Secret API key from Konsole. `sk_test.…` is sandbox, `sk.…` is live. A sandbox key is allowed with `NODE_ENV=production` (for UAT) but logs a warning on every boot. Sent raw in the `Authorization` header; never expose it to the client. | `wajub.config.ts` |
+| `WAJUB_WEBHOOK_SECRET` | — | Yes | `whsec_…` signing secret of the webhook endpoint. Every delivery is verified (HMAC-SHA256 of `{timestamp}.{raw body}`, 5-minute tolerance) before it is read. | `wajub.config.ts`, `wajub.signature.ts` |
+| `WAJUB_WEBHOOK_SECRET_PREVIOUS` | — | Optional | Old signing secret, accepted alongside the current one while rotating. Remove it once the rotation is done. | `wajub.config.ts` |
+| `WAJUB_PAYMENT_EXPIRY_MINUTES` | `30` | Optional | Minutes before an unpaid payment expires on Wajub (5–43200). | `wajub.config.ts` |
+| `WAJUB_BASE_URL` | `https://api.wajub.com` | Optional | API host. The key, not the host, selects sandbox or live. | `wajub.config.ts` |
 
-**MVend callback URL** to configure on the MPS platform:
+**Webhook endpoint** to register in Konsole → Webhooks → Endpoints, with every `payment.*` and `refund.*` event selected (wildcards match nothing):
 
 ```
-${PUBLIC_API_BASE_URL}/api/v1/webhooks/mvend/${MVEND_CALLBACK_TOKEN}
+${PUBLIC_API_BASE_URL}/api/v1/webhooks/wajub
 ```
 
-The callback body is undocumented, so it is only used to read the `txref`. The final status always comes from `gettransactionstatus`, and a cron on the primary process (every 2 minutes) re-checks PENDING MVend payments between 1 minute and 24 hours old, so a missed callback cannot strand an order.
+Locally, forward events with the Wajub CLI and use the secret it prints:
 
-Smoke test: `npm run mvend:smoke-test` (balance only) or `npm run mvend:smoke-test -- 0788123456 100` (QA debit + status polling).
+```
+npm install -g @wajub/cli && wajub login
+wajub listen --print-secret            # put this in WAJUB_WEBHOOK_SECRET
+wajub listen --forward-to http://localhost:8080/api/v1/webhooks/wajub
+```
+
+The webhook only says which payment changed; the outcome is always re-read with `GET /payments/{id}`, so duplicate or out-of-order deliveries are harmless. A cron on the primary process (every 2 minutes) re-checks PENDING Wajub payments and unfinished refunds, so a missed webhook cannot strand an order.
+
+Smoke test (sandbox keys only): `npm run wajub:smoke-test` (MTN success), `npm run wajub:smoke-test -- 0780000001 500` (insufficient funds), `npm run wajub:smoke-test -- 0730000000 500` (Airtel). In sandbox the last six digits of the number decide the outcome: `000000` succeeds, `000001` insufficient funds, `000002` declined, `000003` timeout, `000004` pending then cancelled, `000009` succeeds but a later refund fails.
 
 ### Google OAuth
 
