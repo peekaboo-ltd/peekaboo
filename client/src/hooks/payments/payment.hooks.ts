@@ -25,6 +25,7 @@ import { usePagination } from '../common/pagination.hooks';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n/i18n';
+import { getPaymentRefunds } from '@/types/payment.types';
 
 /**
  * @returns {Object} - The fetch public payments hook (no auth required)
@@ -238,7 +239,7 @@ export const useAdminUpdatePaymentStatus = () => {
 };
 
 /**
- * Admin: refund an MVend payment (rollback or credit). Calls onSuccess so the
+ * Admin: refund a Wajub payment (full or partial). Calls onSuccess so the
  * caller can refetch the payment with its relations.
  */
 export const useAdminRefundPayment = (onSuccess?: () => void) => {
@@ -248,8 +249,9 @@ export const useAdminRefundPayment = (onSuccess?: () => void) => {
 
   useEffect(() => {
     if (isSuccess) {
-      const state = data?.data?.metadata?.mvendRefund?.state;
-      if (state === 'unknown') {
+      const refunds = getPaymentRefunds(data?.data);
+      const state = refunds[refunds.length - 1]?.state;
+      if (state === 'requested') {
         toast.warning(t('paymentRefund.unknown'));
       } else {
         toast.success(t('paymentRefund.requested'));
@@ -271,33 +273,18 @@ export const useAdminRefundPayment = (onSuccess?: () => void) => {
   return { refundPayment, isLoading, isSuccess, error };
 };
 
-// MVend's balance response is undocumented; read the first numeric field
-// that looks like a balance.
-const BALANCE_KEYS = ['balance', 'available_balance', 'current_balance', 'account_balance', 'app_balance'];
-
-export const pickBalance = (payload?: Record<string, unknown>): number | undefined => {
-  if (!payload) return undefined;
-  const sources = [payload, payload.data as Record<string, unknown> | undefined];
-  for (const source of sources) {
-    if (!source || typeof source !== 'object') continue;
-    for (const key of BALANCE_KEYS) {
-      const value = Number(source[key]);
-      if (source[key] !== undefined && source[key] !== null && Number.isFinite(value)) return value;
-    }
-  }
-  return undefined;
-};
-
 /**
- * Admin: MVend merchant account balance
+ * Admin: Wajub balance (available funds)
  */
 export const useFetchProviderBalance = () => {
   const [fetchProviderBalance, { data, error, isFetching }] =
     useLazyFetchProviderBalanceQuery();
 
+  const available = Number(data?.data?.available);
   return {
     fetchProviderBalance,
-    balance: pickBalance(data?.data),
+    balance: data?.data && Number.isFinite(available) ? available : undefined,
+    currency: data?.data?.currency,
     error,
     isFetching,
   };
