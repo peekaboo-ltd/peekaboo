@@ -51,14 +51,14 @@ router.get(
   PaymentController.exportPayments
 );
 
-// Admin: MVend merchant balance
+// Admin: Wajub balance
 router.get(
   '/admin/balance',
   authorize([RoleTypes.ADMIN]),
   PaymentController.getProviderBalance
 );
 
-// Admin: Refund an MVend payment (body: { method: 'rollback' | 'credit', amount? })
+// Admin: Refund a Wajub payment (body: { reason, amount? })
 router.post(
   '/admin/:id/refund',
   authorize([RoleTypes.ADMIN]),

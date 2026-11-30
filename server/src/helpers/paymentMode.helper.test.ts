@@ -36,7 +36,7 @@ test('isPaymentSimulation and isDevPriceMode reflect resolved mode', () => {
   assert.equal(isDevPriceMode({ paymentMode: 'simulate', nodeEnv: 'production' }), false);
 });
 
-test('resolveChargeableAmount uses 100 RWF only in dev_price', () => {
+test('resolveChargeableAmount uses the dev price only in dev_price', () => {
   const result = resolveChargeableAmount(2500, {
     paymentMode: 'dev_price',
     nodeEnv: 'development',

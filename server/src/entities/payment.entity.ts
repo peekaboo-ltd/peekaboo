@@ -46,7 +46,7 @@ export class Payment extends AbstractEntity {
   @Column({ name: 'currency', type: 'varchar', length: 3, nullable: false, default: PaymentCurrency.RWF })
   currency: 'RWF' | 'USD';
 
-  // EXTERNAL REFERENCE ID (provider transaction ref, e.g. MVend txref)
+  // EXTERNAL REFERENCE ID (provider transaction ref, Wajub trx_… id)
   @Column({ name: 'external_reference_id', type: 'varchar', nullable: true })
   externalReferenceId?: string;
 
@@ -55,7 +55,7 @@ export class Payment extends AbstractEntity {
     name: 'provider',
     type: 'varchar',
     nullable: false,
-    default: PaymentProvider.MVEND,
+    default: PaymentProvider.WAJUB,
   })
   provider: PaymentProvider;
 

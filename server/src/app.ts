@@ -11,21 +11,29 @@ import { configureGoogleAuth } from './config/passport.config';
 import { auditContextMiddleware } from './middlewares/auditContext.middleware';
 import { requireDatabase } from './middlewares/database.middleware';
 import {
-  buildMvendCallbackUrl,
-  buildMvendConfig,
-  validateMvendStartupConfig,
-} from './integrations/mvend/mvend.config';
+  buildWajubConfig,
+  isWajubSandboxKey,
+  validateWajubStartupConfig,
+  WAJUB_WEBHOOK_ROUTE,
+} from './integrations/wajub/wajub.config';
 
-const paymentConfigIssues = validateMvendStartupConfig(buildMvendConfig());
+const wajubConfig = buildWajubConfig();
+const paymentConfigIssues = validateWajubStartupConfig(wajubConfig);
 if (paymentConfigIssues.length) {
-  paymentConfigIssues.forEach((issue) => logger.warning(`[MVEND] ${issue}`));
+  paymentConfigIssues.forEach((issue) => logger.warning(`[WAJUB] ${issue}`));
 
   if (process.env.NODE_ENV === 'production') {
-    throw new Error(`MVend configuration invalid: ${paymentConfigIssues.join('; ')}`);
+    throw new Error(`Wajub configuration invalid: ${paymentConfigIssues.join('; ')}`);
   }
 }
-if (buildMvendCallbackUrl()) {
-  logger.info('[MVEND] Callback route ready at /api/v1/webhooks/mvend/<MVEND_CALLBACK_TOKEN>');
+if (wajubConfig.secretKey) {
+  const sandbox = isWajubSandboxKey(wajubConfig.secretKey);
+  if (sandbox && process.env.NODE_ENV === 'production') {
+    logger.warning(
+      '[WAJUB] SANDBOX key in production: no real money moves. Switch WAJUB_SECRET_KEY to an sk.… key before launch.',
+    );
+  }
+  logger.info(`[WAJUB] ${sandbox ? 'Sandbox' : 'Live'} key loaded; webhooks at ${WAJUB_WEBHOOK_ROUTE}`);
 }
 
 // CREATE EXPRESS APP
