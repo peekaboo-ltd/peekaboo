@@ -33,6 +33,11 @@ const assertCoordinates = (value: QuoteCoordinates, field: string) => {
   }
 };
 
+export const toLatLng = (value: QuoteCoordinates): QuoteCoordinates => ({
+  latitude: Number(value.latitude),
+  longitude: Number(value.longitude),
+});
+
 export class PersonalDeliveryQuoteService {
   async quote(params: {
     pickup: QuoteCoordinates;
@@ -80,8 +85,10 @@ export class PersonalDeliveryQuoteService {
     }>(
       "https://routes.googleapis.com/directions/v2:computeRoutes",
       {
-        origin: { location: { latLng: pickup } },
-        destination: { location: { latLng: dropoff } },
+        // Saved locations also carry name/formattedAddress/placeId, which
+        // Google rejects inside latLng (HTTP 400). Send only the coordinates.
+        origin: { location: { latLng: toLatLng(pickup) } },
+        destination: { location: { latLng: toLatLng(dropoff) } },
         travelMode: "DRIVE",
       },
       {
