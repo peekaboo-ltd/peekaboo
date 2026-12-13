@@ -149,7 +149,9 @@ const PlanVolumeCalculator = ({ plan }: { plan: BusinessPlan }) => {
           </tbody>
         </table>
 
-        {plan.pricingTiers?.overflowRate ? (
+        {/* A ladder that ends in a quoted band leaves the volume above it to
+            the team, so it does not advertise a rate for it. */}
+        {plan.pricingTiers?.overflowRate && !rows.some((row) => row.isCustom) ? (
           <p className="type-meta mt-3">
             {t('pricing.aboveTopBand', { amount: formatCurrency(plan.pricingTiers.overflowRate, plan.currency) })}
           </p>
