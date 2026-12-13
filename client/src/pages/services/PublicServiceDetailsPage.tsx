@@ -111,6 +111,9 @@ const PublicServiceDetailsPage = () => {
 
   const price = resolvePrice(plan, t);
   const rows = getPricingRows(plan, t);
+  // A ladder that ends in a quoted band sends the buyer to the team for
+  // anything above it, so it does not advertise a rate for that volume.
+  const hasCustomBand = rows.some((row) => row.isCustom);
   const unit = periodNoun(plan.billingPeriod, t);
   const quotableRows = rows.filter((row) => !row.isCustom);
   const entryVolume = quotableRows[0]?.tier.minQuantity;
@@ -278,7 +281,7 @@ const PublicServiceDetailsPage = () => {
 
       <FinalCtaSection
         title={t('services.details.ready', { plan: plan.name })}
-        subtitle={plan.pricingTiers?.overflowRate
+        subtitle={plan.pricingTiers?.overflowRate && !hasCustomBand
           ? t('services.details.readyOverflow', { amount: formatCurrency(plan.pricingTiers.overflowRate, plan.currency) })
           : t('services.details.readyDescription')}
         buttonLabel={t('services.talkToTeam')}

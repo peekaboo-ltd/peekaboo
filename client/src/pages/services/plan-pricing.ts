@@ -78,6 +78,7 @@ export const tierRangeLabel = (tier: PricingTier, billingPeriod: BillingPeriod, 
 export const tierRangeShort = (tier: PricingTier, t: PricingTranslate) => {
   if (tier.isCustom) return t('pricing.custom');
   if (tier.maxQuantity == null) return `${tier.minQuantity}+`;
+  if (tier.maxQuantity === tier.minQuantity) return `${tier.minQuantity}`;
   return `${tier.minQuantity}–${tier.maxQuantity}`;
 };
 
@@ -202,6 +203,35 @@ export interface Quote {
 }
 
 /**
+ * Cost of a volume that lands in a per-delivery band. The ladder is graduated:
+ * each band's rate is charged only on the deliveries inside that band, so the
+ * bands below the one the volume lands in are paid at their own rates. This
+ * mirrors the server's billing total, which is what the invoice will say.
+ */
+const graduatedTotal = (rows: PricingRow[], volume: number): number => {
+  let total = 0;
+  let previousCeiling = 0;
+
+  for (const { tier, isCustom } of rows) {
+    if (isCustom) continue;
+
+    const ceiling = tier.maxQuantity ?? volume;
+    const inBand = Math.max(Math.min(volume, ceiling) - previousCeiling, 0);
+
+    if (tier.pricePerUnit != null) {
+      total += inBand * tier.pricePerUnit;
+    } else if (tier.totalPrice != null && volume >= ceiling) {
+      total += tier.totalPrice;
+    }
+
+    previousCeiling = ceiling;
+    if (volume <= ceiling) break;
+  }
+
+  return total;
+};
+
+/**
  * What a given monthly volume actually costs on this plan. This is the whole
  * point of the pricing page, and until now the buyer had to do it in their
  * head from a list of bands.
@@ -241,7 +271,7 @@ export const quoteForVolume = (plan: BusinessPlan, volume: number, t: PricingTra
 
   const { tier } = row;
   const overflowRate = plan.pricingTiers?.overflowRate;
-  const base = tier.totalPrice ?? (tier.pricePerUnit ? tier.pricePerUnit * volume : undefined);
+  const base = tier.totalPrice ?? (tier.pricePerUnit ? graduatedTotal(rows, volume) : undefined);
 
   if (base == null) {
     return { ...empty, row, note: t('pricing.bandQuoted') };

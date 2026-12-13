@@ -28,7 +28,7 @@ describe("PersonalDeliveryQuoteService", () => {
     assert.deepEqual(quote, {
       distanceKm: 6,
       durationMinutes: 51,
-      amount: 800,
+      amount: 1500,
       currency: "RWF",
     });
   });

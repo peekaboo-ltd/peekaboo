@@ -1,13 +1,11 @@
 import 'dotenv/config';
 import { AppDataSource } from '../data-source';
 import { BusinessPlan } from '../entities/businessPlan.entity';
-import { OrganizationBilling } from '../entities/organizationBilling.entity';
 import {
   BusinessPlanStatus,
   PricingConfig,
 } from '../constants/businessPlan.constants';
-import { BillingPeriod, BillingStatus } from '../constants/organization.constants';
-import { calculateBillingTotal } from '../helpers/pricing.helper';
+import { BillingPeriod } from '../constants/organization.constants';
 import logger from '../helpers/logger.helper';
 
 interface BusinessPlanSeed {
@@ -25,50 +23,89 @@ interface BusinessPlanSeed {
   status: BusinessPlanStatus;
 }
 
+/** Rates climb down the same ladder on every volume plan; only the bands differ. */
+const VOLUME_RATES = [1800, 1700, 1500, 1350, 1150, 1000];
+
+/** Past the last priced band deliveries continue at the lowest listed rate. */
+const OVERFLOW_RATE = 1000;
+
+const formatRwf = (value: number) => value.toLocaleString('en-US');
+
+/**
+ * Builds a volume plan's ladder from its band ceilings. Each band's rate is
+ * charged only on the deliveries inside that band; the open-ended band on top
+ * is quoted by the team.
+ */
+const volumeLadder = (
+  firstMin: number,
+  ceilings: number[],
+  unit: 'month' | 'week' | 'day',
+  customLabel: string,
+): { pricingTiers: PricingConfig; features: string[] } => {
+  const tiers: PricingConfig['tiers'] = [];
+  const features: string[] = [];
+  let minQuantity = firstMin;
+
+  ceilings.forEach((maxQuantity, index) => {
+    const range =
+      minQuantity === maxQuantity
+        ? `${minQuantity}`
+        : `${minQuantity} – ${maxQuantity}`;
+    const label = `${range} deliveries per ${unit}`;
+    const pricePerUnit = VOLUME_RATES[index];
+
+    tiers.push({ minQuantity, maxQuantity, pricePerUnit, label });
+    features.push(`${label} → ${formatRwf(pricePerUnit)} RWF per delivery`);
+    minQuantity = maxQuantity + 1;
+  });
+
+  const openLabel = `${minQuantity}+ deliveries per ${unit}`;
+  tiers.push({
+    minQuantity,
+    maxQuantity: null,
+    label: openLabel,
+    isCustom: true,
+  });
+  features.push(`${openLabel} → ${customLabel}`);
+
+  return {
+    pricingTiers: { tiers, overflowRate: OVERFLOW_RATE },
+    features,
+  };
+};
+
+const monthlyLadder = volumeLadder(
+  0,
+  [90, 135, 180, 280, 380, 480],
+  'month',
+  'Custom pricing or plan based on business need',
+);
+const weeklyLadder = volumeLadder(
+  1,
+  [23, 34, 45, 70, 95, 120],
+  'week',
+  'Custom pricing or plan based on business needs',
+);
+const dailyLadder = volumeLadder(
+  1,
+  [3, 5, 6, 10, 14, 17],
+  'day',
+  'Custom pricing or plan based on business needs',
+);
+
 const businessPlans: BusinessPlanSeed[] = [
   {
     name: 'Business Growth Plan',
     slug: 'business-growth-plan',
-    description:
-      'Scale your monthly deliveries with volume-based pricing that rewards growth.',
+    description: 'Scale your deliveries as your business grows.',
     billingPeriod: BillingPeriod.MONTHLY,
-    pricePerOrder: 1500,
+    pricePerOrder: VOLUME_RATES[0],
     currency: 'RWF',
     features: [
-      'Transparent, predictable pricing for growing teams',
-      '0 – 150 deliveries per month → 1,500 RWF per delivery',
-      '151 – 300 deliveries per month → 1,350 RWF per delivery',
-      '301 – 500 deliveries per month → 1,200 RWF per delivery',
-      '500+ deliveries → Custom volume agreement or dedicated rider solution',
+      'Monthly volume pricing that follows your growth',
+      ...monthlyLadder.features,
     ],
-    pricingTiers: {
-      tiers: [
-        {
-          minQuantity: 0,
-          maxQuantity: 150,
-          pricePerUnit: 1500,
-          label: '0 – 150 deliveries per month',
-        },
-        {
-          minQuantity: 151,
-          maxQuantity: 300,
-          pricePerUnit: 1350,
-          label: '151 – 300 deliveries per month',
-        },
-        {
-          minQuantity: 301,
-          maxQuantity: 500,
-          pricePerUnit: 1200,
-          label: '301 – 500 deliveries per month',
-        },
-        {
-          minQuantity: 501,
-          maxQuantity: null,
-          label: '500+ deliveries',
-          isCustom: true,
-        },
-      ],
-    },
+    pricingTiers: monthlyLadder.pricingTiers,
     isCustomPricing: false,
     isDefault: true,
     status: BusinessPlanStatus.ACTIVE,
@@ -77,41 +114,15 @@ const businessPlans: BusinessPlanSeed[] = [
     name: 'Weekly Boost Plan',
     slug: 'weekly-boost-plan',
     description:
-      'Perfect for campaigns, launches, and short-term spikes in demand.',
+      'Busy week? We’ve got you covered. Designed for promotional campaigns, product launches, or short-term delivery spikes.',
     billingPeriod: BillingPeriod.WEEKLY,
+    pricePerOrder: VOLUME_RATES[0],
     currency: 'RWF',
     features: [
-      'Transparent, predictable pricing for growing teams',
-      '0 – 30 deliveries per week → 48,000 RWF package',
-      '31 – 50 deliveries per week → 75,000 RWF package',
-      '51 – 80 deliveries per week → 120,000 RWF package',
-      '81+ deliveries per week → 1,500 RWF each',
-      'Partial package usage → 1,600 RWF each',
+      'Weekly packages for campaigns, launches, and delivery spikes',
+      ...weeklyLadder.features,
     ],
-    pricingTiers: {
-      tiers: [
-        {
-          minQuantity: 0,
-          maxQuantity: 30,
-          totalPrice: 48000,
-          label: '0 – 30 deliveries per week',
-        },
-        {
-          minQuantity: 31,
-          maxQuantity: 50,
-          totalPrice: 75000,
-          label: '31 – 50 deliveries per week',
-        },
-        {
-          minQuantity: 51,
-          maxQuantity: 80,
-          totalPrice: 120000,
-          label: '51 – 80 deliveries per week',
-        },
-      ],
-      overflowRate: 1500,
-      fallbackRate: 1600,
-    },
+    pricingTiers: weeklyLadder.pricingTiers,
     badge: 'MOST POPULAR',
     isCustomPricing: false,
     isDefault: false,
@@ -120,42 +131,16 @@ const businessPlans: BusinessPlanSeed[] = [
   {
     name: 'Daily Power Pack',
     slug: 'daily-power-pack',
-    description: 'Ideal for flash sales, peak days, and busy periods.',
+    description:
+      'High-demand day? Deliver without limits. Ideal for flash sales, special events, and peak business days.',
     billingPeriod: BillingPeriod.DAILY,
-    pricePerOrder: 1600,
+    pricePerOrder: VOLUME_RATES[0],
     currency: 'RWF',
     features: [
-      'Transparent, predictable pricing for growing teams',
-      '0 – 5 deliveries per day → 8,500 RWF package',
-      '6 – 10 deliveries per day → 16,000 RWF package',
-      '11 – 20 deliveries per day → 30,000 RWF package',
-      'Extra deliveries → 1,600 RWF each',
-      'Partial package usage → 1,600 RWF each',
+      'Daily packages for flash sales, events, and peak days',
+      ...dailyLadder.features,
     ],
-    pricingTiers: {
-      tiers: [
-        {
-          minQuantity: 0,
-          maxQuantity: 5,
-          totalPrice: 8500,
-          label: '0 – 5 deliveries per day',
-        },
-        {
-          minQuantity: 6,
-          maxQuantity: 10,
-          totalPrice: 16000,
-          label: '6 – 10 deliveries per day',
-        },
-        {
-          minQuantity: 11,
-          maxQuantity: 20,
-          totalPrice: 30000,
-          label: '11 – 20 deliveries per day',
-        },
-      ],
-      overflowRate: 1600,
-      fallbackRate: 1600,
-    },
+    pricingTiers: dailyLadder.pricingTiers,
     isCustomPricing: false,
     isDefault: false,
     status: BusinessPlanStatus.ACTIVE,
@@ -164,16 +149,16 @@ const businessPlans: BusinessPlanSeed[] = [
     name: 'Dedicated Rider Solution',
     slug: 'dedicated-rider-solution',
     description:
-      'Your own full-time rider dedicated to your business operations.',
+      'Your business. Your rider. Full control. For businesses with high and consistent delivery demand, Peekaboo provides a full-time rider assigned exclusively to your operations.',
     billingPeriod: BillingPeriod.MONTHLY,
     currency: 'RWF',
     features: [
-      'Transparent, predictable pricing for growing teams',
-      'Full-time rider (8 hours / day)',
-      'Priority dispatching for your orders',
-      'Tailored operational structure for your workflows',
-      'Deliveries within an agreed service zone',
-      'Minimum commitment applies based on your requirements',
+      'Full-time rider (12 hours / day)',
+      'Priority dispatching',
+      'Tailored operational structure',
+      'Deliveries within agreed zone',
+      'Final pricing depends on working hours, delivery area, and operational requirements',
+      'Minimum commitment applies',
     ],
     pricingTiers: {
       tiers: [
@@ -195,7 +180,6 @@ async function main() {
   await AppDataSource.initialize();
 
   const planRepo = AppDataSource.getRepository(BusinessPlan);
-  const billingRepo = AppDataSource.getRepository(OrganizationBilling);
 
   let created = 0;
   let updated = 0;
@@ -244,50 +228,6 @@ async function main() {
       `[seed:business-plans] Created plan "${planData.name}".`,
     );
     created++;
-  }
-
-  const dailyPowerPack = await planRepo.findOne({
-    where: { slug: 'daily-power-pack' },
-  });
-  let repairedBillingSnapshots = 0;
-
-  if (dailyPowerPack?.pricingTiers?.fallbackRate) {
-    const pendingDailyBillings = await billingRepo.find({
-      where: {
-        businessPlanId: dailyPowerPack.id,
-        status: BillingStatus.PENDING,
-      },
-    });
-
-    for (const billing of pendingDailyBillings) {
-      if (
-        !billing.pricingSnapshot?.tiers?.length ||
-        billing.pricingSnapshot.fallbackRate
-      ) {
-        continue;
-      }
-
-      billing.pricingSnapshot = {
-        ...billing.pricingSnapshot,
-        fallbackRate: dailyPowerPack.pricingTiers.fallbackRate,
-      };
-
-      const { breakdown, total } = calculateBillingTotal(
-        billing.pricingSnapshot,
-        billing.totalOrders,
-      );
-      billing.totalAmount = total;
-      billing.tierBreakdown = breakdown;
-
-      await billingRepo.save(billing);
-      repairedBillingSnapshots++;
-    }
-  }
-
-  if (repairedBillingSnapshots > 0) {
-    logger.success(
-      `[seed:business-plans] Repaired ${repairedBillingSnapshots} pending Daily Power Pack billing snapshot(s).`,
-    );
   }
 
   logger.success(
