@@ -131,7 +131,7 @@ const BusinessPlansPage = () => {
           actions={
             <Button
               primary
-              route="/business-plans/create"
+              route="/plans/new"
               className="flex items-center gap-2"
             >
               <FontAwesomeIcon icon={faPlus} />

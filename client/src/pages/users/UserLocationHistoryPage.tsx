@@ -360,7 +360,7 @@ const UserLocationHistoryPage = () => {
             {t('locationHistory.description')}
           </p>
         </article>
-        <Link className="text-sm underline text-(--ink)" to="/users/tracking">
+        <Link className="text-sm underline text-(--ink)" to="/tracking">
           {t('locationHistory.backTracking')}
         </Link>
       </header>

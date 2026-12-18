@@ -76,7 +76,7 @@ export const useRiderManagementColumns = (detailSearch = '') => {
         id: 'actions',
         cell: ({ row }) => (
           <Link
-            to={`/rider-management/riders/${row.original.riderId}${detailSearch}`}
+            to={`/riders/${row.original.riderId}${detailSearch}`}
             className="text-(--ink) underline text-xs underline-offset-2"
           >
             {t('riderManagement.viewDetails')}

@@ -43,7 +43,7 @@ const AuthenticatedNavbar = ({ className }: Props) => {
 
   const navDropdown = [
     ...(isBusinessUser
-      ? [{ title: t('nav.organizationSettings'), action: 'settings', link: '/organizations/settings', icon: Building2 }]
+      ? [{ title: t('nav.organizationSettings'), action: 'settings', link: '/company', icon: Building2 }]
       : []),
     { title: t('nav.profile'), action: 'profile', link: '/user-profile', icon: User },
     { title: t('nav.logout'), action: 'logout', link: '/auth/login', icon: LogOut, destructive: true },

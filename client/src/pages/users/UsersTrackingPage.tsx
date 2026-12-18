@@ -146,7 +146,7 @@ const UsersTrackingPage = () => {
         id: 'locationHistory',
         header: t('trackingUsers.history'),
         cell: ({ row }) => (
-          <Button variant="outline" route={`/users/${row.original.id}/location-history`}>
+          <Button variant="outline" route={`/tracking/${row.original.id}`}>
             {t('trackingUsers.viewHistory')}
           </Button>
         ),

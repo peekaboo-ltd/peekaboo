@@ -13,7 +13,7 @@ export const useRiderManagementBack = () => {
       navigate(-1);
       return;
     }
-    navigate('/rider-management');
+    navigate('/riders');
   }, [navigate]);
 };
 

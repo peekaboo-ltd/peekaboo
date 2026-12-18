@@ -377,7 +377,7 @@ const ImportBatch = () => {
 
   const handlePayFirst = useCallback(() => {
     setBillingGuardPrompt(null);
-    navigate('/billing-payments');
+    navigate('/billing');
   }, [navigate]);
 
   return (

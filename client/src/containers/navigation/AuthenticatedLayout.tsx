@@ -12,7 +12,7 @@ export const AuthenticatedLayout = () => {
     <div className="min-h-screen bg-(--paper) text-(--ink)">
       <AuthenticatedNavbar />
       <AuthenticatedSidebar />
-      <main className={sidebarOpen ? 'ml-[224px]' : 'ml-[64px]'}>
+      <main className={sidebarOpen ? 'ml-[240px]' : 'ml-[64px]'}>
         <div className="mx-auto min-h-[calc(100vh-56px)] w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
           <Outlet />
         </div>

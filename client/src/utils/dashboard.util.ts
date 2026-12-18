@@ -49,7 +49,7 @@ export const getDashboardStats = (
         { label: t('dashboard.metric.ordersThisMonth'), value: count(metrics.ordersThisMonth), to: '/orders' },
         { label: t('dashboard.metric.activeAssignments'), value: count(metrics.activeAssignments), to: '/assignments' },
         { label: t('dashboard.metric.totalRevenue'), value: money(metrics.totalRevenue), to: '/payments' },
-        { label: t('dashboard.metric.activeRiders'), value: count(metrics.activeRiders), to: '/rider-management' },
+        { label: t('dashboard.metric.activeRiders'), value: count(metrics.activeRiders), to: '/riders' },
       ];
     case RoleTypes.BUSINESS:
       if (!isBusiness(metrics)) return [];
@@ -58,7 +58,7 @@ export const getDashboardStats = (
         { label: t('dashboard.metric.activeOrders'), value: count(metrics.activeOrders), to: `/orders?status=${ACTIVE_ORDER_STATUSES}` },
         { label: t('dashboard.metric.completedOrders'), value: count(metrics.completedOrders), to: `/orders?status=${DONE_ORDER_STATUSES}` },
         { label: t('dashboard.metric.deliverySuccessRate'), value: percent(metrics.deliverySuccessRate) },
-        { label: t('dashboard.metric.billingPayments'), value: money(metrics.billingAndPaymentsThisMonth), to: '/billing-payments' },
+        { label: t('dashboard.metric.billingPayments'), value: money(metrics.billingAndPaymentsThisMonth), to: '/billing' },
       ];
     case RoleTypes.RIDER:
       if (!isRider(metrics)) return [];
@@ -202,8 +202,8 @@ export const getDashboardInsights = (
           {
             title: t('dashboard.insights.billing'),
             items: [
-              { label: t('dashboard.insights.amountDue'), value: money(metrics.currentAmountDue), to: '/billing-payments' },
-              { label: t('dashboard.insights.billedThisMonth'), value: money(metrics.billingAndPaymentsThisMonth), to: '/billing-payments' },
+              { label: t('dashboard.insights.amountDue'), value: money(metrics.currentAmountDue), to: '/billing' },
+              { label: t('dashboard.insights.billedThisMonth'), value: money(metrics.billingAndPaymentsThisMonth), to: '/billing' },
               { label: t('dashboard.insights.averageOrderValue'), value: money(metrics.averageOrderValue) },
               { label: t('dashboard.metric.pendingPayments'), value: count(metrics.pendingPayments) },
             ],

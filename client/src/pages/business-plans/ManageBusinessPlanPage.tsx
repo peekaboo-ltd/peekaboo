@@ -184,7 +184,7 @@ const ManageBusinessPlanPage = () => {
     try {
       await deactivateBusinessPlan(id).unwrap();
       toast.success(t('businessPlan.deactivatedSuccess'));
-      navigate('/business-plans');
+      navigate('/plans');
     } catch (error) {
       const message =
         (error as { data?: { message?: string } })?.data?.message ||
