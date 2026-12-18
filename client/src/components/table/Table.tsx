@@ -130,7 +130,7 @@ export default function Table<TData, TValue>({
 
   return (
     <>
-      <section className="w-full overflow-hidden rounded-(--radius-card) border border-(--line) bg-(--paper)">
+      <section className="w-full overflow-hidden rounded-(--radius-control) border border-(--line) bg-(--paper)">
         <DataTable>
           <TableHeader className="px-0">
             {table.getHeaderGroups().map((headerGroup) => (

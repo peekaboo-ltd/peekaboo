@@ -64,7 +64,7 @@ export const SectionSkeleton = ({ rows = 4, className }: { rows?: number; classN
 );
 
 export const TableSkeleton = ({ rows = 8, columns = 5 }: { rows?: number; columns?: number }) => (
-  <div className="card-framed overflow-hidden">
+  <div className="overflow-hidden rounded-(--radius-control) border border-(--line) bg-(--paper)">
     <div className="flex h-(--control-sm) items-center gap-6 border-b border-(--line) px-3">
       {Array.from({ length: columns }).map((_, index) => (
         <Skeleton key={index} className={cn('h-2.5 flex-1', index === 0 && 'max-w-24')} />
@@ -149,7 +149,7 @@ export const InlineSkeleton = ({ className }: { className?: string }) => (
   <span
     aria-hidden="true"
     className={cn(
-      'inline-block h-[0.9em] w-24 rounded-(--radius-control) bg-(--surface) align-middle motion-safe:animate-pulse',
+      'inline-block h-[0.9em] w-24 rounded-[4px] bg-(--surface) align-middle motion-safe:animate-pulse',
       className,
     )}
   />

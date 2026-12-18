@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { DetailPageSkeleton } from '@/components/skeletons';
+import { DetailPageSkeleton, InlineSkeleton } from '@/components/skeletons';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -181,13 +181,20 @@ export interface StatItem {
   value: ReactNode;
   /** Makes the number a link to the list it counts. */
   to?: string;
+  /** A second, quieter line under the number, e.g. the amount behind a count. */
+  hint?: ReactNode;
 }
 
-/** A single row of plain numbers. No icons, trends or sparklines. */
-export const StatStrip = ({ items, className }: { items: StatItem[]; className?: string }) => (
+/**
+ * A single row of plain numbers. No icons, trends or sparklines. While
+ * `loading`, labels stay and each number is a placeholder, so a zero is never
+ * shown for data that hasn't arrived.
+ */
+export const StatStrip = ({ items, className, loading }: { items: StatItem[]; className?: string; loading?: boolean }) => (
   <dl
+    aria-busy={loading || undefined}
     className={cn(
-      'grid grid-cols-2 divide-(--line) overflow-hidden rounded-(--radius-card) border border-(--line) sm:grid-cols-3 lg:flex lg:divide-x',
+      'grid grid-cols-2 divide-(--line) overflow-hidden rounded-(--radius-control) border border-(--line) sm:grid-cols-3 lg:flex lg:divide-x',
       className,
     )}
   >
@@ -195,7 +202,10 @@ export const StatStrip = ({ items, className }: { items: StatItem[]; className?:
       const body = (
         <>
           <dt className="text-xs text-(--muted)">{item.label}</dt>
-          <dd className="type-metric mt-1 break-words">{item.value}</dd>
+          <dd className="type-metric mt-1 break-words">{loading ? <InlineSkeleton className="h-[1.1em] w-20" /> : item.value}</dd>
+          {item.hint ? (
+            <dd className="mt-0.5 text-xs text-(--muted)">{loading ? <InlineSkeleton className="w-14" /> : item.hint}</dd>
+          ) : null}
         </>
       );
       return (
@@ -250,9 +260,20 @@ export const InternalSectionCard = ({
   </Section>
 );
 
-export const InternalStatCard = ({ label, value, className }: { label: ReactNode; value: ReactNode; icon?: ReactNode; className?: string }) => (
-  <article className={cn('card-framed px-4 py-3', className)}>
+export const InternalStatCard = ({
+  label,
+  value,
+  className,
+  loading,
+}: {
+  label: ReactNode;
+  value: ReactNode;
+  icon?: ReactNode;
+  className?: string;
+  loading?: boolean;
+}) => (
+  <article className={cn('card-framed px-4 py-3', className)} aria-busy={loading || undefined}>
     <p className="text-xs text-(--muted)">{label}</p>
-    <p className="type-metric mt-1 break-words">{value}</p>
+    <p className="type-metric mt-1 break-words">{loading ? <InlineSkeleton className="h-[1.1em] w-20" /> : value}</p>
   </article>
 );

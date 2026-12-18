@@ -56,7 +56,7 @@ const Dashboard = () => {
     return { startDate: toDateParam(start), endDate: toDateParam(end) };
   }, [range]);
 
-  const { data, isLoading, error, refetch } = useGetDashboardMetricsQuery(dateRange);
+  const { data, isLoading, isFetching, error, refetch } = useGetDashboardMetricsQuery(dateRange);
   const role = data?.data?.role as RoleTypes | undefined;
   const metrics = data?.data?.metrics;
 
@@ -105,7 +105,7 @@ const Dashboard = () => {
         }
       />
 
-      {stats.length ? <StatStrip items={stats} /> : null}
+      {stats.length ? <StatStrip items={stats} loading={isFetching} /> : null}
 
       <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-8">

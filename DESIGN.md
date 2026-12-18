@@ -361,10 +361,10 @@ Rules:
 **Radius:**
 
 ```css
---radius-control: 8px;   /* buttons, inputs, selects, textareas, menus, popovers */
+--radius-control: 8px;   /* buttons, inputs, selects, menus, popovers, tables, stat strips */
 --radius-card:    12px;  /* cards, image slots, modal panels */
 --radius-pill:    999px; /* chips, segmented tabs, avatars */
---radius-badge:   4px;   /* status labels */
+--radius-badge:   4px;   /* status labels, loading bars */
 
 /* Control heights — one scale for every input, select, and button, so a
    field and the button beside it always share an edge. */

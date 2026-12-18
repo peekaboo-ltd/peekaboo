@@ -10,7 +10,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn("rounded-(--radius-control) bg-(--surface) motion-safe:animate-pulse", className)}
+      className={cn("rounded-[4px] bg-(--surface) motion-safe:animate-pulse", className)}
       {...props}
     />
   )
