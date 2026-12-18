@@ -362,7 +362,7 @@ Rules:
 
 ```css
 --radius-control: 8px;   /* buttons, inputs, selects, menus, popovers, tables, stat strips */
---radius-card:    12px;  /* cards, image slots, modal panels */
+--radius-card:    8px;   /* cards, image slots, modal panels; 8px is the ceiling for any frame */
 --radius-pill:    999px; /* chips, segmented tabs, avatars */
 --radius-badge:   4px;   /* status labels, loading bars */
 
