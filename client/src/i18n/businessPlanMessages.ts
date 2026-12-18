@@ -2,6 +2,8 @@ import type { Language } from './i18n';
 
 export const businessPlanMessages: Record<Language, Record<string, string>> = {
   en: {
+    'businessPlan.planFacts': '{price} per delivery, used by {count} businesses',
+    'businessPlan.organizationsCount': 'Businesses on this plan ({count})',
     'businessPlans.docTitle': 'Business plans',
     'businessPlans.eyebrow': 'Administrator',
     'businessPlans.title': 'Business plans',
@@ -106,6 +108,8 @@ export const businessPlanMessages: Record<Language, Record<string, string>> = {
     'businessPlan.perOrder': '{currency} {price} / order',
   },
   fr: {
+    'businessPlan.planFacts': '{price} par livraison, utilisé par {count} entreprises',
+    'businessPlan.organizationsCount': 'Entreprises sur ce forfait ({count})',
     'businessPlans.docTitle': 'Forfaits entreprise',
     'businessPlans.eyebrow': 'Administration',
     'businessPlans.title': 'Forfaits entreprise',
@@ -210,6 +214,8 @@ export const businessPlanMessages: Record<Language, Record<string, string>> = {
     'businessPlan.perOrder': '{price} {currency} / commande',
   },
   rw: {
+    'businessPlan.planFacts': '{price} kuri komande imwe, ikoreshwa n’ibigo {count}',
+    'businessPlan.organizationsCount': 'Ibigo biri kuri iyi gahunda ({count})',
     'businessPlans.docTitle': 'Gahunda z’ibigo',
     'businessPlans.eyebrow': 'Ubuyobozi',
     'businessPlans.title': 'Gahunda z’ibigo',
