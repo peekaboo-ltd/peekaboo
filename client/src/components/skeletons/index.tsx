@@ -167,3 +167,20 @@ export const PublicPageSkeleton = () => (
     </div>
   </LoadingRegion>
 );
+
+/** People in a picker or list while they load: an avatar and two lines each. */
+export const PersonRowsSkeleton = ({ rows = 4, label }: { rows?: number; label?: string }) => (
+  <LoadingRegion label={label}>
+    <ul className="divide-y divide-(--line)">
+      {Array.from({ length: rows }, (_, row) => (
+        <li key={row} className="flex items-center gap-3 px-3 py-2.5">
+          <Skeleton className="size-8 shrink-0 rounded-full" />
+          <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <Skeleton className={cn('h-3', WIDTHS[row % WIDTHS.length])} />
+            <Skeleton className={cn('h-3', VALUE_WIDTHS[row % VALUE_WIDTHS.length])} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  </LoadingRegion>
+);
