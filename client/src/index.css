@@ -63,6 +63,10 @@
   --ink: #000000;
   --surface: #f3f3f3;
   --surface-hover: #e2e2e2;
+  /* Secondary and outline buttons: one step darker than --surface so a
+     quiet button still reads as a button on white. */
+  --button-quiet: #e6e6e6;
+  --button-quiet-hover: #d6d6d6;
   --surface-sunken: #fafafa;
   --line: #e2e2e2;
   --line-strong: #afafaf;
@@ -201,6 +205,8 @@
   --ink: #ffffff;
   --surface: #141414;
   --surface-hover: #232323;
+  --button-quiet: #262626;
+  --button-quiet-hover: #333333;
   --surface-sunken: #0a0a0a;
   --line: #2e2e2e;
   --line-strong: #5e5e5e;
