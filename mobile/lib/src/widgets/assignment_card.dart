@@ -59,10 +59,7 @@ class AssignmentCard extends ConsumerWidget {
                       spacing: PkSpace.s8,
                       runSpacing: PkSpace.s8,
                       children: [
-                        PkBadge.status(
-                          assignmentStatusToJson(a.status),
-                          tr,
-                        ),
+                        PkBadge.status(assignmentStatusToJson(a.status), tr),
                         if (order?.latestStatus != null)
                           PkBadge.status(
                             orderStatusToJson(order!.latestStatus!),
@@ -160,7 +157,12 @@ class _LocationRow extends StatelessWidget {
         Container(
           width: 9,
           height: 9,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: t.ink),
+          // The pickup end of the route, in the send yellow.
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: t.hues.send.hue,
+            border: Border.all(color: t.ink),
+          ),
         ),
         const SizedBox(width: PkSpace.s8),
         Expanded(

@@ -54,14 +54,16 @@ int _orderRank(OrderStatus? status) {
   }
 }
 
-String? _stepTimestamp(
-    Order order, Set<OrderStatus> matches, Translate t) {
-  final hits = (order.activities ?? [])
-      .where((a) => a.status != null && matches.contains(a.status))
-      .toList()
-    ..sort((a, b) => (DateTime.tryParse(b.createdAt)?.millisecondsSinceEpoch ??
-            0) -
-        (DateTime.tryParse(a.createdAt)?.millisecondsSinceEpoch ?? 0));
+String? _stepTimestamp(Order order, Set<OrderStatus> matches, Translate t) {
+  final hits =
+      (order.activities ?? [])
+          .where((a) => a.status != null && matches.contains(a.status))
+          .toList()
+        ..sort(
+          (a, b) =>
+              (DateTime.tryParse(b.createdAt)?.millisecondsSinceEpoch ?? 0) -
+              (DateTime.tryParse(a.createdAt)?.millisecondsSinceEpoch ?? 0),
+        );
   if (hits.isEmpty) return null;
   return formatSmartDate(hits.first.createdAt, t);
 }
@@ -91,21 +93,19 @@ List<TrailStep> orderProgressSteps(Order order, Translate t) {
     TrailStep(
       key: 'transit',
       label: t('status.in_transit'),
-      timestamp: _stepTimestamp(
-        order,
-        {OrderStatus.confirmed, OrderStatus.inTransit},
-        t,
-      ),
+      timestamp: _stepTimestamp(order, {
+        OrderStatus.confirmed,
+        OrderStatus.inTransit,
+      }, t),
       state: stateAt(1),
     ),
     TrailStep(
       key: 'completed',
       label: t('status.completed'),
-      timestamp: _stepTimestamp(
-        order,
-        {OrderStatus.completed, OrderStatus.delivered},
-        t,
-      ),
+      timestamp: _stepTimestamp(order, {
+        OrderStatus.completed,
+        OrderStatus.delivered,
+      }, t),
       state: stateAt(2),
     ),
   ];
@@ -131,6 +131,7 @@ class StepTrail extends ConsumerWidget {
           for (var i = 0; i < steps.length; i++)
             _StepRow(
               step: steps[i],
+              isFirst: i == 0,
               isLast: i == steps.length - 1,
               nowLabel: tr('common.now'),
             ),
@@ -142,11 +143,13 @@ class StepTrail extends ConsumerWidget {
 
 class _StepRow extends StatelessWidget {
   final TrailStep step;
+  final bool isFirst;
   final bool isLast;
   final String nowLabel;
 
   const _StepRow({
     required this.step,
+    this.isFirst = false,
     required this.isLast,
     required this.nowLabel,
   });
@@ -166,9 +169,12 @@ class _StepRow extends StatelessWidget {
       markerEdge = t.ink;
       markerFg = t.paper;
     } else if (done) {
-      markerFill = t.paper;
+      // A finished step fills with its area: the pickup end in send
+      // yellow, the ride and drop-off in ride teal. Black check, black edge.
+      final hue = isFirst ? t.hues.send : t.hues.ride;
+      markerFill = hue.hue;
       markerEdge = t.ink;
-      markerFg = t.ink;
+      markerFg = hue.on;
     } else {
       markerFill = t.paper;
       markerEdge = t.lineStrong;
@@ -191,9 +197,7 @@ class _StepRow extends StatelessWidget {
                   border: Border.all(color: markerEdge),
                 ),
                 child: Icon(
-                  done
-                      ? Icons.check
-                      : (step.icon ?? Icons.circle),
+                  done ? Icons.check : (step.icon ?? Icons.circle),
                   size: done || current ? 14 : 8,
                   color: markerFg,
                 ),

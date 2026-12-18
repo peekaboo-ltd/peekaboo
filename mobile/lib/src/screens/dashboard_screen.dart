@@ -15,6 +15,7 @@ import '../state/dashboard_state.dart';
 import '../theme/tokens.dart';
 import '../utils/app_error.dart';
 import '../utils/formatters.dart';
+import '../widgets/pk_marker.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/error_view.dart';
 import '../widgets/pk_card.dart';
@@ -52,9 +53,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-      () => ref.read(dashboardProvider.notifier).fetchData(),
-    );
+    Future.microtask(() => ref.read(dashboardProvider.notifier).fetchData());
     _poll = Timer.periodic(
       const Duration(seconds: 30),
       (_) => ref.read(dashboardProvider.notifier).refresh(),
@@ -219,10 +218,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       await showPkAlert(
         context,
         title: _tr('dashboard.savedTitle'),
-        message: _tr(
-          'dashboard.savedMessage',
-          {'albumName': 'Peekaboo Proofs'},
-        ),
+        message: _tr('dashboard.savedMessage', {
+          'albumName': 'Peekaboo Proofs',
+        }),
       );
       return true;
     } catch (e) {
@@ -245,7 +243,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final requested = _pendingStatus;
     if (user == null || draft == null || requested == null) return false;
     try {
-      final updated = await ref.read(usersApiProvider).updateMyStatusWithProof(
+      final updated = await ref
+          .read(usersApiProvider)
+          .updateMyStatusWithProof(
             StatusWithProofPayload(
               status: requested,
               latitude: draft.latitude,
@@ -270,8 +270,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       await showPkAlert(
         context,
         title: _tr('dashboard.updateFailedTitle'),
-        message:
-            serverMessage(e) ?? _tr('dashboard.checkProofFailed'),
+        message: serverMessage(e) ?? _tr('dashboard.checkProofFailed'),
       );
       return false;
     }
@@ -364,17 +363,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       message: _tr('dashboard.reportRetakeMessage'),
       confirmLabel: _tr('dashboard.reportRetake'),
       onConfirm: () {
-        final current =
-            _report?.value.mediaType ?? ReportMediaType.image;
+        final current = _report?.value.mediaType ?? ReportMediaType.image;
         _launchReportCamera(current);
       },
     );
   }
 
-  Future<bool> _sendReport(
-    ReportCategory category,
-    String description,
-  ) async {
+  Future<bool> _sendReport(ReportCategory category, String description) async {
     final draft = _report?.value;
     if (draft == null) return false;
     final prefix = category == ReportCategory.problem
@@ -382,11 +377,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         : '[${_tr('dashboard.reportReceipt')}]';
     final full = '$prefix ${description.trim()}';
     try {
-      await ref.read(dashboardApiProvider).submitProblemReport(
+      await ref
+          .read(dashboardApiProvider)
+          .submitProblemReport(
             ProblemReportPayload(
               description: full,
-              submissionType:
-                  category == ReportCategory.receipt ? 'RECEIPT' : 'PROBLEM',
+              submissionType: category == ReportCategory.receipt
+                  ? 'RECEIPT'
+                  : 'PROBLEM',
               capturedAt: DateTime.now().toUtc().toIso8601String(),
               mediaType: draft.mediaType == ReportMediaType.video
                   ? 'video'
@@ -441,14 +439,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       final parsed = DateTime.tryParse(collectedAt)?.toLocal();
       locationText = parsed == null
           ? tr('dashboard.locationRecent')
-          : tr(
-              'dashboard.lastLocationCollected',
-              {'date': _displayTimestamp(parsed)},
-            );
+          : tr('dashboard.lastLocationCollected', {
+              'date': _displayTimestamp(parsed),
+            });
     }
 
-    final displayStatus =
-        _pendingStatus ?? user?.status ?? UserStatus.inactive;
+    final displayStatus = _pendingStatus ?? user?.status ?? UserStatus.inactive;
     final shiftActive = displayStatus == UserStatus.active;
     final hero = PkTokens.inverted(Theme.of(context).brightness);
     final earnings = formatCurrency(stats?.totalEarnings ?? 0);
@@ -496,8 +492,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Expanded(
               child: RefreshIndicator(
                 color: t.ink,
-                onRefresh: () =>
-                    ref.read(dashboardProvider.notifier).refresh(),
+                onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(
@@ -522,10 +517,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   icon: Icons.schedule,
                                   text: '$pendingCount',
                                   tooltip: pendingCount == 1
-                                      ? tr('dashboard.pendingAssignment',
-                                          {'count': pendingCount})
-                                      : tr('dashboard.pendingAssignments',
-                                          {'count': pendingCount}),
+                                      ? tr('dashboard.pendingAssignment', {
+                                          'count': pendingCount,
+                                        })
+                                      : tr('dashboard.pendingAssignments', {
+                                          'count': pendingCount,
+                                        }),
                                   onTap: () => _goAssignments('PENDING'),
                                 ),
                                 if (stats?.bonusActive == true) ...[
@@ -549,6 +546,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     label: tr('dashboard.earnings'),
                                     value: earnings,
                                     loading: firstLoad,
+                                    marked: true,
                                     style: type.tabular(type.h2),
                                   ),
                                 ),
@@ -558,7 +556,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   icon: Icons.check_circle_outline,
                                   label: tr('dashboard.completed'),
                                   value: completed,
-                                    loading: firstLoad,
+                                  loading: firstLoad,
                                   style: type.metric,
                                 ),
                               ],
@@ -597,14 +595,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         childAspectRatio: 2.1,
                         children: [
                           StatCard(
+                            area: PkArea.ride,
                             title: tr('dashboard.deliveries'),
-                            value:
-                                '${(stats?.todayDeliveries ?? 0).toInt()}',
+                            value: '${(stats?.todayDeliveries ?? 0).toInt()}',
                             icon: Icons.pedal_bike_outlined,
                             onPress: () => _goAssignments('ALL'),
                             loading: firstLoad,
                           ),
                           StatCard(
+                            area: PkArea.ride,
                             title: tr('assignments.pending'),
                             value:
                                 '${(stats?.pendingAssignments ?? pendingCount).toInt()}',
@@ -613,6 +612,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             loading: firstLoad,
                           ),
                           StatCard(
+                            area: PkArea.ride,
                             title: tr('assignments.completed'),
                             value: completed,
                             icon: Icons.check_circle_outline,
@@ -620,6 +620,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             loading: firstLoad,
                           ),
                           StatCard(
+                            area: PkArea.money,
                             title: tr('dashboard.earnings'),
                             value: earnings,
                             icon: Icons.payments_outlined,
@@ -646,15 +647,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           }
                         },
                       ),
-                      if (dash.error != null &&
-                          dash.error!.isNotEmpty) ...[
+                      if (dash.error != null && dash.error!.isNotEmpty) ...[
                         const SizedBox(height: PkSpace.s16),
                         ErrorView(
                           message: dash.error!,
                           retryLabel: tr('common.retry'),
-                          onRetry: () => ref
-                              .read(dashboardProvider.notifier)
-                              .refresh(),
+                          onRetry: () =>
+                              ref.read(dashboardProvider.notifier).refresh(),
                         ),
                       ],
                     ],
@@ -763,9 +762,9 @@ class _HeroChip extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     text!,
-                    style: type.tabular(type.label).copyWith(
-                          color: ground.paper,
-                        ),
+                    style: type
+                        .tabular(type.label)
+                        .copyWith(color: ground.paper),
                   ),
                 ],
                 if (onTap != null) ...[
@@ -790,6 +789,9 @@ class _HeroFigure extends StatelessWidget {
   final TextStyle style;
   final bool loading;
 
+  /// Draws the yellow marker behind the figure, with the figure in black.
+  final bool marked;
+
   const _HeroFigure({
     required this.ground,
     required this.icon,
@@ -797,6 +799,7 @@ class _HeroFigure extends StatelessWidget {
     required this.value,
     required this.style,
     this.loading = false,
+    this.marked = false,
   });
 
   @override
@@ -819,15 +822,23 @@ class _HeroFigure extends StatelessWidget {
                 color: ground.surface,
               )
             else
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: style.copyWith(color: ground.ink),
-                maxLines: 1,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: marked
+                    ? PkMarker(
+                        child: Text(
+                          value,
+                          style: style.copyWith(color: const Color(0xFF000000)),
+                          maxLines: 1,
+                        ),
+                      )
+                    : Text(
+                        value,
+                        style: style.copyWith(color: ground.ink),
+                        maxLines: 1,
+                      ),
               ),
-            ),
           ],
         ),
       ),

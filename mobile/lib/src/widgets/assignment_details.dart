@@ -118,10 +118,7 @@ class AssignmentDetails extends ConsumerWidget {
               ),
               _Row(
                 label: tr('assignmentInfo.assignment'),
-                trailing: PkBadge.status(
-                  assignmentStatusToJson(a.status),
-                  tr,
-                ),
+                trailing: PkBadge.status(assignmentStatusToJson(a.status), tr),
               ),
               _Row(
                 label: tr('assignmentInfo.created'),
@@ -167,9 +164,7 @@ class AssignmentDetails extends ConsumerWidget {
                 if (order.recipient!.phoneNumber.isNotEmpty)
                   _Row(
                     label: tr('assignmentInfo.phone'),
-                    value: formatPhoneNumber(
-                      order.recipient!.phoneNumber,
-                    ),
+                    value: formatPhoneNumber(order.recipient!.phoneNumber),
                     tabular: true,
                     last: true,
                     trailingAction: PkIconButton(
@@ -177,8 +172,7 @@ class AssignmentDetails extends ConsumerWidget {
                       tooltip: tr('assignmentInfo.phone'),
                       variant: PkIconButtonVariant.outline,
                       size: PkIconButtonSize.sm,
-                      onPress: () =>
-                          _openDialer(order.recipient!.phoneNumber),
+                      onPress: () => _openDialer(order.recipient!.phoneNumber),
                     ),
                   ),
               ],
@@ -265,8 +259,10 @@ class AssignmentDetails extends ConsumerWidget {
                       Text(
                         formatCurrency(
                           order.finalFee ??
-                              ((order.initialFee ?? 0) - order.discount)
-                                  .clamp(0, double.infinity),
+                              ((order.initialFee ?? 0) - order.discount).clamp(
+                                0,
+                                double.infinity,
+                              ),
                         ),
                         style: type.tabular(type.h3),
                       ),
@@ -378,7 +374,8 @@ class _LocationBlock extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: dotFilled ? t.ink : Colors.transparent,
+                  // Pickup in send yellow, drop-off in ride teal; black edge.
+                  color: dotFilled ? t.hues.send.hue : t.hues.ride.hue,
                   border: Border.all(color: t.ink),
                 ),
               ),
@@ -402,11 +399,10 @@ class _LocationBlock extends StatelessWidget {
 
 final _adminLabelProvider =
     FutureProvider.family<String?, ({double lat, double lng})>((ref, coords) {
-  return ref.watch(boundariesApiProvider).administrativeLabel(
-        latitude: coords.lat,
-        longitude: coords.lng,
-      );
-});
+      return ref
+          .watch(boundariesApiProvider)
+          .administrativeLabel(latitude: coords.lat, longitude: coords.lng);
+    });
 
 class _AdminLabel extends ConsumerWidget {
   final double latitude;
