@@ -61,7 +61,6 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
       { label: 'Orders', labelKey: 'nav.sidebar.orders', path: '/orders', icon: faFileLines, roles: [ADMIN, STAFF, BUSINESS, RIDER, CUSTOMER] },
       { label: 'Batches', labelKey: 'nav.sidebar.batches', path: '/batches', icon: faLayerGroup, roles: [ADMIN, STAFF, BUSINESS] },
       { label: 'Assignments', labelKey: 'nav.sidebar.assignments', path: '/assignments', icon: faUserCheck, roles: [ADMIN] },
-      { label: 'Live tracking', labelKey: 'nav.sidebar.userTracking', path: '/tracking', icon: faLocationDot, roles: [ADMIN, STAFF, BUSINESS] },
     ],
   },
   {
@@ -71,6 +70,7 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
       { label: 'Performance', labelKey: 'nav.sidebar.performance', path: '/riders', icon: faMotorcycle, roles: [ADMIN] },
       { label: 'Attendance', labelKey: 'nav.sidebar.attendance', path: '/riders/attendance', icon: faClipboardCheck, roles: [ADMIN] },
       { label: 'Problem reports', labelKey: 'nav.sidebar.problemReports', path: '/riders/problem-reports', icon: faTriangleExclamation, roles: [ADMIN] },
+      { label: 'Live tracking', labelKey: 'nav.sidebar.userTracking', path: '/tracking', icon: faLocationDot, roles: [ADMIN, STAFF, BUSINESS] },
     ],
   },
   {

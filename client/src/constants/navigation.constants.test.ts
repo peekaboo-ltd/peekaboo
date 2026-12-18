@@ -9,20 +9,22 @@ describe('getVisibleSections', () => {
   it('gives each role only its own sections', () => {
     expect(menu(RoleTypes.ADMIN)).toEqual([
       ['top', ['Dashboard']],
-      ['operations', ['Orders', 'Batches', 'Assignments', 'Live tracking']],
-      ['riders', ['Performance', 'Attendance', 'Problem reports']],
+      ['operations', ['Orders', 'Batches', 'Assignments']],
+      ['riders', ['Performance', 'Attendance', 'Problem reports', 'Live tracking']],
       ['businesses', ['Organizations', 'Plans', 'Billing']],
       ['finance', ['Payments']],
       ['people', ['Users']],
     ]);
     expect(menu(RoleTypes.STAFF)).toEqual([
       ['top', ['Dashboard']],
-      ['operations', ['Orders', 'Batches', 'Live tracking']],
+      ['operations', ['Orders', 'Batches']],
+      ['riders', ['Live tracking']],
       ['people', ['Users']],
     ]);
     expect(menu(RoleTypes.BUSINESS)).toEqual([
       ['top', ['Dashboard']],
-      ['operations', ['Orders', 'Batches', 'Live tracking']],
+      ['operations', ['Orders', 'Batches']],
+      ['riders', ['Live tracking']],
       ['company', ['Team', 'Billing', 'Settings']],
     ]);
     expect(menu(RoleTypes.RIDER)).toEqual([
