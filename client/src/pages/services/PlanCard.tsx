@@ -1,5 +1,3 @@
-import { faCheck } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cn } from '@/lib/utils';
 import type { BusinessPlan } from '@/types/businessPlan.type';
 import {
@@ -8,6 +6,7 @@ import {
   resolvePrice,
   type PriceParts,
 } from './plan-pricing';
+import { Link } from 'react-router-dom';
 import Button from '@/components/inputs/Button';
 import { useI18n } from '@/i18n/i18n';
 
@@ -56,7 +55,9 @@ export const PriceLockup = ({
  *
  * The card leads with the price, then shows the first few volume bands — the
  * bands are the product, and flattening them to a single "from" line hid the
- * one thing a buyer is shopping for. It carries a single action: cards used to
+ * one thing a buyer is shopping for. Features and the remaining bands live on
+ * the plan's own page (/services/:slug), so the cards in a row stay short and
+ * the same height. It carries a single action: cards used to
  * stack two full-width buttons each, which put six competing CTAs in a
  * three-card row, and the primary one said the same thing on every card.
  */
@@ -98,7 +99,11 @@ const PlanCard = ({
       ) : null}
 
       <section className="flex flex-1 flex-col p-6">
-        <h3 className="type-card-title">{plan.name}</h3>
+        <h3 className="type-card-title">
+          <Link to={to} className="hover:underline underline-offset-4">
+            {plan.name}
+          </Link>
+        </h3>
         <p className="type-meta mt-1.5 min-h-[2.25rem]">
           {plan.description || t('pricing.flexibleDescription')}
         </p>
@@ -137,21 +142,7 @@ const PlanCard = ({
           </div>
         ) : null}
 
-        {plan.features?.length ? (
-          <ul className="mt-5 flex-1 space-y-2 border-t border-(--line) pt-4">
-            {plan.features.slice(0, 5).map((feature) => (
-              <li key={feature} className="type-body-sm flex items-start gap-2">
-                <FontAwesomeIcon
-                  icon={faCheck}
-                  className="mt-1 size-3.5 shrink-0 text-(--ink)"
-                />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="flex-1" />
-        )}
+        <div className="flex-1" />
 
         <Button route={to} variant="secondary" className="mt-6 w-full">
           {ctaLabel ?? t('plans.seePricing')}
