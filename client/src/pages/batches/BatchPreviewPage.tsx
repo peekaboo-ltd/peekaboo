@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ListPageSkeleton } from '@/components/skeletons';
 import { StatusBadge } from '@/components/inputs/StatusBadge';
 import { useNavigate, useParams } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -730,19 +731,9 @@ const BatchPreviewPage = () => {
   }, [t]);
 
   if (isFetching) {
-    return (
-      <main className="w-full flex flex-col gap-6">
-        <PublicSectionCard
-          title={t('batch.loading')}
-          description={t('batch.fetching')}
-        >
-          <p className="text-sm text-(--muted) text-center py-8">
-            {t('batch.fetching')}
-          </p>
-        </PublicSectionCard>
-      </main>
-    );
+    return <ListPageSkeleton label={t('batch.loading')} />;
   }
+
 
   if (!batch) {
     return (

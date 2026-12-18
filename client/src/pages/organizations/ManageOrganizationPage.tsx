@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DetailPageSkeleton } from '@/components/skeletons';
 import { StatusBadge } from '@/components/inputs/StatusBadge';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -11,7 +12,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'sonner';
 import Button from '@/components/inputs/Button';
-import { LoadingItem } from '@/components/ui/loading-item';
 import Input from '@/components/inputs/Input';
 import TelInput from '@/components/inputs/TelInput';
 import Select from '@/components/inputs/Select';
@@ -177,9 +177,7 @@ const ManageOrganizationPage = () => {
 
   if (organizationIsFetching && !organization) {
     return (
-      <main className="flex min-h-screen w-full items-center justify-center py-16">
-        <LoadingItem title={t('organization.loading')} />
-      </main>
+      <DetailPageSkeleton label={t('organization.loading')} />
     );
   }
 

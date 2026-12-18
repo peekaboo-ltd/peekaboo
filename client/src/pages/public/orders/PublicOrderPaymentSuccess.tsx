@@ -5,7 +5,6 @@ import { useGetPublicOrder } from '@/hooks/orders/orders.hooks';
 import { PaymentStatus } from '@/types/payment.types';
 import type { UUID } from '@/types';
 import Button from '@/components/inputs/Button';
-import { LoadingItem } from '@/components/ui/loading-item';
 import NearestPlace from '@/containers/locations/NearestPlace';
 import LocationDetailModal, {
   type LocationDetail,
@@ -146,10 +145,7 @@ const PublicOrderPaymentSuccess = () => {
               title={t('payment.success.details')}
               description={t('payment.success.detailsDescription')}
             >
-              <LoadingItem
-                title={t('payment.success.confirmingTitle')}
-                className="max-w-md"
-              />
+              <p className="text-sm text-(--muted)">{t('payment.success.confirmingTitle')}</p>
               <dl className="mt-5 divide-y divide-(--line)">
                 {['payment', 'order', 'amount'].map((row) => (
                   <div

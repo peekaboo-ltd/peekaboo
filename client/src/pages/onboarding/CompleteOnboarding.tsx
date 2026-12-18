@@ -1,4 +1,5 @@
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { FormSkeleton, LoadingRegion } from '@/components/skeletons';
 import { Controller, useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -12,7 +13,6 @@ import {
 import Input from '@/components/inputs/Input';
 import TelInput from '@/components/inputs/TelInput';
 import Button from '@/components/inputs/Button';
-import { LoadingItem } from '@/components/ui/loading-item';
 import {
   useValidateOnboardingTokenQuery,
   useCompleteOnboardingMutation,
@@ -129,8 +129,10 @@ const CompleteOnboarding = () => {
   // Validating token
   if (isValidating) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-(--surface)">
-        <LoadingItem title={t('completeOnboarding.validating')} />
+      <div className="flex min-h-screen items-center justify-center bg-(--surface) px-4">
+        <LoadingRegion label={t('completeOnboarding.validating')} className="card-framed w-full max-w-md p-6">
+          <FormSkeleton fields={3} columns={1} />
+        </LoadingRegion>
       </div>
     );
   }

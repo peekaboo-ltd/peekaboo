@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { KeyValueSkeleton, LoadingRegion } from '@/components/skeletons';
 import { motion, Variants } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -13,7 +14,6 @@ import { useUpdateMyOrganization } from '@/hooks/organization/organization.hooks
 import Modal from '@/components/Modal';
 import PlaceSearch, { type PlaceSearchResult } from '@/components/inputs/PlaceSearch';
 import Button from '@/components/inputs/Button';
-import { LoadingItem } from '@/components/ui/loading-item';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import {
   InternalPage,
@@ -111,7 +111,9 @@ const OrganizationSettingsPage = () => {
           title={t('organization.details')}
         >
           {isLoading ? (
-            <LoadingItem title={t('organization.loading')} className="max-w-none" />
+            <LoadingRegion label={t('organization.loading')} className="mt-6">
+              <KeyValueSkeleton rows={6} />
+            </LoadingRegion>
           ) : (
             <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {details.map((item) => (

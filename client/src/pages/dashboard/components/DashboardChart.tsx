@@ -1,7 +1,7 @@
 import SeriesChart from '@/components/charts/SeriesChart';
+import { Skeleton } from '@/components/ui/skeleton';
 import Select from '@/components/inputs/Select';
 import { Section } from '@/components/layout/InternalPage';
-import { Spinner } from '@/components/ui/spinner';
 import type { RoleTypes } from '@/types/auth.type';
 import { getMetricOptionsForRole } from '@/utils/dashboard.util';
 import { useI18n } from '@/i18n/i18n';
@@ -44,9 +44,7 @@ const DashboardChart = ({ metric, onMetricChange, data, role, isLoading }: Dashb
     >
       <div className="relative h-56">
         {isLoading ? (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-(--paper)/70">
-            <Spinner />
-          </div>
+          <Skeleton className="absolute inset-0 z-10 h-full w-full" />
         ) : null}
         {data.length ? (
           <SeriesChart data={data} kind="area" series={1} height={224} ariaLabel={label(metric)} />

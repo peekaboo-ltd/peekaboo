@@ -1,4 +1,5 @@
 import Button from '@/components/inputs/Button';
+import { ListPageSkeleton } from '@/components/skeletons';
 import { StatusBadge } from '@/components/inputs/StatusBadge';
 import Input from '@/components/inputs/Input';
 import {
@@ -107,15 +108,7 @@ const BatchDetailsPage = () => {
   const { ordersColumns } = useOrdersColumns();
 
   if (isFetchingBatch && !batch) {
-    return (
-      <main className="w-full flex flex-col gap-6">
-        <PublicSectionCard title={t('batch.loading')} description={t('batch.fetching')}>
-          <p className="text-sm text-(--muted) text-center py-8">
-            {t('batch.fetching')}
-          </p>
-        </PublicSectionCard>
-      </main>
-    );
+    return <ListPageSkeleton label={t('batch.loading')} />;
   }
 
   if (!id || (!batch && batchError)) {

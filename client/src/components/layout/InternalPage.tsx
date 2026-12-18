@@ -1,8 +1,8 @@
 import { Fragment, type ReactNode } from 'react';
+import { DetailPageSkeleton } from '@/components/skeletons';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { LoadingItem } from '@/components/ui/loading-item';
 
 /*
  * Page structure for the signed-in app. Every page is a PageHeader followed by
@@ -168,9 +168,7 @@ export const DetailState = ({
   action?: ReactNode;
 }) =>
   loading ? (
-    <InternalPage className="min-h-[50vh] items-center justify-center">
-      <LoadingItem title={typeof message === 'string' ? message : ''} />
-    </InternalPage>
+    <DetailPageSkeleton label={typeof message === 'string' ? message : undefined} />
   ) : (
     <InternalPage className="min-h-[40vh] items-start justify-center">
       <p className="text-sm text-(--muted)">{message}</p>

@@ -60,7 +60,7 @@ const BusinessPlansSection = ({
             {Array.from({ length: 3 }).map((_, index) => (
               <li
                 key={index}
-                className="h-[420px] animate-pulse rounded-(--radius-card) border border-(--line) bg-(--paper)"
+                className="h-[420px] motion-safe:animate-pulse rounded-(--radius-card) border border-(--line) bg-(--surface)"
               />
             ))}
           </ul>

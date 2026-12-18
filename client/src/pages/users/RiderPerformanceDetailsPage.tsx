@@ -11,7 +11,8 @@ import { useI18n } from '@/i18n/i18n';
 import { formatCurrency, formatNumbers } from '@/utils/strings.util';
 import { useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { RiderDetailFallback, useRiderManagementBack } from './riderDetailShared';
+import { RiderDetailFallback } from './riderDetailShared';
+import { useRiderManagementBack } from './useRiderManagementBack';
 
 const RiderPerformanceDetailsPage = () => {
   const { t } = useI18n();

@@ -11,7 +11,8 @@ import { useI18n } from '@/i18n/i18n';
 import { formatAttendanceDateTime } from '@/utils/riderMedia.util';
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { RiderDetailFallback, useRiderManagementBack } from './riderDetailShared';
+import { RiderDetailFallback } from './riderDetailShared';
+import { useRiderManagementBack } from './useRiderManagementBack';
 
 const RiderAttendanceDetailsPage = () => {
   const { t } = useI18n();

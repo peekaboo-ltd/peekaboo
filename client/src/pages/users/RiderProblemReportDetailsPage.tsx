@@ -15,7 +15,8 @@ import {
 } from '@/utils/riderMedia.util';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { RiderDetailFallback, useRiderManagementBack } from './riderDetailShared';
+import { RiderDetailFallback } from './riderDetailShared';
+import { useRiderManagementBack } from './useRiderManagementBack';
 
 const RiderProblemReportDetailsPage = () => {
   const { t } = useI18n();
