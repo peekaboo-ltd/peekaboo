@@ -1,3 +1,5 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import Table from '@/components/table/Table';
 import { useI18n } from '@/i18n/i18n';
 import { TableSkeleton } from '@/components/skeletons';
 import type { TierBreakdown } from '@/types/organization.type';
@@ -22,32 +24,29 @@ const BreakdownTable = ({
   if (errorMessage) return <p className="text-sm text-(--danger)">{errorMessage}</p>;
   if (!breakdown?.length) return <p className="text-sm text-(--muted)">{t('billing.breakdownEmpty')}</p>;
 
-  return (
-    <div className="overflow-x-auto rounded-(--radius-card) border border-(--line)">
-      <table className="min-w-full text-sm">
-        <thead>
-          <tr className="border-b border-(--line) text-left text-xs text-(--muted)">
-            <th className="px-3 py-2 font-normal">{t('billing.tier')}</th>
-            <th className="px-3 py-2 font-normal">{t('billing.type')}</th>
-            <th className="px-3 py-2 text-right font-normal">{t('billing.deliveries')}</th>
-            <th className="px-3 py-2 text-right font-normal">{t('billing.unitPrice')}</th>
-            <th className="px-3 py-2 text-right font-normal">{t('billing.subtotal')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {breakdown.map((row, index) => (
-            <tr key={`${row.tierLabel}-${index}`} className="border-b border-(--line) last:border-b-0">
-              <td className="px-3 py-2">{row.tierLabel}</td>
-              <td className="px-3 py-2 text-(--muted)">{getBreakdownTypeLabel(row.type, t)}</td>
-              <td className="px-3 py-2 text-right tabular">{row.quantity}</td>
-              <td className="px-3 py-2 text-right tabular">{formatCurrency(row.unitPrice, currency)}</td>
-              <td className="px-3 py-2 text-right tabular">{formatCurrency(row.subtotal, currency)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  const columns: ColumnDef<TierBreakdown>[] = [
+    { id: 'tier', header: t('billing.tier'), cell: ({ row }) => row.original.tierLabel },
+    {
+      id: 'type',
+      header: t('billing.type'),
+      cell: ({ row }) => <span className="text-(--muted)">{getBreakdownTypeLabel(row.original.type, t)}</span>,
+    },
+    { id: 'quantity', header: t('billing.deliveries'), meta: { align: 'right' }, cell: ({ row }) => row.original.quantity },
+    {
+      id: 'unitPrice',
+      header: t('billing.unitPrice'),
+      meta: { align: 'right' },
+      cell: ({ row }) => formatCurrency(row.original.unitPrice, currency),
+    },
+    {
+      id: 'subtotal',
+      header: t('billing.subtotal'),
+      meta: { align: 'right' },
+      cell: ({ row }) => formatCurrency(row.original.subtotal, currency),
+    },
+  ];
+
+  return <Table columns={columns} data={breakdown} showPagination={false} size={breakdown.length} />;
 };
 
 export default BreakdownTable;

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import type { ColumnDef } from '@tanstack/react-table';
 import Select from '@/components/inputs/Select';
+import Table from '@/components/table/Table';
 import { Section } from '@/components/layout/InternalPage';
 import { useI18n } from '@/i18n/i18n';
 import type { RiderPerformanceItem } from '@/types/user.type';
@@ -63,6 +65,22 @@ const RiderCompare = ({ riders, periodLabel }: { riders: RiderPerformanceItem[];
   const leader = leftWins === rightWins ? null : leftWins > rightWins ? leftName : rightName;
   const farAhead = Math.abs(leftWins - rightWins) >= 3;
 
+  type CompareRow = (typeof rows)[number];
+  const sideCell = (side: 'left' | 'right') => ({ row }: { row: { original: CompareRow } }) => {
+    const value = row.original;
+    const behind = value.winner !== side && value.winner !== 'tie';
+    return (
+      <span className={behind ? 'text-(--muted)' : undefined}>
+        {format(value.key, side === 'left' ? value.leftValue : value.rightValue)}
+      </span>
+    );
+  };
+  const compareColumns: ColumnDef<CompareRow>[] = [
+    { id: 'metric', header: t('riderManagement.metric'), cell: ({ row }) => <span className="text-(--muted)">{t(row.original.labelKey)}</span> },
+    { id: 'left', header: leftName, meta: { align: 'right' }, cell: sideCell('left') },
+    { id: 'right', header: rightName, meta: { align: 'right' }, cell: sideCell('right') },
+  ];
+
   return (
     <Section title={t('riderManagement.compare')} description={t('riderManagement.comparisonPeriod', { period: periodLabel })}>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -80,32 +98,9 @@ const RiderCompare = ({ riders, periodLabel }: { riders: RiderPerformanceItem[];
               {leftWins}–{rightWins}
             </span>
           </p>
-          <table className="mt-3 w-full text-sm">
-            <thead>
-              <tr className="border-b border-(--line) text-left text-xs text-(--muted)">
-                <th className="py-2 pr-3 font-normal">{t('riderManagement.metric')}</th>
-                <th className="py-2 pr-3 text-right font-normal">{leftName}</th>
-                <th className="py-2 text-right font-normal">{rightName}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.key} className="border-b border-(--line) last:border-b-0">
-                  <td className="py-2 pr-3 text-(--muted)">{t(row.labelKey)}</td>
-                  {(['left', 'right'] as const).map((side) => (
-                    <td
-                      key={side}
-                      className={`py-2 text-right tabular ${side === 'left' ? 'pr-3' : ''} ${
-                        row.winner !== side && row.winner !== 'tie' ? 'text-(--muted)' : ''
-                      }`}
-                    >
-                      {format(row.key, side === 'left' ? row.leftValue : row.rightValue)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="mt-3">
+            <Table columns={compareColumns} data={rows} showPagination={false} size={rows.length} />
+          </div>
         </>
       ) : (
         <p className="mt-4 text-sm text-(--muted)">{t('riderManagement.pickTwo')}</p>

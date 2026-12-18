@@ -64,14 +64,14 @@ export const SectionSkeleton = ({ rows = 4, className }: { rows?: number; classN
 );
 
 export const TableSkeleton = ({ rows = 8, columns = 5 }: { rows?: number; columns?: number }) => (
-  <div className="overflow-hidden rounded-(--radius-control) border border-(--line) bg-(--paper)">
-    <div className="flex h-(--control-sm) items-center gap-6 border-b border-(--line) px-3">
+  <div className="overflow-hidden rounded-(--radius-badge) border border-(--line) bg-(--paper)">
+    <div className="flex h-10 items-center gap-6 border-b border-(--line) px-3">
       {Array.from({ length: columns }).map((_, index) => (
         <Skeleton key={index} className={cn('h-2.5 flex-1', index === 0 && 'max-w-24')} />
       ))}
     </div>
     {Array.from({ length: rows }).map((_, row) => (
-      <div key={row} className="flex h-10 items-center gap-6 border-b border-(--line) px-3 last:border-b-0">
+      <div key={row} className="flex h-11 items-center gap-6 border-b border-(--line) px-3 last:border-b-0">
         {Array.from({ length: columns }).map((_, column) => (
           <Skeleton
             key={column}

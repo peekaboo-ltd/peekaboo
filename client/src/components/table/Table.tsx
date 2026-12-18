@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -26,6 +27,10 @@ import { DataTablePagination } from './TablePagination';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { SkeletonLoader } from '../inputs/Loader';
 import { useI18n } from '@/i18n/i18n';
+
+/** Columns can ask to be right-aligned (numbers, money) with `meta: { align: 'right' }`. */
+const alignOf = (columnDef: { meta?: unknown }) =>
+  (columnDef.meta as { align?: 'left' | 'right' } | undefined)?.align === 'right' ? 'text-right' : '';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -130,15 +135,15 @@ export default function Table<TData, TValue>({
 
   return (
     <>
-      <section className="w-full overflow-hidden rounded-(--radius-control) border border-(--line) bg-(--paper)">
+      <section className="w-full overflow-hidden rounded-(--radius-badge) border border-(--line) bg-(--paper)">
         <DataTable>
           <TableHeader className="px-0">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} className="h-10 hover:bg-transparent">
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead
-                      className="px-3"
+                      className={cn('px-3', alignOf(header.column.columnDef))}
                       key={header.id}
                       colSpan={header.colSpan}
                     >
@@ -193,7 +198,7 @@ export default function Table<TData, TValue>({
                     return (
                       <TableCell
                         className={`${preventAction ? '!cursor-auto' : ''
-                        } px-3 py-2 text-sm tabular-nums text-(--ink)`}
+                        } px-3 py-2 text-sm tabular-nums text-(--ink) ${alignOf(cell.column.columnDef)}`}
                         key={cell.id}
                         onClick={(e) => {
                           if (preventAction) {

@@ -45,8 +45,18 @@ export const outstandingTotal = (rows: OrganizationBillingSummary[]) =>
 export const resolveBillingCurrency = (...values: Array<string | undefined>) =>
   values.find((value) => value && value.trim()) || 'RWF';
 
-export const resolveInvoiceIdentifier = (billing?: OrganizationBillingSummary | null) =>
-  billing?.invoiceNumber || billing?.id || '—';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The invoice number people can read and say aloud. Bills without one fall
+ * back to their ID, shortened to its first block ("INV-CB32F895") rather
+ * than shown as a full UUID.
+ */
+export const resolveInvoiceIdentifier = (billing?: OrganizationBillingSummary | null) => {
+  const value = billing?.invoiceNumber || billing?.id;
+  if (!value) return '—';
+  return UUID_PATTERN.test(value) ? `INV-${value.slice(0, 8).toUpperCase()}` : value;
+};
 
 export const formatBillingPeriodRange = (
   periodStart: string | Date | undefined,

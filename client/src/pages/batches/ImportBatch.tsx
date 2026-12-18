@@ -8,6 +8,9 @@ import { cleanPhoneNumber, validateAndFormatPhoneNumber } from '@/utils/phone.ut
 import Button from '@/components/inputs/Button';
 import Input from '@/components/inputs/Input';
 import { Badge } from '@/components/ui/badge';
+import type { ColumnDef } from '@tanstack/react-table';
+import Table from '@/components/table/Table';
+import { StatusBadge } from '@/components/inputs/StatusBadge';
 import { useImportBulkOrders } from '@/hooks/orders/orders.hooks';
 import { parseBillingGuardPrompt, type BillingGuardPrompt } from '@/utils/billingGuard.util';
 import { parseApiError, getErrorSummary } from '@/utils/errorHandler.util';
@@ -207,6 +210,29 @@ const ImportBatch = () => {
       {},
     );
   }, [preview.errors]);
+
+  const previewColumns: ColumnDef<ImportTemplateRow>[] = [
+    { id: 'row', header: t('batch.row'), meta: { align: 'right' }, cell: ({ row }) => row.original.rowNumber },
+    { id: 'phone', header: t('batch.recipientPhone'), cell: ({ row }) => row.original.recipientPhoneNumber },
+    {
+      id: 'location',
+      header: t('batch.deliveryLocation'),
+      cell: ({ row }) => row.original.deliveryLocation || <span className="text-(--muted)">{t('batch.optional')}</span>,
+    },
+    { id: 'product', header: t('batch.productRef'), cell: ({ row }) => row.original.productReferenceNo || '—' },
+    {
+      id: 'status',
+      header: t('common.status'),
+      cell: ({ row }) => {
+        const rowErrors = errorsByRow[row.original.rowNumber] || [];
+        return rowErrors.length ? (
+          <StatusBadge tone="failed" label={t('batch.issues', { count: rowErrors.length })} />
+        ) : (
+          <StatusBadge tone="done" label={t('batch.validated')} />
+        );
+      },
+    },
+  ];
 
   const errorSummary = useMemo(() => {
     const summary = new Map<string, number>();
@@ -495,49 +521,8 @@ const ImportBatch = () => {
                 {preview.errors.length ? t('batch.blocked') : t('batch.ready')}
               </Badge>
             </header>
-            <section className="overflow-auto max-h-64">
-              <table className="w-full text-xs">
-                <thead className="bg-(--surface) text-(--ink) sticky top-0">
-                  <tr>
-                    <th className="text-left px-3 py-2">{t('batch.row')}</th>
-                    <th className="text-left px-3 py-2">{t('batch.recipientPhone')}</th>
-                    <th className="text-left px-3 py-2">{t('batch.deliveryLocation')}</th>
-                    <th className="text-left px-3 py-2">{t('batch.productRef')}</th>
-                    <th className="text-left px-3 py-2">{t('common.status')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {preview.rows.map((row, index) => {
-                    const rowErrors = errorsByRow[row.rowNumber] || [];
-                    return (
-                      <motion.tr
-                        key={`${row.rowNumber}-${index}`}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: index * 0.015 }}
-                        className="border-b border-(--line)"
-                      >
-                        <td className="px-3 py-2">{row.rowNumber}</td>
-                        <td className="px-3 py-2">{row.recipientPhoneNumber}</td>
-                        <td className="px-3 py-2">
-                          {row.deliveryLocation || (
-                            <span className="text-(--muted) italic">{t('batch.optional')}</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2">{row.productReferenceNo || '-'}</td>
-                        <td className="px-3 py-2">
-                          <Badge
-                            variant={rowErrors.length ? 'destructive' : 'secondary'}
-                            className="text-xs"
-                          >
-                            {rowErrors.length ? t('batch.issues', { count: rowErrors.length }) : t('batch.validated')}
-                          </Badge>
-                        </td>
-                      </motion.tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <section className="max-h-72 overflow-auto p-3">
+              <Table columns={previewColumns} data={preview.rows} showPagination={false} size={preview.rows.length} />
             </section>
           </motion.article>
         )}

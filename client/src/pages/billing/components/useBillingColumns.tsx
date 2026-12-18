@@ -37,29 +37,28 @@ export const useBillingColumns = (onViewInvoice?: (billing: OrganizationBillingS
       {
         header: t('common.fee'),
         accessorKey: 'finalFee',
+        meta: { align: 'right' },
         cell: ({ row }) => formatCurrency(row.original.finalFee || row.original.initialFee || 0, 'RWF'),
       },
       {
         header: t('billing.createdAt'),
         accessorKey: 'createdAt',
-        cell: ({ row }) => formatDate(row.original.createdAt, 'D MMM YYYY, HH:mm'),
+        cell: ({ row }) => <span className="text-(--muted)">{formatDate(row.original.createdAt, 'D MMM YYYY, HH:mm')}</span>,
       },
     ],
     [t],
   );
 
-  /** Operators also see who delivered and who placed the order. */
+  /**
+   * Operators see who delivered in place of the sender's number. The sender
+   * and who placed the order are one click away on the order page, so the
+   * row stays short enough to read across.
+   */
   const adminDeliveryColumns = useMemo<ColumnDef<Order>[]>(
     () => [
-      ...deliveryColumns.slice(0, 4),
+      ...deliveryColumns.slice(0, 3),
       { header: t('billing.assignedRider'), id: 'assignedRider', cell: ({ row }) => resolveAssignmentLabel(row.original, t) },
-      ...deliveryColumns.slice(4, 5),
-      {
-        header: t('common.createdBy'),
-        id: 'createdBy',
-        cell: ({ row }) => row.original.createdBy?.name || row.original.createdBy?.phoneNumber || '—',
-      },
-      ...deliveryColumns.slice(5),
+      ...deliveryColumns.slice(4),
     ],
     [deliveryColumns, t],
   );

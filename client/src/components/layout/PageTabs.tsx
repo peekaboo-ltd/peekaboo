@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 export interface PageTab {
   label: string;
   to: string;
+  /** Overrides path matching, e.g. for tabs that differ only by a query parameter. */
+  current?: boolean;
 }
 
 /**
@@ -16,7 +18,7 @@ const PageTabs = ({ tabs, label, className }: { tabs: PageTab[]; label: string; 
     <nav aria-label={label} className={cn('-mx-1 overflow-x-auto', className)}>
       <ul className="flex w-max gap-1 px-1">
         {tabs.map((tab) => {
-          const current = pathname.replace(/\/+$/, '') === tab.to;
+          const current = tab.current ?? pathname.replace(/\/+$/, '') === tab.to;
           return (
             <li key={tab.to}>
               <Link

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useMarkBillingAsPaidMutation } from '@/api/mutations/organization.mutations';
 import {
@@ -14,6 +14,7 @@ import Button from '@/components/inputs/Button';
 import { StatusBadge } from '@/components/inputs/StatusBadge';
 import { DetailState, InternalPage, PageHeader, Section } from '@/components/layout/InternalPage';
 import Table from '@/components/table/Table';
+import PageTabs from '@/components/layout/PageTabs';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useI18n } from '@/i18n/i18n';
 import type { UUID } from '@/types';
@@ -40,6 +41,10 @@ const AdminBusinessBillingPage = () => {
   const { t } = useI18n();
   const { orgId } = useParams<{ orgId: string }>();
   const organizationId = orgId as UUID;
+  // Three views of one business's billing, one at a time, so each fits on a
+  // screen: the bill running now, the deliveries behind it, and past payments.
+  const [searchParams] = useSearchParams();
+  const view = (['invoice', 'deliveries', 'history'] as const).find((key) => key === searchParams.get('view')) ?? 'invoice';
 
   const orgQuery = useFetchOrganizationByIdQuery(organizationId, { skip: !orgId });
   const organization = (orgQuery.data as { data?: Organization } | undefined)?.data;
@@ -113,7 +118,16 @@ const AdminBusinessBillingPage = () => {
         }
       />
 
-      <Section title={t('billing.currentInvoice')}>
+      <PageTabs
+        label={t('billing.title')}
+        tabs={[
+          { label: t('billing.currentInvoice'), to: `/billing/${organizationId}`, current: view === 'invoice' },
+          { label: t('billing.deliveries'), to: `/billing/${organizationId}?view=deliveries`, current: view === 'deliveries' },
+          { label: t('billing.paymentHistory'), to: `/billing/${organizationId}?view=history`, current: view === 'history' },
+        ]}
+      />
+      {view === 'invoice' ? (
+      <Section>
         {currentDue ? (
           <InvoiceSummary
             facts={[
@@ -136,12 +150,10 @@ const AdminBusinessBillingPage = () => {
           <p className="text-sm text-(--muted)">{t('billing.noUnpaidBusiness')}</p>
         )}
       </Section>
-
+      ) : null}
+      {view === 'deliveries' ? (
       <section className="flex flex-col gap-2">
-        <div>
-          <h2 className="type-card-title">{t('billing.deliveries')}</h2>
-          <p className="text-xs text-(--muted)">{t('billing.operationalFees')}</p>
-        </div>
+        <p className="text-sm text-(--muted)">{t('billing.operationalFees')}</p>
         <Table
           columns={adminDeliveryColumns}
           data={rowsOf<Order>(orders.data)}
@@ -158,9 +170,9 @@ const AdminBusinessBillingPage = () => {
           noDataMessage={t('billing.noBusinessDeliveries')}
         />
       </section>
-
+      ) : null}
+      {view === 'history' ? (
       <section className="flex flex-col gap-2">
-        <h2 className="type-card-title">{t('billing.paymentHistory')}</h2>
         <Table
           columns={historyColumns}
           data={rowsOf<OrganizationBillingSummary>(history.data)}
@@ -177,6 +189,7 @@ const AdminBusinessBillingPage = () => {
           noDataMessage={t('billing.noBusinessHistory')}
         />
       </section>
+      ) : null}
 
       <InvoiceDetailsModal billing={openInvoice} scope="admin" onClose={() => setOpenInvoice(null)} />
     </InternalPage>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyValueList } from '@/components/layout/InternalPage';
+import { StatStrip } from '@/components/layout/InternalPage';
 import { useI18n } from '@/i18n/i18n';
 import type { TierBreakdown } from '@/types/organization.type';
 import BreakdownTable from './BreakdownTable';
@@ -13,7 +13,7 @@ const InvoiceSummary = ({
   errorMessage,
   note,
 }: {
-  facts: { label: string; value: ReactNode }[];
+  facts: { label: string; value: ReactNode; hint?: ReactNode }[];
   breakdown?: TierBreakdown[];
   currency: string;
   isLoading?: boolean;
@@ -23,9 +23,9 @@ const InvoiceSummary = ({
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-4">
-      <KeyValueList layout="grid" items={facts} />
+      <StatStrip tone="money" items={facts} />
       <div className="flex flex-col gap-2">
-        <h3 className="text-xs text-(--muted)">{t('billing.breakdown')}</h3>
+        <h3 className="type-card-title">{t('billing.breakdown')}</h3>
         <BreakdownTable breakdown={breakdown} currency={currency} isLoading={isLoading} errorMessage={errorMessage} />
       </div>
       {note ? <p className="text-sm text-(--muted)">{note}</p> : null}

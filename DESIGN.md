@@ -266,16 +266,18 @@ working without special-casing:
 
 ### 2.2 Status
 
-A status reads at a glance in a long list, so it gets a solid label in one of five bright tones.
+A status reads at a glance in a long list, so it gets a solid label in one of five standard tones
+(green, slate, amber, red, grey). Statuses deliberately don't use the area hues: they mean
+outcome, not area.
 The label text always carries the meaning, so colour is never the only signal. There is no icon.
 
 | Tone | Statuses | Token | Fill |
 | --- | --- | --- | --- |
-| Done | COMPLETED, DELIVERED, ACCEPTED, PAID, BILLING_PAID, SUCCESSFUL, PAYMENT_DEFERRED | `--status-done` | `#3ddc97`, black text |
-| In progress | IN_TRANSIT, IN_PROGRESS, ASSIGNED, ACTIVE | `--status-progress` | `#7c94f4`, black text |
-| Waiting on someone | PENDING, CONFIRMED, WAITING, PROCESSING, REQUESTED | `--status-waiting` | `#ffc83d`, black text |
-| Stopped | CANCELLED, REJECTED, FAILED, SUSPENDED | `--status-failed` | `#d93036`, white text |
-| Nothing yet | DRAFT, CREATED, INACTIVE, ARCHIVED, anything else | `--status-neutral` | `#d4d4d4`, black text |
+| Done | COMPLETED, DELIVERED, ACCEPTED, PAID, BILLING_PAID, SUCCESSFUL, PAYMENT_DEFERRED | `--status-done` | `#2f7d3a` green, white text |
+| In progress | IN_TRANSIT, IN_PROGRESS, ASSIGNED, ACTIVE | `--status-progress` | `#475569` slate, white text |
+| Waiting on someone | PENDING, CONFIRMED, WAITING, PROCESSING, REQUESTED | `--status-waiting` | `#b45309` amber, white text |
+| Stopped | CANCELLED, REJECTED, FAILED, SUSPENDED | `--status-failed` | `#b91c1c` red, white text |
+| Nothing yet | DRAFT, CREATED, INACTIVE, ARCHIVED, anything else | `--status-neutral` | `#6b7280` grey, white text |
 
 - **Shape:** 22px tall, `px-2`, 12px/400 text, `--radius-badge` (4px) corners. Not a pill.
 - **Same fills in dark mode.** Each text/fill pair is at least 4.5:1 (`--status-*-on`).

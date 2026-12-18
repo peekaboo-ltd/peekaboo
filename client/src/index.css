@@ -110,18 +110,19 @@
   --hue-money-on: #000000;
   --muted-on-tint: #545454;
 
-  /* Status fills, the same in light and dark mode. Bright fills carry black
-     text; only failed is dark enough for white. Every pair is >= 4.5:1. */
-  --status-done: #3ddc97;
-  --status-done-on: #000000;
-  --status-progress: #7c94f4;
-  --status-progress-on: #000000;
-  --status-waiting: #ffc83d;
-  --status-waiting-on: #000000;
-  --status-failed: #d93036;
+  /* Status fills: the standard green, amber and red, with slate for moving
+     and grey for nothing yet. White text on each (>= 4.5:1), the same in
+     light and dark mode. */
+  --status-done: #2f7d3a;
+  --status-done-on: #ffffff;
+  --status-progress: #475569;
+  --status-progress-on: #ffffff;
+  --status-waiting: #b45309;
+  --status-waiting-on: #ffffff;
+  --status-failed: #b91c1c;
   --status-failed-on: #ffffff;
-  --status-neutral: #d4d4d4;
-  --status-neutral-on: #000000;
+  --status-neutral: #6b7280;
+  --status-neutral-on: #ffffff;
 
   /* ── Brand icons ─────────────────────────────────────────────────────────
      Official brand colors, one token per ink. Components in
