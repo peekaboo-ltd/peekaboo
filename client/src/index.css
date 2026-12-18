@@ -6,6 +6,19 @@
 
 @theme inline {
   --font-sans: var(--font-family-sans);
+  /* The UI scale sits one step below Tailwind's defaults: text-sm is the 13px
+     control and table size, text-base the 14px body. text-xs (12px) is the
+     floor and stays put. */
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.25;
   --radius-sm: var(--radius-control);
   --radius-md: var(--radius-control);
   --radius-lg: var(--radius-card);
@@ -103,9 +116,9 @@
 
   /* Control heights — one scale for every input, select, and button.
      A field and the button next to it must always share an edge. */
-  --control-sm: 36px;
-  --control-md: 40px;
-  --control-lg: 44px;
+  --control-sm: 32px;
+  --control-md: 36px;
+  --control-lg: 40px;
   --ease-flat: cubic-bezier(0, 0, 1, 1);
   --ease-menu: cubic-bezier(0.2, 0.8, 0.4, 1);
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
@@ -303,8 +316,9 @@
     @apply bg-background text-foreground;
     margin: 0;
     min-width: 320px;
+    font-size: 0.875rem; /* 14px: unclassed text follows the scale */
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.55;
   }
 
   h1,
@@ -493,60 +507,61 @@ svg.brand-icon {
 /* ── Type scale ────────────────────────────────────────────────────────────
    Every size in the system lives here. Pages compose these instead of
    hand-picking text-[24px]/text-2xl, so a scale change is one edit, not 300.
-   Hierarchy is carried by size, spacing, and color; 500 is the weight ceiling. */
+   Hierarchy is carried by size, spacing, and color. 500 is for titles and the
+   primary button only; labels, nav, badges and secondary buttons are 400. */
 
 @utility type-display {
-  font-size: clamp(2rem, 1.5rem + 2.1vw, 2.875rem); /* 32 → 46px */
-  line-height: 1.08;
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.375rem); /* 28 → 38px */
+  line-height: 1.1;
   font-weight: 500;
 }
 
 @utility type-h2 {
-  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem); /* 24 → 30px */
-  line-height: 1.16;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); /* 20 → 24px */
+  line-height: 1.2;
   font-weight: 500;
 }
 
 @utility type-h3 {
-  font-size: 1.25rem; /* 20px */
-  line-height: 1.3;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.35;
   font-weight: 500;
 }
 
 /* Dashboard page heading — the authenticated app tops out here, not at display. */
 @utility type-page-title {
-  font-size: 1.375rem; /* 22px */
-  line-height: 1.25;
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.3;
   font-weight: 500;
 }
 
 @utility type-card-title {
-  font-size: 1rem; /* 16px */
+  font-size: 0.875rem; /* 14px */
   line-height: 1.4;
   font-weight: 500;
 }
 
 @utility type-body {
-  font-size: 1rem; /* 16px */
-  line-height: 1.6;
-  font-weight: 400;
-}
-
-@utility type-body-sm {
   font-size: 0.875rem; /* 14px */
   line-height: 1.55;
   font-weight: 400;
 }
 
+@utility type-body-sm {
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.5;
+  font-weight: 400;
+}
+
 @utility type-label {
-  font-size: 0.875rem; /* 14px */
-  line-height: 1.2;
-  font-weight: 500;
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.25;
+  font-weight: 400;
 }
 
 @utility type-meta {
-  font-size: 0.8125rem; /* 13px */
-  line-height: 1.5;
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.45;
   font-weight: 400;
   color: var(--muted);
 }
@@ -555,7 +570,7 @@ svg.brand-icon {
    content on a pricing card — its currency and cadence are set small beside it
    so the numbers line up across cards regardless of how long the words are. */
 @utility type-price {
-  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem); /* 28 → 36px */
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem); /* 24 → 30px */
   line-height: 1;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -564,16 +579,16 @@ svg.brand-icon {
 
 /* Big numbers: counters, metric cards, totals. Tabular so columns align. */
 @utility type-metric {
-  font-size: 1.75rem; /* 28px */
-  line-height: 1.1;
-  font-weight: 500;
+  font-size: 1.375rem; /* 22px */
+  line-height: 1.15;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 @utility type-eyebrow {
   font-size: 0.75rem; /* 12px */
   line-height: 1.4;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--muted);
 }
 

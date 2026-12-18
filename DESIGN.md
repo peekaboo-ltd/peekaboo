@@ -46,8 +46,9 @@ Every change MUST satisfy all seven. If a proposed change breaks one, the change
    background and the background color as its text. Never a tint, never an accent bar in color.
 3. **DM Sans, and only DM Sans.** One family for 100% of the UI. No monospace, no display face,
    no icon-font text, no `ui-monospace` fallback, no second "utility" family.
-4. **Light weights.** `400` is the default; `500` is the ceiling for emphasis, headings, buttons,
-   and labels. `600`+ is forbidden. `300` is permitted only at display sizes ≥ 48px.
+4. **Light weights.** `400` is the default for everything, including field labels, nav items,
+   table headers, badges, tabs and secondary buttons. `500` is reserved for page, section and card
+   titles, the primary (`default`) button, and the inverted selected item. `600`+ is forbidden. `300` is permitted only at display sizes ≥ 48px.
 5. **No gradients. Zero exceptions.** No `linear-gradient`, `radial-gradient`, `conic-gradient`,
    or gradient scrims on images. Flat fills only. The animated link underline uses a
    pseudo-element, not a gradient (§7.4). Do not smuggle one past the check with a CSS escape
@@ -306,17 +307,21 @@ normal spacing, or they are deleted.
 
 | Role | Utility | Size | Line height | Weight |
 | --- | --- | --- | --- | --- |
-| Display (marketing h1) | `type-display` | `clamp(2rem, 1.5rem + 2.1vw, 2.875rem)` — 32→46px | 1.08 | 500 |
-| h2 (section) | `type-h2` | `clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem)` — 24→30px | 1.16 | 500 |
-| h3 | `type-h3` | 1.25rem / 20px | 1.3 | 500 |
-| Dashboard page title | `type-page-title` | 1.375rem / 22px | 1.25 | 500 |
-| Card title | `type-card-title` | 1rem / 16px | 1.4 | 500 |
-| Metric / counter | `type-metric` | 1.75rem / 28px, tabular | 1.1 | 500 |
-| Body | `type-body` | 1rem / 16px | 1.6 | 400 |
-| Body small (UI default) | `type-body-sm` | 0.875rem / 14px | 1.55 | 400 |
-| Label / nav / button | `type-label` | 0.875rem / 14px | 1.2 | 500 |
-| Caption / meta | `type-meta` | 0.8125rem / 13px | 1.5 | 400, `--muted` |
-| Section eyebrow | `type-eyebrow` | 0.75rem / 12px | 1.4 | 500, `--muted`, sentence case |
+| Display (marketing h1) | `type-display` | `clamp(1.75rem, 1.4rem + 1.6vw, 2.375rem)` — 28→38px | 1.1 | 500 |
+| h2 (section) | `type-h2` | `clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)` — 20→24px | 1.2 | 500 |
+| h3 | `type-h3` | 1.0625rem / 17px | 1.35 | 500 |
+| Dashboard page title | `type-page-title` | 1.125rem / 18px | 1.3 | 500 |
+| Card / section title | `type-card-title` | 0.875rem / 14px | 1.4 | 500 |
+| Metric / counter | `type-metric` | 1.375rem / 22px, tabular | 1.15 | 400 |
+| Body | `type-body` | 0.875rem / 14px | 1.55 | 400 |
+| Body small (UI default) | `type-body-sm` | 0.8125rem / 13px | 1.5 | 400 |
+| Label / nav / button | `type-label` | 0.8125rem / 13px | 1.25 | 400 |
+| Caption / meta | `type-meta` | 0.75rem / 12px | 1.45 | 400, `--muted` |
+| Section eyebrow (rare) | `type-eyebrow` | 0.75rem / 12px | 1.4 | 400, `--muted`, sentence case |
+
+Tailwind's own steps sit one notch lower too (`@theme` in `index.css`): `text-xs` 12px,
+`text-sm` 13px, `text-base` 14px, `text-lg` 16px. The body is 14px; controls, tables and
+menus are 13px.
 
 **Compose the utility, never the size.** These are real `@utility` blocks in
 `index.css`. A component writes `type-card-title`, not `text-lg font-normal`, so a
@@ -326,10 +331,11 @@ scale change is one edit rather than three hundred. Ad-hoc `text-[24px]`,
 **12px is the floor.** Nothing in the UI renders below `text-xs`. A 9, 10, or
 11px label is not a smaller label, it is an unreadable one.
 
-**Buttons and labels are 500.** §6.1's base string says `font-medium`. This
-table is the authority when the two disagree: a 14px control label at 400
-disappears next to 14px body copy, and the whole hierarchy budget is the one
-step from 400 to 500.
+**Only titles and the primary button are 500.** Labels, nav items, table headers,
+badges, tabs and secondary buttons are 400: they are told apart from body copy by
+size (13px against 14px), color (`--muted`) and position, not by weight. A UI where
+every label is medium reads as bold everywhere and loses the one contrast step
+that titles need.
 
 Rules:
 - Hierarchy comes from **size, spacing, and color** — never from weight jumps. A 500 heading over
@@ -355,9 +361,9 @@ Rules:
 
 /* Control heights — one scale for every input, select, and button, so a
    field and the button beside it always share an edge. */
---control-sm:  36px;  /* menu rows, table filters, compact toolbars, chips */
---control-md:  40px;  /* DEFAULT — every input, select, date picker, button */
---control-lg:  44px;  /* hero and auth primary CTA only */
+--control-sm:  32px;  /* menu rows, table filters, compact toolbars, chips */
+--control-md:  36px;  /* DEFAULT — every input, select, date picker, button */
+--control-lg:  40px;  /* hero and auth primary CTA only */
 ```
 
 Do not introduce a fourth radius or a fourth height. Tailwind maps `rounded-sm`
@@ -468,12 +474,13 @@ in either theme, with zero hue. This replaces the yellow `:focus-visible` outlin
 
 | Size | Height | Padding | Used for |
 | --- | --- | --- | --- |
-| `sm` | `--control-sm` 36px | `px-3.5` | table toolbars, filter chips, inline actions |
-| `default` | `--control-md` 40px | `px-4` | everything else |
-| `lg` | `--control-lg` 44px | `px-6` | hero and auth primary CTA only |
-| `icon` / `icon-sm` | square at 40 / 36px | — | icon-only controls |
+| `sm` | `--control-sm` 32px | `px-3` | table toolbars, filter chips, inline actions |
+| `default` | `--control-md` 36px | `px-3.5` | everything else |
+| `lg` | `--control-lg` 40px | `px-5` | hero and auth primary CTA only |
+| `icon` / `icon-sm` | square at 36 / 32px | — | icon-only controls |
 
-Text stays 14px at every size — `lg` is a taller target, not louder type.
+Text stays 13px at every size — `lg` is a taller target, not louder type. Only the
+`default` (primary) variant is 500; every other variant is 400.
 
 **Never `active:scale()`.** A transform press contradicts constraint 6 and
 fights the inset flood; if both are present the scale wins and the flood is
@@ -499,7 +506,7 @@ transition: opacity var(--dur-menu) var(--ease-menu),
 ```
 
 Entrance: `opacity 0 → 1`, `translateY(-4px) → 0` in 100ms. Menu items are full-width rows,
-`44px` tall, `padding-inline: 16px`, 14px/400, hover `background: var(--surface-hover)`. The
+`32px` tall (`--control-sm`), `padding-inline: 12px`, 13px/400, hover `background: var(--surface-hover)`. The
 active/current item follows the inversion rule (§1.1). No checkmark colors, no nested flyouts
 deeper than one level.
 
@@ -522,16 +529,16 @@ focus-visible:border-(--ink) focus-visible:shadow-[var(--ink)_0_0_0_1px_inset]
 disabled:border-(--line) disabled:bg-(--surface) disabled:text-(--disabled-fg)
 ```
 
-- **`--control-md` (40px), every input, every context** — hero, auth, and dense dashboard forms
+- **`--control-md` (36px), every input, every context** — hero, auth, and dense dashboard forms
   alike. Do not introduce a second height, and do not write the pixel value: `h-(--control-md)`
   so the whole app moves together. `--control-sm` exists only for menu rows and table toolbars.
 - **One input treatment, not two.** A borderless field on a `--surface` fill is a second design
   system; on a screen that also shows the bordered field it reads as a bug. Bordered on paper,
   everywhere.
-- Labels sit above at 14px/500 (`field-label`), flush with the field's left edge — no indent.
-  Helper text below at 13px/400 `--muted`.
+- Labels sit above at 13px/400 (`field-label`), flush with the field's left edge — no indent.
+  Helper text below at 12px/400 `--muted`. Input text and placeholders are 13px.
 - **Error state without color:** `--ink` border + 1px inset ring, plus a message row with a
-  warning icon and 13px `--ink` text. Never a red border.
+  warning icon and 12px text. Never a red border.
 - `ui/input.tsx`, `inputs/Input.tsx`, `TelInput`, `PlaceSearch`, `Select`, `Textarea`, and
   `DatePicker` must all render this exact treatment. When you change one, change all seven.
 - **Labels are `field-label` / `type-label`.** Not `text-sm font-normal text-(--ink)` written out
@@ -571,8 +578,8 @@ eye to resolve. Three treatments exist and there is no fourth:
   `UserStatusBadge`, and the tooltip all carry `invert-surface`.
 - **Modal:** panel `--paper`, `rounded-[--radius-card]`, `--shadow-modal`, max-width 560px,
   scrim `--overlay`; enter with opacity + `translateY(8px)` over 200ms.
-- **Table:** header row 13px/500 `--muted` uppercase-free at `--control-md`, `--line` bottom
-  border; body rows 14px/400, 48px tall, hover `--surface`, selected row per §1.1; zebra via
+- **Table:** header row 12px/400 `--muted` uppercase-free at `--control-sm`, `--line` bottom
+  border; body rows 13px/400, 40px tall, cells `px-3 py-2`, hover `--surface`, selected row per §1.1; zebra via
   `--surface-sunken` only in tables over 10 rows. No vertical rules.
 - **Menu / popover panel:** `--paper`, `1px --line`, `--shadow-menu`, rows at `--control-sm`.
   Every panel in the app — select, dropdown, combobox, date picker, place search — is this one
@@ -776,7 +783,7 @@ on Steps 1–4; the first four greps must be clean before the hero ships.
 - [ ] Every input on every page is the same 48px bordered field.
 - [ ] No `tracking-*` class and no uppercase label outside language codes.
 - [ ] Toggling dark mode inverts the page; no element becomes unreadable or keeps a light panel.
-- [ ] No text on the site renders above weight 500.
+- [ ] No text on the site renders above weight 500, and 500 appears only on titles and the primary button.
 - [ ] Every button presses with the inset flood, not a movement.
 - [ ] Every focusable control shows the double ring on keyboard focus, on both themes.
 - [ ] Selected tab, current nav item, and checked box are all filled inverted — and nothing else is.
