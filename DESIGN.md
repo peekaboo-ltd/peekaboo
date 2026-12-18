@@ -47,7 +47,7 @@ Every change MUST satisfy all seven. If a proposed change breaks one, the change
 3. **DM Sans, and only DM Sans.** One family for 100% of the UI. No monospace, no display face,
    no icon-font text, no `ui-monospace` fallback, no second "utility" family.
 4. **Light weights.** `400` is the default for everything, including field labels, nav items,
-   table headers, badges, tabs and secondary buttons. `500` is reserved for page, section and card
+   table headers, badges, tabs and every button. `500` is reserved for page, section and card
    titles, the primary (`default`) button, and the inverted selected item. `600`+ is forbidden. `300` is permitted only at display sizes ≥ 48px.
 5. **No gradients. Zero exceptions.** No `linear-gradient`, `radial-gradient`, `conic-gradient`,
    or gradient scrims on images. Flat fills only. The animated link underline uses a
@@ -337,7 +337,7 @@ scale change is one edit rather than three hundred. Ad-hoc `text-[24px]`,
 **12px is the floor.** Nothing in the UI renders below `text-xs`. A 9, 10, or
 11px label is not a smaller label, it is an unreadable one.
 
-**Only titles and the primary button are 500.** Labels, nav items, table headers,
+**Only titles and the selected nav item are 500.** Buttons, primary included, are 400. Labels, nav items, table headers,
 badges, tabs and secondary buttons are 400: they are told apart from body copy by
 size (13px against 14px), color (`--muted`) and position, not by weight. A UI where
 every label is medium reads as bold everywhere and loses the one contrast step
@@ -361,10 +361,10 @@ Rules:
 **Radius:**
 
 ```css
---radius-control: 8px;   /* buttons, inputs, selects, textareas, menus, popovers */
---radius-card:    12px;  /* cards, image slots, modal panels */
+--radius-control: 8px;   /* buttons, inputs, selects, menus, popovers, tables, stat strips */
+--radius-card:    8px;   /* cards, image slots, modal panels; 8px is the ceiling for any frame */
 --radius-pill:    999px; /* chips, segmented tabs, avatars */
---radius-badge:   4px;   /* status labels */
+--radius-badge:   4px;   /* status labels, loading bars */
 
 /* Control heights — one scale for every input, select, and button, so a
    field and the button beside it always share an edge. */
@@ -435,18 +435,18 @@ outline-none
 | Variant | Rest | Hover | Active (press) |
 | --- | --- | --- | --- |
 | `default` (primary) | `bg-(--ink) text-(--paper)` | `bg-[color-mix(in_oklab,var(--ink)_88%,var(--paper))]` | inset overlay `--press-on-ink` |
-| `secondary` | `bg-(--surface) text-(--ink)`, no border | `bg-(--surface-hover)` | inset overlay `--press-on-paper` |
-| `outline` | `bg-transparent text-(--ink) border border-(--ink)` | `bg-(--surface)` — **border and label keep their colour** | inset overlay `--press-on-paper` |
+| `secondary` | `bg-(--button-quiet) text-(--ink)` (#e6e6e6), no border | `bg-(--button-quiet-hover)` (#d6d6d6) | inset overlay `--press-on-paper` |
+| `outline` | same as `secondary`: `bg-(--button-quiet)`, no border | `bg-(--button-quiet-hover)` | inset overlay `--press-on-paper` |
+
+`--surface` (#f3f3f3) is too close to white to mark a button, so quiet buttons use their own one-step-darker fill.
 | `field` | `border border-(--line) bg-(--paper)`, `justify-start`, weight 400 | `border-(--line-strong)` | focus: `border-(--ink)` + 1px inset ring |
 | `ghost` | `bg-transparent text-(--ink)` | `bg-(--surface)` | inset overlay `--press-on-paper` |
 | `link` | `text-(--ink) p-0 h-auto` + animated underline (§7.4) | underline sweeps to 100% | `color: var(--muted)` |
 
-**A primary button is filled and an outline button is outlined — through every
-state.** An `outline` that flips to a solid ink fill on hover is a primary
-button wearing a disguise, and it takes any child icon with a fixed colour
-(`text-(--muted)` on a date picker's calendar glyph, say) down to invisible on
-the fill it just landed on. Outline hovers to `--surface` and keeps its ink
-border and ink label. If a control needs to be solid, it was always `default`.
+**A primary button is solid ink and a quiet button is grey, through every
+state.** A quiet button never flips to a solid ink fill on hover: that is a
+primary button in disguise, and it takes any child icon with a fixed colour
+down to invisible. If a control needs to be solid, it was always `default`.
 
 **`field` is the trigger shape.** Anything that opens a panel and sits in a form
 row — date picker, combobox, file picker — uses `field`, not `outline`, so it
@@ -487,7 +487,7 @@ in either theme, with zero hue. This replaces the yellow `:focus-visible` outlin
 | `icon` / `icon-sm` | square at 36 / 32px | — | icon-only controls |
 
 Text stays 13px at every size — `lg` is a taller target, not louder type. Only the
-`default` (primary) variant is 500; every other variant is 400.
+Every variant is 400, the primary included; a solid fill is emphasis enough.
 
 **Never `active:scale()`.** A transform press contradicts constraint 6 and
 fights the inset flood; if both are present the scale wins and the flood is

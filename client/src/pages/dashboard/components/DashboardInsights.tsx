@@ -1,3 +1,4 @@
+import { statusLabel } from '@/components/inputs/statusTone';
 import { Link } from 'react-router-dom';
 import { Section } from '@/components/layout/InternalPage';
 import { useI18n } from '@/i18n/i18n';
@@ -21,13 +22,13 @@ const StatusBreakdown = ({ title, items, to }: { title: string; items: StatusSha
               <Link
                 to={`${to}?status=${item.status}`}
                 className="group block rounded-(--radius-control) outline-none focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
-                aria-label={`${t(`status.${item.status.toLowerCase()}`)}: ${t('dashboard.insights.share', {
+                aria-label={`${statusLabel(t, item.status)}: ${t('dashboard.insights.share', {
                   count: item.count,
                   percent: `${Math.round(item.percent)}%`,
                 })}`}
               >
                 <span className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="truncate group-hover:underline">{t(`status.${item.status.toLowerCase()}`)}</span>
+                  <span className="truncate group-hover:underline">{statusLabel(t, item.status)}</span>
                   <span className="shrink-0 tabular">
                     {item.count.toLocaleString()}
                     <span className="ml-2 inline-block w-9 text-right text-xs text-(--muted)">

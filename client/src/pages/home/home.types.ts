@@ -66,12 +66,3 @@ export interface HowItWorksStep {
   description: string;
   icon: IconDefinition | LucideIcon;
 }
-
-export type TestimonialType = 'business' | 'personal';
-
-export interface Testimonial {
-  name: string;
-  role: string;
-  content: string;
-  type: TestimonialType;
-}

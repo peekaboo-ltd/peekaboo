@@ -58,7 +58,7 @@ const OrderAssignmentDetails = () => {
   const { id } = useParams();
   useDocumentTitle(t('assignments.detailsDocTitle'));
 
-  const { getOrderAssignment, isFetching } = useGetOrderAssignment();
+  const { getOrderAssignment, isFetching, error } = useGetOrderAssignment();
 
   useEffect(() => {
     if (id) getOrderAssignment({ id: id as UUID });
@@ -77,8 +77,9 @@ const OrderAssignmentDetails = () => {
   if (!current) {
     return (
       <DetailState
-        loading={isFetching}
-        message={isFetching ? t('assignments.loading') : t('assignments.notFound')}
+        // Until the request fails, a missing assignment is one still on its way.
+        loading={isFetching || !error}
+        message={error ? t('assignments.notFound') : t('assignments.loading')}
         action={
           <Link to="/assignments" className={buttonVariants({ variant: 'outline' })}>
             {t('detail.back')}

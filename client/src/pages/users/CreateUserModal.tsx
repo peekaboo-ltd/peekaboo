@@ -194,7 +194,7 @@ const CreateUserModal = () => {
           <Button
             type="button"
             onClick={closeModal}
-            className="bg-(--surface) text-(--ink)"
+           
           >
             {t('users.cancel')}
           </Button>

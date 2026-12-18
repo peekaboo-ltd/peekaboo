@@ -15,14 +15,14 @@ const buttonVariants = cva(
       variant: {
         // Primary: solid ink. One per view.
         default:
-          "border border-(--ink) bg-(--ink) font-medium text-(--paper) hover:bg-[color-mix(in_oklab,var(--ink)_85%,var(--paper))] hover:border-[color-mix(in_oklab,var(--ink)_85%,var(--paper))] active:shadow-[var(--press-on-ink)_999px_999px_0_inset]",
+          "border border-(--ink) bg-(--ink) text-(--paper) hover:bg-[color-mix(in_oklab,var(--ink)_85%,var(--paper))] hover:border-[color-mix(in_oklab,var(--ink)_85%,var(--paper))] active:shadow-[var(--press-on-ink)_999px_999px_0_inset]",
         secondary:
-          "border border-transparent bg-(--surface) text-(--ink) hover:border-(--line) hover:bg-(--surface-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
+          "border border-transparent bg-(--button-quiet) text-(--ink) hover:bg-(--button-quiet-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
         // Outline actions share the quiet surface treatment used by the plan
         // CTA: visible at rest, one step stronger on hover, and never mistaken
         // for the page's solid primary action.
         outline:
-          "border border-transparent bg-(--surface) text-(--ink) hover:border-(--line) hover:bg-(--surface-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
+          "border border-transparent bg-(--button-quiet) text-(--ink) hover:bg-(--button-quiet-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
         // Field-shaped trigger: a control that opens something (date picker,
         // combobox) and must line up with the inputs beside it.
         field:

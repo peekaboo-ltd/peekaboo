@@ -1,3 +1,4 @@
+import { KeyValueSkeleton, LoadingRegion } from '@/components/skeletons';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -49,7 +50,7 @@ const PaymentDetailsPage = () => {
     ? { label: t('nav.sidebar.payments'), to: '/payments' }
     : { label: t('nav.sidebar.orders'), to: '/orders' };
 
-  const { getPayment, isFetching: isFetchingPayment } = useGetPayment();
+  const { getPayment, isFetching: isFetchingPayment, error: paymentError } = useGetPayment();
   const { getOrder, isFetching: isFetchingOrder } = useGetOrder();
   const [refundModalOpen, setRefundModalOpen] = useState(false);
   const closeRefundModal = useCallback(() => setRefundModalOpen(false), []);
@@ -71,8 +72,9 @@ const PaymentDetailsPage = () => {
   if (!current) {
     return (
       <DetailState
-        loading={isFetchingPayment}
-        message={isFetchingPayment ? t('paymentDetails.loading') : t('paymentDetails.notFound')}
+        // Until the request fails, a missing payment is one still on its way.
+        loading={isFetchingPayment || !paymentError}
+        message={paymentError ? t('paymentDetails.notFound') : t('paymentDetails.loading')}
         action={
           <Link to={listCrumb.to} className={buttonVariants({ variant: 'outline' })}>
             {t('paymentDetails.back')}
@@ -185,10 +187,12 @@ const PaymentDetailsPage = () => {
                       },
                     ]}
                   />
+                ) : isFetchingOrder ? (
+                  <LoadingRegion label={t('paymentDetails.loadingOrder')}>
+                    <KeyValueSkeleton rows={3} />
+                  </LoadingRegion>
                 ) : (
-                  <p className="text-sm text-(--muted)">
-                    {isFetchingOrder ? t('paymentDetails.loadingOrder') : t('paymentDetails.orderNotFound')}
-                  </p>
+                  <p className="text-sm text-(--muted)">{t('paymentDetails.orderNotFound')}</p>
                 )}
               </Section>
             ) : null}

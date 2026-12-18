@@ -48,6 +48,10 @@ class AssignmentsState {
   final int totalPages;
   final bool hasMore;
 
+  /// True once the first list request has finished, so the empty state only
+  /// shows after the server has actually said there is nothing.
+  final bool loaded;
+
   const AssignmentsState({
     this.assignments = const [],
     this.selected,
@@ -58,6 +62,7 @@ class AssignmentsState {
     this.page = 1,
     this.totalPages = 1,
     this.hasMore = false,
+    this.loaded = false,
   });
 
   List<Assignment> get visible {
@@ -80,6 +85,7 @@ class AssignmentsState {
     int? page,
     int? totalPages,
     bool? hasMore,
+    bool? loaded,
   }) {
     return AssignmentsState(
       assignments: assignments ?? this.assignments,
@@ -91,6 +97,7 @@ class AssignmentsState {
       page: page ?? this.page,
       totalPages: totalPages ?? this.totalPages,
       hasMore: hasMore ?? this.hasMore,
+      loaded: loaded ?? this.loaded,
     );
   }
 }
@@ -137,10 +144,12 @@ class AssignmentsNotifier extends Notifier<AssignmentsState> {
         totalPages: response.totalPages,
         hasMore: response.page < response.totalPages,
         isLoading: false,
+        loaded: true,
       );
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
+        loaded: true,
         error: getErrorMessage(handleApiError(e), ref.read(tProvider)),
       );
     }
@@ -320,6 +329,7 @@ class AssignmentsNotifier extends Notifier<AssignmentsState> {
         totalPages: response.totalPages,
         hasMore: response.page < response.totalPages,
         isRefreshing: false,
+        loaded: true,
       );
     } catch (e) {
       state = state.copyWith(

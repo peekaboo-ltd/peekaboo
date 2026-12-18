@@ -6,6 +6,7 @@ import '../models/dashboard.dart';
 import '../theme/tokens.dart';
 import '../utils/formatters.dart';
 import 'pk_card.dart';
+import 'pk_skeleton.dart';
 
 IconData activityIcon(ActivityType type) {
   return switch (type) {
@@ -21,10 +22,14 @@ class RecentActivityList extends ConsumerWidget {
   final List<RecentActivity> activities;
   final ValueChanged<RecentActivity>? onActivityPress;
 
+  /// Before the first load, show placeholder rows rather than "no activity".
+  final bool loading;
+
   const RecentActivityList({
     super.key,
     required this.activities,
     this.onActivityPress,
+    this.loading = false,
   });
 
   @override
@@ -32,6 +37,10 @@ class RecentActivityList extends ConsumerWidget {
     final t = context.tokens;
     final type = context.type;
     final tr = ref.watch(tProvider);
+
+    if (loading && activities.isEmpty) {
+      return const ActivityListSkeleton();
+    }
 
     if (activities.isEmpty) {
       return Padding(

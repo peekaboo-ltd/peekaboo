@@ -20,6 +20,7 @@ import '../widgets/error_view.dart';
 import '../widgets/pk_card.dart';
 import '../widgets/pk_icon_button.dart';
 import '../widgets/pk_page_header.dart';
+import '../widgets/pk_skeleton.dart';
 import '../widgets/recent_activity.dart';
 import '../widgets/stat_card.dart';
 import 'proof_sheet.dart';
@@ -452,6 +453,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final hero = PkTokens.inverted(Theme.of(context).brightness);
     final earnings = formatCurrency(stats?.totalEarnings ?? 0);
     final completed = '${(stats?.completedToday ?? 0).toInt()}';
+    // Nothing has arrived yet: show placeholders, not zeros and "no activity".
+    final firstLoad = stats == null && (dash.error == null || dash.isLoading);
 
     return Scaffold(
       body: SafeArea(
@@ -545,6 +548,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     icon: Icons.payments_outlined,
                                     label: tr('dashboard.earnings'),
                                     value: earnings,
+                                    loading: firstLoad,
                                     style: type.tabular(type.h2),
                                   ),
                                 ),
@@ -554,6 +558,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   icon: Icons.check_circle_outline,
                                   label: tr('dashboard.completed'),
                                   value: completed,
+                                    loading: firstLoad,
                                   style: type.metric,
                                 ),
                               ],
@@ -597,6 +602,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 '${(stats?.todayDeliveries ?? 0).toInt()}',
                             icon: Icons.pedal_bike_outlined,
                             onPress: () => _goAssignments('ALL'),
+                            loading: firstLoad,
                           ),
                           StatCard(
                             title: tr('assignments.pending'),
@@ -604,18 +610,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 '${(stats?.pendingAssignments ?? pendingCount).toInt()}',
                             icon: Icons.schedule_outlined,
                             onPress: () => _goAssignments('PENDING'),
+                            loading: firstLoad,
                           ),
                           StatCard(
                             title: tr('assignments.completed'),
                             value: completed,
                             icon: Icons.check_circle_outline,
                             onPress: () => _goAssignments('COMPLETED'),
+                            loading: firstLoad,
                           ),
                           StatCard(
                             title: tr('dashboard.earnings'),
                             value: earnings,
                             icon: Icons.payments_outlined,
                             onPress: () => _goAssignments('ALL'),
+                            loading: firstLoad,
                           ),
                         ],
                       ),
@@ -627,6 +636,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       const SizedBox(height: PkSpace.s12),
                       RecentActivityList(
                         activities: dash.recentActivity,
+                        loading: firstLoad,
                         onActivityPress: (activity) {
                           if (activity.assignmentId != null &&
                               activity.assignmentId!.isNotEmpty) {
@@ -778,6 +788,7 @@ class _HeroFigure extends StatelessWidget {
   final String label;
   final String value;
   final TextStyle style;
+  final bool loading;
 
   const _HeroFigure({
     required this.ground,
@@ -785,12 +796,13 @@ class _HeroFigure extends StatelessWidget {
     required this.label,
     required this.value,
     required this.style,
+    this.loading = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$label: $value',
+      label: loading ? label : '$label: $value',
       excludeSemantics: true,
       child: Tooltip(
         message: label,
@@ -800,6 +812,13 @@ class _HeroFigure extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: ground.muted),
             const SizedBox(height: PkSpace.s4),
+            if (loading)
+              PkSkeleton.text(
+                width: 72,
+                height: (style.fontSize ?? 20) * 1.1,
+                color: ground.surface,
+              )
+            else
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,

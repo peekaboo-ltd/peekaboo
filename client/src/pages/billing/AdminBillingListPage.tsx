@@ -99,6 +99,7 @@ const AdminBillingListPage = () => {
     <InternalPage>
       <PageHeader title={t('billing.title')} />
       <StatStrip
+        loading={organizations.isLoading || billings.isLoading}
         items={[
           { label: t('billing.businesses'), value: rows.length },
           { label: t('billing.outstandingTotal'), value: formatCurrency(totalOutstanding, 'RWF') },

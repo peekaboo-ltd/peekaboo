@@ -14,8 +14,10 @@ export const useInlineRiderAssignment = (order: Order, onAssigned?: () => void) 
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  const [fetchRiders, { data: ridersData, isFetching: isFetchingRiders }] =
+  const [fetchRiders, { data: ridersData, isFetching, isUninitialized }] =
     useLazyFetchUsersQuery();
+  // Not yet requested counts as loading, so the list never says "no riders" before asking.
+  const isFetchingRiders = isFetching || isUninitialized;
 
   const { createOrderAssignment, isLoading: isAssigning, isSuccess } =
     useCreateOrderAssignment();

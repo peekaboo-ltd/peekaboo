@@ -2,10 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion, Variants } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBuilding,
   faPlus,
-  faCircleCheck,
-  faClockRotateLeft,
 } from '@fortawesome/free-solid-svg-icons';
 import Table from '@/components/table/Table';
 import Button from '@/components/inputs/Button';
@@ -17,7 +14,7 @@ import { OrganizationStatus } from '@/types/organization.type';
 import {
   InternalPage,
   InternalPageHeader,
-  InternalStatCard,
+  StatStrip,
 } from '@/components/layout/InternalPage';
 import { useFetchOrganizations } from '@/hooks/organization/organization.hooks';
 import { useOrganizationsColumns } from '@/hooks/organization/columns.organization';
@@ -93,26 +90,14 @@ const OrganizationsPage = () => {
         />
       </motion.section>
 
-      <motion.section
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
-        variants={itemVariants}
-      >
-        <InternalStatCard
-          label={t('organizations.total')}
-          value={stats?.total?.toString() ?? '0'}
-          icon={<FontAwesomeIcon icon={faBuilding} />}
-        />
-        <InternalStatCard
-          label={t('status.active')}
-          value={stats?.active?.toString() ?? '0'}
-          icon={<FontAwesomeIcon icon={faCircleCheck} />}
-        />
-        <InternalStatCard
-          label={t('status.pending')}
-          value={stats?.pending?.toString() ?? '0'}
-          icon={<FontAwesomeIcon icon={faClockRotateLeft} />}
-        />
-      </motion.section>
+      <StatStrip
+        loading={isFetching}
+        items={[
+          { label: t('organizations.total'), value: stats?.total?.toString() ?? '0' },
+          { label: t('status.active'), value: stats?.active?.toString() ?? '0' },
+          { label: t('status.pending'), value: stats?.pending?.toString() ?? '0' },
+        ]}
+      />
 
       <motion.section
         className="grid grid-cols-1 gap-3 md:grid-cols-2"

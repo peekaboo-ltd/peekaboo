@@ -11,6 +11,7 @@ import { organizationMessages } from './organizationMessages';
 import { dashboardMessages } from './dashboardMessages';
 import { remainingSharedMessages } from './remainingSharedMessages';
 import { billingMessages } from './billingMessages';
+import { landingMessages } from './landingMessages';
 import { riderManagementMessages } from './riderManagementMessages';
 import { seoMessages } from './seoMessages';
 import { detailPageMessages } from './detailPageMessages';
@@ -25,6 +26,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...detailPageMessages.en,
     ...remainingSharedMessages.en,
     ...billingMessages.en,
+    ...landingMessages.en,
     ...riderManagementMessages.en,
     ...batchMessages.en,
     ...assignmentMessages.en,
@@ -292,7 +294,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     'home.industry.retail': 'Retail',
     'home.industry.logistics': 'Logistics',
     'plans.mostPopular': 'Most popular',
-    'plans.seePricing': 'See full pricing',
+    'plans.seePricing': 'View plan details',
     'home.form.pickupLocation': 'Pickup location',
     'home.form.pickupPlaceholder': 'Where should we collect it?',
     'home.form.pickupRequired': 'Select a pickup location from the suggestions',
@@ -686,6 +688,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...detailPageMessages.fr,
     ...remainingSharedMessages.fr,
     ...billingMessages.fr,
+    ...landingMessages.fr,
     ...riderManagementMessages.fr,
     ...batchMessages.fr,
     ...assignmentMessages.fr,
@@ -953,7 +956,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     'home.industry.retail': 'Commerce de détail',
     'home.industry.logistics': 'Logistique',
     'plans.mostPopular': 'Le plus populaire',
-    'plans.seePricing': 'Voir tous les tarifs',
+    'plans.seePricing': 'Voir le détail de l’offre',
     'home.form.pickupLocation': 'Lieu d’enlèvement',
     'home.form.pickupPlaceholder': 'Où devons-nous récupérer le colis ?',
     'home.form.pickupRequired': 'Sélectionnez un lieu d’enlèvement parmi les suggestions',
@@ -1347,6 +1350,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...detailPageMessages.rw,
     ...remainingSharedMessages.rw,
     ...billingMessages.rw,
+    ...landingMessages.rw,
     ...riderManagementMessages.rw,
     ...batchMessages.rw,
     ...assignmentMessages.rw,
@@ -1614,7 +1618,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     'home.industry.retail': 'Amaduka',
     'home.industry.logistics': 'Ubwikorezi',
     'plans.mostPopular': 'Ikunzwe kurusha izindi',
-    'plans.seePricing': 'Reba ibiciro byose',
+    'plans.seePricing': 'Reba ibisobanuro byose',
     'home.form.pickupLocation': 'Aho bifatirwa',
     'home.form.pickupPlaceholder': 'Tugomba kubifatira he?',
     'home.form.pickupRequired': 'Hitamo aho bifatirwa mu hantu hagaragajwe',

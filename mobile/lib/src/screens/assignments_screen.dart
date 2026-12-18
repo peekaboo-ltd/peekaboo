@@ -11,6 +11,7 @@ import '../widgets/assignment_card.dart';
 import '../widgets/assignment_filters.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/error_view.dart' show AssignmentSkeletonCard;
+import '../widgets/pk_skeleton.dart';
 import '../widgets/pk_button.dart';
 import '../widgets/reject_sheet.dart';
 
@@ -164,8 +165,9 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
           .length,
     );
 
-    final isInitialLoading =
-        full.isLoading && full.assignments.isEmpty && !full.isRefreshing;
+    final isInitialLoading = full.assignments.isEmpty &&
+        !full.isRefreshing &&
+        (!full.loaded || full.isLoading);
 
     return Scaffold(
       body: SafeArea(
@@ -229,7 +231,8 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
               ),
             Expanded(
               child: isInitialLoading
-                  ? ListView.separated(
+                  ? PkSkeletonRegion(
+                      child: ListView.separated(
                       padding: const EdgeInsets.all(PkSpace.s16),
                       itemCount: 4,
                       separatorBuilder: (_, _) => const SizedBox(
@@ -237,6 +240,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
                       ),
                       itemBuilder: (_, _) =>
                           const AssignmentSkeletonCard(),
+                      ),
                     )
                   : RefreshIndicator(
                       color: t.ink,

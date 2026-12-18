@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import { useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Controller, useForm, useFieldArray } from 'react-hook-form';
@@ -288,7 +289,7 @@ const ManageBusinessPlanPage = () => {
                         value={field.value}
                         onChange={field.onChange}
                         options={Object.values(BusinessPlanStatus).map((s) => ({
-                          label: t(`status.${s.toLowerCase()}`),
+                          label: formatStatus(t, s),
                           value: s,
                         }))}
                         placeholder={t('businessPlan.selectStatus')}

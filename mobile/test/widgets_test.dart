@@ -8,6 +8,9 @@ import 'package:mobile_flutter/src/widgets/assignment_filters.dart';
 import 'package:mobile_flutter/src/widgets/language_switcher.dart';
 import 'package:mobile_flutter/src/widgets/pk_badge.dart';
 import 'package:mobile_flutter/src/widgets/pk_icon_button.dart';
+import 'package:mobile_flutter/src/widgets/pk_skeleton.dart';
+import 'package:mobile_flutter/src/widgets/recent_activity.dart';
+import 'package:mobile_flutter/src/widgets/stat_card.dart';
 import 'package:mobile_flutter/src/widgets/reject_sheet.dart';
 
 String _en(String key, [Map<String, Object>? values]) =>
@@ -184,5 +187,61 @@ void main() {
 
     await tester.tap(find.byTooltip(pending));
     expect(picked, AssignmentFilter.pending);
+  });
+
+  testWidgets('StatCard shows a skeleton, not a zero, while loading',
+      (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        const StatCard(
+          title: 'Deliveries',
+          value: '0',
+          icon: Icons.pedal_bike_outlined,
+          loading: true,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('0'), findsNothing);
+    expect(find.byType(StatCardSkeleton), findsOneWidget);
+    expect(find.bySemanticsLabel('Birimo gufungura...'), findsOneWidget);
+  });
+
+  testWidgets('RecentActivityList shows placeholder rows before first load',
+      (tester) async {
+    await tester.pumpWidget(
+      _harness(const RecentActivityList(activities: [], loading: true)),
+    );
+    await tester.pump();
+
+    expect(find.byType(ActivityRowSkeleton), findsNWidgets(3));
+    expect(find.text(_en('activity.empty')), findsNothing);
+  });
+
+  testWidgets('PkSkeleton stays still when animations are disabled',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: buildPeekabooTheme(Brightness.light),
+          home: const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(body: PkSkeleton(height: 12, width: 40)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // No running ticker: pumpAndSettle would time out on a repeating pulse.
+    await tester.pumpAndSettle();
+    final fade = tester.widget<FadeTransition>(
+      find.descendant(
+        of: find.byType(PkSkeleton),
+        matching: find.byType(FadeTransition),
+      ),
+    );
+    expect(fade.opacity.value, 1);
   });
 }

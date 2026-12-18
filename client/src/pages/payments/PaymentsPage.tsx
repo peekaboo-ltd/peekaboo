@@ -13,10 +13,6 @@ import Button from '@/components/inputs/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faDownload,
-  faMoneyBillWave,
-  faCheckCircle,
-  faClock,
-  faTimesCircle,
   faSearch,
   faFilter,
   faRotateRight,
@@ -36,6 +32,7 @@ import { controlClassName } from '@/components/inputs/control';
 import DatePicker from '@/components/inputs/DatePicker';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n/i18n';
+import { StatStrip } from '@/components/layout/InternalPage';
 
 const formatDateParam = (date?: Date) => {
   if (!date) return undefined;
@@ -98,7 +95,7 @@ const PaymentsPage = () => {
     isFetching,
   } = useFetchAdminPayments();
 
-  const { fetchPaymentStats, stats } = useFetchPaymentStats();
+  const { fetchPaymentStats, stats, isFetching: statsLoading } = useFetchPaymentStats();
   const {
     fetchProviderBalance,
     balance: providerBalance,
@@ -383,62 +380,15 @@ const PaymentsPage = () => {
           </p>
         )}
 
-        {/* Stats Cards */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            {
-              label: t('payments.totalRevenue'),
-              value: formatCurrency(stats?.totalRevenue || 0),
-              icon: faMoneyBillWave,
-              bgColor: 'bg-(--ink)',
-            },
-            {
-              label: t('status.successful'),
-              value: `${stats?.successfulCount || 0}`,
-              subtitle: formatCurrency(stats?.successfulAmount || 0),
-              icon: faCheckCircle,
-              bgColor: 'bg-(--surface)',
-            },
-            {
-              label: t('status.pending'),
-              value: `${stats?.pendingCount || 0}`,
-              subtitle: formatCurrency(stats?.pendingAmount || 0),
-              icon: faClock,
-              bgColor: 'bg-(--surface)',
-            },
-            {
-              label: t('status.failed'),
-              value: `${stats?.failedCount || 0}`,
-              subtitle: formatCurrency(stats?.failedAmount || 0),
-              icon: faTimesCircle,
-              bgColor: 'bg-(--surface)',
-            },
-          ].map((card) => (
-            <article
-              key={card.label}
-              className="bg-(--paper) border border-(--line) rounded-xl p-4 flex items-center justify-between"
-            >
-              <div>
-                <p className="type-meta">
-                  {card.label}
-                </p>
-                <p className="type-metric mt-1">
-                  {card.value}
-                </p>
-                {card.subtitle && (
-                  <p className="text-xs text-(--muted) mt-0.5">
-                    {card.subtitle}
-                  </p>
-                )}
-              </div>
-              <span
-                className={`w-10 h-10 rounded-lg ${card.bgColor} flex items-center justify-center text-(--ink)`}
-              >
-                <FontAwesomeIcon icon={card.icon} />
-              </span>
-            </article>
-          ))}
-        </section>
+        <StatStrip
+          loading={statsLoading}
+          items={[
+            { label: t('payments.totalRevenue'), value: formatCurrency(stats?.totalRevenue || 0) },
+            { label: t('status.successful'), value: `${stats?.successfulCount || 0}`, hint: formatCurrency(stats?.successfulAmount || 0) },
+            { label: t('status.pending'), value: `${stats?.pendingCount || 0}`, hint: formatCurrency(stats?.pendingAmount || 0) },
+            { label: t('status.failed'), value: `${stats?.failedCount || 0}`, hint: formatCurrency(stats?.failedAmount || 0) },
+          ]}
+        />
 
         {/* Filters */}
         {showFilters && (

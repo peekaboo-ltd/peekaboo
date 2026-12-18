@@ -118,6 +118,7 @@ const RidersPage = () => {
       <PageHeader title={t('nav.sidebar.performance')} />
 
       <StatStrip
+        loading={isFetching}
         items={[
           { label: t('riderManagement.ridersFiltered'), value: formatNumbers(totalCount) || '0' },
           { label: t('riderManagement.deliveriesPage'), value: formatNumbers(totals.deliveries) || '0' },

@@ -1,29 +1,9 @@
-import {
-  Bike,
-  Building2,
-  ChartNoAxesCombined,
-  Clock3,
-  CreditCard,
-  FileText,
-  Headphones,
-  Mail,
-  MapPinned,
-  MessageSquare,
-  PackageCheck,
-  PackagePlus,
-  Phone,
-  Route,
-  ScanLine,
-  ShieldCheck,
-  Upload,
-  type LucideIcon,
-} from 'lucide-react';
+import { Bike, Mail, PackageCheck, PackagePlus, Phone } from 'lucide-react';
 import { useI18n } from '@/i18n/i18n';
 import { WhatsAppIcon, type SizableIcon } from '@/components/icons/brands';
-import type { HeroCopy, HowItWorksStep, Testimonial } from './home.types';
+import type { HeroCopy, HowItWorksStep } from './home.types';
 
-interface IconCard {
-  icon: LucideIcon;
+interface Feature {
   title: string;
   description: string;
 }
@@ -33,19 +13,16 @@ interface SupportContact {
   title: string;
   subtitle: string;
   badge: string;
+  /** How fast this channel answers, in words. */
+  note: string;
   href?: string;
   external?: boolean;
 }
 
 interface HomeContent {
   heroCopy: HeroCopy;
-  quickActions: IconCard[];
   howItWorks: HowItWorksStep[];
-  whyItems: IconCard[];
-  businessFeatures: IconCard[];
-  testimonials: Testimonial[];
-  trustedByLabel: string;
-  trustedByIndustries: string[];
+  businessFeatures: Feature[];
   supportContacts: SupportContact[];
 }
 
@@ -80,29 +57,6 @@ export const useHomeContent = (): HomeContent => {
     businessAccountCta: t('home.b2b.cta.contact'),
   };
 
-  const quickActions: IconCard[] = [
-    {
-      icon: PackagePlus,
-      title: t('home.quick.send.title'),
-      description: t('home.quick.send.description'),
-    },
-    {
-      icon: MapPinned,
-      title: t('home.quick.track.title'),
-      description: t('home.quick.track.description'),
-    },
-    {
-      icon: Building2,
-      title: t('home.quick.business.title'),
-      description: t('home.quick.business.description'),
-    },
-    {
-      icon: Bike,
-      title: t('home.quick.rider.title'),
-      description: t('home.quick.rider.description'),
-    },
-  ];
-
   const howItWorks: HowItWorksStep[] = [
     {
       step: '01',
@@ -124,81 +78,11 @@ export const useHomeContent = (): HomeContent => {
     },
   ];
 
-  const whyItems: IconCard[] = [
-    {
-      icon: ShieldCheck,
-      title: t('home.why.verified.title'),
-      description: t('home.why.verified.description'),
-    },
-    {
-      icon: Clock3,
-      title: t('home.why.eta.title'),
-      description: t('home.why.eta.description'),
-    },
-    {
-      icon: ScanLine,
-      title: t('home.why.handoff.title'),
-      description: t('home.why.handoff.description'),
-    },
-    {
-      icon: CreditCard,
-      title: t('home.why.payment.title'),
-      description: t('home.why.payment.description'),
-    },
-    {
-      icon: MessageSquare,
-      title: t('home.why.support.title'),
-      description: t('home.why.support.description'),
-    },
-    {
-      icon: Route,
-      title: t('home.why.routing.title'),
-      description: t('home.why.routing.description'),
-    },
-  ];
-
-  const businessFeatures: IconCard[] = [
-    {
-      icon: Upload,
-      title: t('home.business.bulk.title'),
-      description: t('home.business.bulk.description'),
-    },
-    {
-      icon: ChartNoAxesCombined,
-      title: t('home.business.analytics.title'),
-      description: t('home.business.analytics.description'),
-    },
-    {
-      icon: FileText,
-      title: t('home.business.invoices.title'),
-      description: t('home.business.invoices.description'),
-    },
-    {
-      icon: Headphones,
-      title: t('home.business.support.title'),
-      description: t('home.business.support.description'),
-    },
-  ];
-
-  const testimonials: Testimonial[] = [
-    {
-      name: t('home.testimonials.t1.name'),
-      role: t('home.testimonials.t1.role'),
-      content: t('home.testimonials.t1.content'),
-      type: 'business',
-    },
-    {
-      name: t('home.testimonials.t2.name'),
-      role: t('home.testimonials.t2.role'),
-      content: t('home.testimonials.t2.content'),
-      type: 'business',
-    },
-    {
-      name: t('home.testimonials.t3.name'),
-      role: t('home.testimonials.t3.role'),
-      content: t('home.testimonials.t3.content'),
-      type: 'personal',
-    },
+  const businessFeatures: Feature[] = [
+    { title: t('home.business.bulk.title'), description: t('home.business.bulk.description') },
+    { title: t('landing.business.api.title'), description: t('landing.business.api.description') },
+    { title: t('home.business.analytics.title'), description: t('home.business.analytics.description') },
+    { title: t('home.business.invoices.title'), description: t('home.business.invoices.description') },
   ];
 
   const supportContacts: SupportContact[] = [
@@ -207,6 +91,7 @@ export const useHomeContent = (): HomeContent => {
       title: t('home.support.whatsapp'),
       subtitle: '+250 794 892 784',
       badge: t('home.support.whatsappBadge'),
+      note: t('landing.help.reply.whatsapp'),
       href: 'https://wa.me/250794892784?text=Hello%2C%20I%20need%20help%20with%20Peekaboo',
       external: true,
     },
@@ -215,6 +100,7 @@ export const useHomeContent = (): HomeContent => {
       title: t('home.support.phone'),
       subtitle: '+250 794 892 784',
       badge: t('home.support.live'),
+      note: t('landing.help.reply.phone'),
       href: 'tel:+250794892784',
     },
     {
@@ -222,26 +108,15 @@ export const useHomeContent = (): HomeContent => {
       title: t('home.support.email'),
       subtitle: 'info@peekaboo.co.rw',
       badge: t('home.support.emailBadge'),
+      note: t('landing.help.reply.email'),
       href: 'mailto:info@peekaboo.co.rw',
     },
   ];
 
   return {
     heroCopy,
-    quickActions,
     howItWorks,
-    whyItems,
     businessFeatures,
-    testimonials,
-    trustedByLabel: t('home.b2b.trustedBy'),
-    trustedByIndustries: [
-      t('home.industry.ecommerce'),
-      t('home.industry.restaurants'),
-      t('home.industry.pharmacies'),
-      t('home.industry.banks'),
-      t('home.industry.retail'),
-      t('home.industry.logistics'),
-    ],
     supportContacts,
   };
 };

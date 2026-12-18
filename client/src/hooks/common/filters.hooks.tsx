@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import CustomPopover from '@/components/inputs/CustomPopover';
 import Input from '@/components/inputs/Input';
 import { Button } from '@/components/ui/button';
@@ -109,7 +110,7 @@ export const useStatusFilter = ({
 
     return (applicationStatuses || []).filter((status) => {
       // Get the mapped label for the status
-      const statusLabel = t(`status.${status.toLowerCase()}`);
+      const statusLabel = formatStatus(t, status);
 
       // Normalize both the original status and the mapped label
       const normalizedStatus = normalizeSearchText(status);
@@ -224,7 +225,7 @@ export const useStatusFilter = ({
                               }
                             />
                             <p className="text-sm text-(--ink)">
-                              {t(`status.${status.toLowerCase()}`)}
+                              {formatStatus(t, status)}
                             </p>
                           </Link>
                         );

@@ -13,6 +13,9 @@ const METRIC_LABEL_KEYS: Record<string, string> = {
   DELIVERIES: 'dashboard.metric.deliveries',
 };
 
+const compactFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const compact = (value: number) => compactFormat.format(value);
+
 interface DashboardChartProps {
   metric: string;
   onMetricChange: (value: string) => void;
@@ -47,7 +50,14 @@ const DashboardChart = ({ metric, onMetricChange, data, role, isLoading }: Dashb
           <Skeleton className="absolute inset-0 z-10 h-full w-full" />
         ) : null}
         {data.length ? (
-          <SeriesChart data={data} kind="area" series={1} height={224} ariaLabel={label(metric)} />
+          <SeriesChart
+            data={data}
+            kind="area"
+            series={1}
+            height={224}
+            ariaLabel={label(metric)}
+            formatValue={metric === 'REVENUE' ? compact : undefined}
+          />
         ) : (
           <p className="flex h-full items-center justify-center text-sm text-(--muted)">{t('dashboard.noData')}</p>
         )}

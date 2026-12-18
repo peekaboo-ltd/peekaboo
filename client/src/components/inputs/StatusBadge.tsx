@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n/i18n';
-import { getStatusTone, STATUS_PILL_CLASS, STATUS_TONE_CLASS, type StatusTone } from './statusTone';
+import { getStatusTone, STATUS_PILL_CLASS, STATUS_TONE_CLASS, statusLabel, type StatusTone } from './statusTone';
 
 /**
  * A status as a solid label: green when it finished well, slate while it is
@@ -24,7 +24,7 @@ export const StatusBadge = ({
   const { t } = useI18n();
   return (
     <span className={cn(STATUS_PILL_CLASS, STATUS_TONE_CLASS[tone ?? getStatusTone(status)], className)}>
-      {label ?? t(`status.${(status || 'inactive').toLowerCase()}`)}
+      {label ?? statusLabel(t, status)}
     </span>
   );
 };

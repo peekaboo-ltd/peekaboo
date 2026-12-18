@@ -365,7 +365,7 @@ class PkSpace {
   static const double s48 = 48;
 
   static const double radiusControl = 8;
-  static const double radiusCard = 12;
+  static const double radiusCard = 8;
   static const double radiusPill = 999;
 
   static const double controlSm = 36;

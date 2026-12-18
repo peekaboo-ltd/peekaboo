@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import type { I18nContextValue } from '@/i18n/i18n';
 import type { Order } from '@/types/order.type';
 import type { OrganizationBillingSummary, TierBreakdownType } from '@/types/organization.type';
@@ -80,5 +81,5 @@ export const resolveAssignmentLabel = (order: Order, t: Translate) => {
     (a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime(),
   )[0];
   const name = latest?.assignedTo?.name || latest?.assignedTo?.phoneNumber || t('billing.unknownRider');
-  return `${name} (${t(`status.${(latest?.status || 'PENDING').toLowerCase()}`)})`;
+  return `${name} (${formatStatus(t, (latest?.status || 'PENDING'))})`;
 };

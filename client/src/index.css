@@ -63,6 +63,10 @@
   --ink: #000000;
   --surface: #f3f3f3;
   --surface-hover: #e2e2e2;
+  /* Secondary and outline buttons: one step darker than --surface so a
+     quiet button still reads as a button on white. */
+  --button-quiet: #e6e6e6;
+  --button-quiet-hover: #d6d6d6;
   --surface-sunken: #fafafa;
   --line: #e2e2e2;
   --line-strong: #afafaf;
@@ -75,7 +79,7 @@
   --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.16);
   --shadow-modal: 0 8px 40px rgba(0, 0, 0, 0.24);
   --radius-control: 8px;
-  --radius-card: 12px;
+  --radius-card: 8px;
   --radius-pill: 999px;
   --radius-badge: 4px;
 
@@ -201,6 +205,8 @@
   --ink: #ffffff;
   --surface: #141414;
   --surface-hover: #232323;
+  --button-quiet: #262626;
+  --button-quiet-hover: #333333;
   --surface-sunken: #0a0a0a;
   --line: #2e2e2e;
   --line-strong: #5e5e5e;
@@ -319,6 +325,7 @@
     font-family: var(--font-family-sans);
     font-size: 16px;
     scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
   }
 
   body {
@@ -626,6 +633,38 @@ svg.brand-icon {
 
   &:hover {
     border-color: var(--ink);
+  }
+}
+
+/* Lenis (landing page eased scrolling) takes over from native smooth scroll
+   while it runs, so the two never fight over the same wheel event. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Landing page scroll reveals (see useScrollReveal). Only once the page is
+   marked ready, so content is never hidden without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal],
+  .reveal-ready [data-reveal-stagger] > li {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--reveal-i, 0) * 70ms);
+  }
+  .reveal-ready [data-reveal][data-revealed],
+  .reveal-ready [data-reveal-stagger][data-revealed] > li {
+    opacity: 1;
+    transform: none;
   }
 }
 
