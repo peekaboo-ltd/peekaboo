@@ -36,6 +36,8 @@ export const detailPageMessages: Record<Language, Record<string, string>> = {
     'detail.refunds': 'Refunds',
     'detail.details': 'Details',
     'detail.provider': 'Provider',
+    'detail.delivery': 'Delivery',
+    'detail.assignedAt': 'Assigned',
     'detail.back': 'Back',
   },
   fr: {
@@ -72,6 +74,8 @@ export const detailPageMessages: Record<Language, Record<string, string>> = {
     'detail.refunds': 'Remboursements',
     'detail.details': 'Détails',
     'detail.provider': 'Fournisseur',
+    'detail.delivery': 'Livraison',
+    'detail.assignedAt': 'Affectée le',
     'detail.back': 'Retour',
   },
   rw: {
@@ -108,6 +112,8 @@ export const detailPageMessages: Record<Language, Record<string, string>> = {
     'detail.refunds': 'Ibisubizwa',
     'detail.details': 'Ibisobanuro',
     'detail.provider': 'Utanga serivisi',
+    'detail.delivery': 'Itangwa',
+    'detail.assignedAt': 'Yahawe',
     'detail.back': 'Subira inyuma',
   },
 };
