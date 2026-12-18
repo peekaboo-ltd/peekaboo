@@ -596,6 +596,39 @@ inverted solid chip (`--ink` fill, `--paper` text, `--radius-pill`) anchored in 
 
 ---
 
+### 6.6 Page structure (signed-in app)
+
+Every signed-in page is built from the primitives in
+`client/src/components/layout/InternalPage.tsx`. Do not hand-roll a header,
+card or key-value grid.
+
+- **`PageHeader`**: breadcrumb to the parent list (instead of a Back button),
+  `type-page-title`, the status badge **once** beside the title, an optional
+  one-line `facts` row (amount, date, owner) and the actions on the right with
+  the primary action last. No eyebrow. A `description` only when it tells the
+  user something they can act on.
+- **`Section`**: a framed block with a 14px title and optional actions. The one
+  container for content; `flush` for tables and maps that run to the edge.
+- **`KeyValueList`**: every "label: value" in the app. 12px muted label, 13px
+  value; `rows` for side columns, `grid` for main columns. Empty values are
+  omitted.
+- **`DetailLayout`**: main column and a narrower side column on large screens.
+- **`DetailState`**: the loading, not-found and error state of a detail page.
+- **`StatStrip`**: a row of plain numbers, dashboard only.
+
+Rules for detail pages:
+- Every field appears once. Status lives in the header, not again in a card or
+  a stat row; there are no stat-card rows on detail pages.
+- No raw UUIDs, enum values or provider codes; map them to words.
+- A linked record (order, payment, user) is a link.
+- A section with nothing to show does not render.
+
+Rules for the dashboard: plain numbers, one chart, one list of what needs
+attention. No greeting, no icon tiles, no sparklines, no decorative panels.
+
+Motion in the signed-in app answers an action (a menu opening, a dialog, a
+confirmation). Sections and pages do not fade in.
+
 ## 7. Interaction recipes (copy verbatim)
 
 ### 7.1 Press
