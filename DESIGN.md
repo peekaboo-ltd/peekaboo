@@ -238,19 +238,27 @@ working without special-casing:
 }
 ```
 
-### 2.2 Status without color
+### 2.2 Status
 
-Order/payment/assignment statuses currently lean on yellow and semantic hues. Replace with a
-**shape + fill + icon** system. Every badge MUST carry an icon and a text label; the treatment
-only reinforces.
+Status is the one place the app uses solid colour fills. A status reads at a glance in a long
+list, so it gets a solid label with white text in one of five tones. The label text always carries
+the meaning, so colour is never the only signal. There is no icon.
 
-| Meaning | Treatment | Class sketch |
-| --- | --- | --- |
-| Active / in progress | Solid inverted chip | `bg-[--ink] text-[--paper] rounded-full px-2.5 h-6` |
-| Completed / success | Outlined chip, ink border + ink text, check icon | `border border-[--ink] text-[--ink]` |
-| Pending / waiting | Outlined chip, **dashed** border, muted text, clock icon | `border border border-[--line-strong] text-[--muted]` |
-| Failed / cancelled | Outlined chip, ink border, **strikethrough label**, x icon | `border border-[--ink] line-through` |
-| Draft / inactive | Filled quiet chip on `--surface`, muted text | `bg-[--surface] text-[--muted]` |
+| Tone | Statuses | Token | Fill |
+| --- | --- | --- | --- |
+| Done | COMPLETED, DELIVERED, ACCEPTED, PAID, SUCCESSFUL, PAYMENT_DEFERRED | `--status-done` | `#2f7d3a` |
+| In progress | IN_TRANSIT, IN_PROGRESS, ASSIGNED, ACTIVE | `--status-progress` | `#475569` |
+| Waiting on someone | PENDING, CONFIRMED, WAITING, PROCESSING, REQUESTED | `--status-waiting` | `#b5451b` |
+| Stopped | CANCELLED, REJECTED, FAILED, SUSPENDED | `--status-failed` | `#b91c1c` |
+| Nothing yet | DRAFT, CREATED, INACTIVE, ARCHIVED, anything else | `--status-neutral` | `#6b7280` |
+
+- **Shape:** 22px tall, `px-2`, 12px/400 white text, `--radius-badge` (4px) corners. Not a pill.
+- **Same fills in dark mode:** white text needs a dark fill, and each fill is at least 4.5:1
+  against white.
+- **One component:** `components/inputs/StatusBadge` (tone from `statusTone.ts`). Pass `tone` and
+  `label` for a state that isn't a status code, such as a batch row's "Valid" or "3 issues".
+  `UserStatusBadge` wraps it.
+- Labels that are not states (roles, file names, counts) keep the neutral `ui/badge` variants.
 
 **Charts (`@tanstack/charts`).** Series colours come from `--chart-1..5`. Multi-series charts MUST
 additionally differentiate by `strokeDasharray` (`CHART_DASH`) because hue alone fails for
@@ -355,7 +363,8 @@ Rules:
 ```css
 --radius-control: 8px;   /* buttons, inputs, selects, textareas, menus, popovers */
 --radius-card:    12px;  /* cards, image slots, modal panels */
---radius-pill:    999px; /* nav items, chips, badges, segmented tabs, avatars */
+--radius-pill:    999px; /* chips, segmented tabs, avatars */
+--radius-badge:   4px;   /* status labels */
 
 /* Control heights — one scale for every input, select, and button, so a
    field and the button beside it always share an edge. */
@@ -572,8 +581,8 @@ eye to resolve. Three treatments exist and there is no fourth:
   matters — `::selection` all keep working inside the black region without
   special-casing. A hand-painted ink surface leaves `--ink` black, so selecting
   text on it draws a black highlight on black and the selection is invisible.
-  This applies to chips and badges too: `ui/badge` default, `StatusBadge` active,
-  `UserStatusBadge`, and the tooltip all carry `invert-surface`.
+  This applies to chips too: `ui/badge` default and the tooltip carry `invert-surface`.
+  Status labels are the exception: see §2.2.
 - **Modal:** panel `--paper`, `rounded-[--radius-card]`, `--shadow-modal`, max-width 560px,
   scrim `--overlay`; enter with opacity + `translateY(8px)` over 200ms.
 - **Table:** header row 12px/400 `--muted` uppercase-free at `--control-sm`, `--line` bottom
@@ -820,8 +829,7 @@ on Steps 1–4; the first four greps must be clean before the hero ships.
 - [ ] Selected tab, current nav item, and checked box are all filled inverted — and nothing else is.
 - [ ] Body text is ≥ 4.5:1 against its ground; `--muted-weak` appears only at ≥ 18.66px or on
       non-text.
-- [ ] Status is legible in a grayscale screenshot **and** to a screen reader (icon + label, never
-      fill alone).
+- [ ] Every status shows its label text, never a fill alone (§2.2).
 - [ ] `prefers-reduced-motion` kills every transition and transform.
 - [ ] One font family loads in the network panel: DM Sans.
 

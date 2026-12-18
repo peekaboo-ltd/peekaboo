@@ -16,7 +16,6 @@ import { LoadingItem } from '@/components/ui/loading-item';
 import Input from '@/components/inputs/Input';
 import Select from '@/components/inputs/Select';
 import { StatusBadge } from '@/components/inputs/StatusBadge';
-import { Badge } from '@/components/ui/badge';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useFetchBusinessPlanByIdQuery, useFetchBusinessPlanOrganizationCountQuery } from '@/api/queries/businessPlan.queries';
 import { useUpdateBusinessPlanMutation, useDeactivateBusinessPlanMutation } from '@/api/mutations/businessPlan.mutations';
@@ -259,9 +258,7 @@ const ManageBusinessPlanPage = () => {
           title={plan?.name ?? t('businessPlan.fallbackTitle')}
           description={t('businessPlan.manageDescription')}
           actions={
-            <Badge variant="outline" className="text-xs rounded-full px-3">
-              {plan?.status ? t(`status.${plan.status.toLowerCase()}`) : t('common.unknown')}
-            </Badge>
+            plan?.status ? <StatusBadge status={plan.status} /> : null
           }
         />
       </motion.section>

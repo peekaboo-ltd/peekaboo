@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { StatusBadge } from '@/components/inputs/StatusBadge';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import { motion, Variants } from 'framer-motion';
@@ -14,7 +15,6 @@ import { LoadingItem } from '@/components/ui/loading-item';
 import Input from '@/components/inputs/Input';
 import TelInput from '@/components/inputs/TelInput';
 import Select from '@/components/inputs/Select';
-import { Badge } from '@/components/ui/badge';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import {
   useUpdateOrganizationMutation,
@@ -200,9 +200,7 @@ const ManageOrganizationPage = () => {
           title={organization?.name ?? t('organization.fallbackTitle')}
           description={t('organization.manageDescription')}
           actions={
-            <Badge variant="outline" className="text-xs rounded-full px-3">
-              {organization?.status ? t(`status.${organization.status.toLowerCase()}`) : t('common.unknown')}
-            </Badge>
+            organization?.status ? <StatusBadge status={organization.status} /> : null
           }
         />
       </motion.section>

@@ -77,6 +77,15 @@
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-pill: 999px;
+  --radius-badge: 4px;
+
+  /* Status fills. Solid with white text, the same in light and dark mode
+     because white text needs a dark fill; each is at least 4.5:1 on white. */
+  --status-done: #2f7d3a;
+  --status-progress: #475569;
+  --status-waiting: #b5451b;
+  --status-failed: #b91c1c;
+  --status-neutral: #6b7280;
 
   /* ── Brand icons ─────────────────────────────────────────────────────────
      Official brand colors, one token per ink. Components in
