@@ -1,21 +1,6 @@
 import Button from '@/components/inputs/Button';
-import { LoadingItem } from '@/components/ui/loading-item';
+import { DetailPageSkeleton } from '@/components/skeletons';
 import { InternalPage } from '@/components/layout/InternalPage';
-import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-
-export const useRiderManagementBack = () => {
-  const navigate = useNavigate();
-
-  return useCallback(() => {
-    const historyIndex = (window.history.state as { idx?: number } | null)?.idx;
-    if (typeof historyIndex === 'number' && historyIndex > 0) {
-      navigate(-1);
-      return;
-    }
-    navigate('/rider-management');
-  }, [navigate]);
-};
 
 export const RiderDetailFallback = ({
   loading,
@@ -30,9 +15,7 @@ export const RiderDetailFallback = ({
 }) => {
   if (loading) {
     return (
-      <InternalPage className="min-h-[50vh] items-center justify-center">
-        <LoadingItem title={message} />
-      </InternalPage>
+      <DetailPageSkeleton label={message} />
     );
   }
 

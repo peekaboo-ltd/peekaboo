@@ -1,9 +1,4 @@
-import Button from '@/components/inputs/Button';
-import {
-  InternalPage,
-  InternalPageHeader,
-  InternalSectionCard,
-} from '@/components/layout/InternalPage';
+import { InternalPage, PageHeader, Section } from '@/components/layout/InternalPage';
 import { UserStatus } from '@/constants/user.constants';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useFetchRiderManagementAttendanceById } from '@/hooks/users/users.hooks';
@@ -11,7 +6,8 @@ import { useI18n } from '@/i18n/i18n';
 import { formatAttendanceDateTime } from '@/utils/riderMedia.util';
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { RiderDetailFallback, useRiderManagementBack } from './riderDetailShared';
+import { RiderDetailFallback } from './riderDetailShared';
+import { useRiderManagementBack } from './useRiderManagementBack';
 
 const RiderAttendanceDetailsPage = () => {
   const { t } = useI18n();
@@ -65,44 +61,31 @@ const RiderAttendanceDetailsPage = () => {
 
   return (
     <InternalPage>
-      <InternalPageHeader
-        title={t('riderManagement.attendanceProof', {
-          name: attendance.riderName ? ` - ${attendance.riderName}` : '',
-        })}
-        description={t('riderManagement.attendanceProofDate', {
-          date: attendance.date || '-',
-        })}
-        actions={
-          <Button type="button" onClick={goBack}>
-            {t('riderManagement.back')}
-          </Button>
-        }
+      <PageHeader
+        breadcrumbs={[
+          { label: t('nav.section.riders'), to: '/riders' },
+          { label: t('nav.sidebar.attendance'), to: '/riders/attendance' },
+        ]}
+        title={attendance.riderName || t('riderManagement.rider')}
+        facts={[
+          t('riderManagement.attendanceEvent', {
+            event: attendance.status === UserStatus.ACTIVE ? t('riderManagement.checkIn') : t('riderManagement.checkOut'),
+            time: formatAttendanceDateTime(attendance.timestamp),
+          }),
+          attendance.locationLabel,
+        ]
+          .filter(Boolean)
+          .join(', ')}
       />
-      <InternalSectionCard>
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-(--muted)">
-            {t('riderManagement.attendanceEvent', {
-              event:
-                attendance.status === UserStatus.ACTIVE
-                  ? t('riderManagement.checkIn')
-                  : t('riderManagement.checkOut'),
-              time: formatAttendanceDateTime(attendance.timestamp),
-            })}
-          </p>
-          {attendance.locationLabel ? (
-            <p className="type-meta">
-              {t('riderManagement.location')}: {attendance.locationLabel}
-            </p>
-          ) : null}
-          <img
-            src={attendance.imageUrl}
-            alt={t('riderManagement.proofAlt', {
-              name: attendance.riderName || t('riderManagement.rider'),
-            })}
-            className="w-full max-h-96 object-contain rounded-lg bg-(--surface)"
-          />
-        </div>
-      </InternalSectionCard>
+      <Section>
+        <img
+          src={attendance.imageUrl}
+          alt={t('riderManagement.proofAlt', {
+            name: attendance.riderName || t('riderManagement.rider'),
+          })}
+          className="max-h-[32rem] w-full rounded-(--radius-control) bg-(--surface) object-contain"
+        />
+      </Section>
     </InternalPage>
   );
 };

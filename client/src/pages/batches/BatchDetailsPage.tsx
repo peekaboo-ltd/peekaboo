@@ -1,4 +1,6 @@
 import Button from '@/components/inputs/Button';
+import { ListPageSkeleton } from '@/components/skeletons';
+import { StatusBadge } from '@/components/inputs/StatusBadge';
 import Input from '@/components/inputs/Input';
 import {
   PublicPageHero,
@@ -6,7 +8,6 @@ import {
   PublicStatCard,
 } from '@/components/layout/PublicPage';
 import Table from '@/components/table/Table';
-import { Badge } from '@/components/ui/badge';
 import { useGetBatchById } from '@/hooks/batches/batches.hooks';
 import { useStatusFilter } from '@/hooks/common/filters.hooks';
 import { useFetchOrders } from '@/hooks/orders/orders.hooks';
@@ -29,17 +30,6 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useOrdersColumns } from '@/hooks/orders/columns.orders';
 import { useI18n } from '@/i18n/i18n';
-
-const batchStatusVariantMap: Record<
-  BatchStatus,
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  [BatchStatus.DRAFT]: 'secondary',
-  [BatchStatus.PENDING]: 'outline',
-  [BatchStatus.PROCESSING]: 'default',
-  [BatchStatus.COMPLETED]: 'default',
-  [BatchStatus.FAILED]: 'destructive',
-};
 
 const BatchDetailsPage = () => {
   const { t } = useI18n();
@@ -118,15 +108,7 @@ const BatchDetailsPage = () => {
   const { ordersColumns } = useOrdersColumns();
 
   if (isFetchingBatch && !batch) {
-    return (
-      <main className="w-full flex flex-col gap-6">
-        <PublicSectionCard title={t('batch.loading')} description={t('batch.fetching')}>
-          <p className="text-sm text-(--muted) text-center py-8">
-            {t('batch.fetching')}
-          </p>
-        </PublicSectionCard>
-      </main>
-    );
+    return <ListPageSkeleton label={t('batch.loading')} />;
   }
 
   if (!id || (!batch && batchError)) {
@@ -155,12 +137,7 @@ const BatchDetailsPage = () => {
           title={
             <span className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span>{batch.name || t('batch.unnamed')}</span>
-              <Badge
-                variant={batchStatusVariantMap[batch.status] ?? 'outline'}
-                className="text-xs font-normal"
-              >
-                {t(`status.${batch.status.toLowerCase()}`)}
-              </Badge>
+              <StatusBadge status={batch.status} />
             </span>
           }
           description={

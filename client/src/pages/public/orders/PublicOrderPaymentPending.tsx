@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { InlineSkeleton } from '@/components/skeletons';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import StepTrail from '@/components/orders/StepTrail';
@@ -241,7 +242,7 @@ const PublicOrderPaymentPending = () => {
             <div className="pb-4">
               <dt className="type-meta">{t('payment.method')}</dt>
               <dd className="mt-1 font-normal text-(--ink)">
-                {payment ? channelLabel : t('common.loading')}
+                {payment ? channelLabel : <InlineSkeleton className="h-4 w-28" />}
               </dd>
             </div>
             <div className="py-4">
@@ -249,7 +250,7 @@ const PublicOrderPaymentPending = () => {
                 {t('payment.orderReference')}
               </dt>
               <dd className="mt-1 break-all text-xs text-(--ink)">
-                {orderLoading ? t('common.loading') : currentOrder?.referenceId || '—'}
+                {orderLoading ? <InlineSkeleton className="h-3.5 w-36" /> : currentOrder?.referenceId || '—'}
               </dd>
             </div>
             <div className="pt-4">
@@ -258,7 +259,7 @@ const PublicOrderPaymentPending = () => {
                 {payment
                   ? formatCurrency(payment.amount)
                   : orderLoading
-                    ? t('common.loading')
+                    ? <InlineSkeleton className="h-7 w-32" />
                     : formatCurrency(
                         currentOrder?.finalFee ?? currentOrder?.initialFee ?? 0,
                       )}

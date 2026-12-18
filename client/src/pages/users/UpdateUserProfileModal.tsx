@@ -381,14 +381,14 @@ const UpdateUserProfileModal = () => {
                 <Button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="bg-(--surface) text-(--ink)"
+                 
                 >
                   {t('profile.changePhoto')}
                 </Button>
                 <Button
                   type="button"
                   onClick={openRemoveConfirm}
-                  className="bg-(--surface) text-(--ink)"
+                 
                   disabled={!selectedUser?.profilePhotoUrl && !pendingPhotoFile}
                 >
                   {t('profile.removePhoto')}
@@ -494,7 +494,7 @@ const UpdateUserProfileModal = () => {
               <Button
                 type="button"
                 onClick={closeModal}
-                className="bg-(--surface) text-(--ink)"
+               
               >
                 {t('users.cancel')}
               </Button>
@@ -523,7 +523,7 @@ const UpdateUserProfileModal = () => {
           <Button
             type="button"
             onClick={() => setRemoveConfirmOpen(false)}
-            className="bg-(--surface) text-(--ink)"
+           
           >
             {t('users.cancel')}
           </Button>
@@ -571,7 +571,7 @@ const UpdateUserProfileModal = () => {
                 setImageSrcForCrop(null);
                 setCropModalOpen(false);
               }}
-              className="bg-(--surface) text-(--ink)"
+             
             >
               {t('users.cancel')}
             </Button>
@@ -652,7 +652,7 @@ const UpdateUserProfileModal = () => {
             <Button
               type="button"
               onClick={closeChangePasswordModal}
-              className="bg-(--surface) text-(--ink)"
+             
             >
               {t('users.cancel')}
             </Button>

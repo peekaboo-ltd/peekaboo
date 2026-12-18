@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 import 'pk_card.dart';
+import 'pk_skeleton.dart';
 
 /// Metric tile: a 36px surface icon chip beside the value. The title is
 /// not printed; it lives in the tooltip and the semantics label, so long
@@ -12,16 +13,24 @@ class StatCard extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPress;
 
+  /// Shows a placeholder instead of the value until the first load lands,
+  /// so a zero is never shown for data that hasn't arrived.
+  final bool loading;
+
   const StatCard({
     super.key,
     required this.title,
     required this.value,
     required this.icon,
     this.onPress,
+    this.loading = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (loading) {
+      return const PkSkeletonRegion(child: StatCardSkeleton());
+    }
     final t = context.tokens;
     final type = context.type;
     return Semantics(

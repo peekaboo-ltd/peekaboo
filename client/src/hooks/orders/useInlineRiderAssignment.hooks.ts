@@ -9,13 +9,15 @@ import type { Order } from '@/types/order.type';
 import type { User } from '@/types/user.type';
 import { UUID } from '@/types';
 
-export const useInlineRiderAssignment = (order: Order) => {
+export const useInlineRiderAssignment = (order: Order, onAssigned?: () => void) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  const [fetchRiders, { data: ridersData, isFetching: isFetchingRiders }] =
+  const [fetchRiders, { data: ridersData, isFetching, isUninitialized }] =
     useLazyFetchUsersQuery();
+  // Not yet requested counts as loading, so the list never says "no riders" before asking.
+  const isFetchingRiders = isFetching || isUninitialized;
 
   const { createOrderAssignment, isLoading: isAssigning, isSuccess } =
     useCreateOrderAssignment();
@@ -69,7 +71,10 @@ export const useInlineRiderAssignment = (order: Order) => {
     if (isSuccess) {
       fetchOrders({ page, size });
       setIsDropdownOpen(false);
+      onAssigned?.();
     }
+    // onAssigned is a callback prop; re-running on its identity would refetch on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSuccess, fetchOrders, page, size]);
 
   const riders = (ridersData?.data?.rows || []) as User[];

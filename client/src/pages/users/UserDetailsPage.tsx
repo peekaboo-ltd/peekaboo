@@ -1,4 +1,6 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import { useEffect, useMemo, useState } from 'react';
+import { DetailPageSkeleton } from '@/components/skeletons';
 import { motion, Variants } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -30,7 +32,6 @@ import UpdateUserProfileModal from './UpdateUserProfileModal';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useFetchUserById } from '@/hooks/users/users.hooks';
 import { toast } from 'sonner';
-import { SkeletonLoader } from '@/components/inputs/Loader';
 import { useI18n, type Language } from '@/i18n/i18n';
 
 const containerVariants: Variants = {
@@ -101,7 +102,7 @@ const UserDetailsPage = () => {
   const stats = [
     {
       label: t('profile.accountStatus'),
-      value: currentUser?.status ? t(`status.${currentUser.status.toLowerCase()}`) : '—',
+      value: currentUser?.status ? formatStatus(t, currentUser.status) : '—',
       icon: faShieldHalved,
     },
     {
@@ -117,83 +118,9 @@ const UserDetailsPage = () => {
   ];
 
   if (isFetching && !currentUser) {
-    return (
-      <main className="w-full flex flex-col gap-6 mx-auto">
-        <section className="border border-(--line) bg-(--paper) p-6">
-          <header className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <section className="flex items-center gap-5">
-              <SkeletonLoader width="4rem" height="4rem" />
-              <section className="flex flex-col gap-2">
-                <SkeletonLoader type="text" width="9rem" height="0.75rem" />
-                <SkeletonLoader type="text" width="16rem" height="2rem" />
-                <SkeletonLoader type="text" width="20rem" height="1rem" />
-              </section>
-            </section>
-            <section className="flex items-center gap-3">
-              <SkeletonLoader type="button" width="7rem" height="2rem" />
-              <SkeletonLoader type="button" width="8rem" height="2rem" />
-            </section>
-          </header>
-        </section>
-
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <article
-              key={`stat-skeleton-${index}`}
-              className="rounded-md border border-(--line) bg-(--paper) p-5"
-            >
-              <section className="flex flex-col gap-3">
-                <SkeletonLoader type="text" width="8rem" height="0.75rem" />
-                <SkeletonLoader type="text" width="4rem" height="1.75rem" />
-              </section>
-            </article>
-          ))}
-        </section>
-
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <article className="lg:col-span-2 rounded-md border border-(--line) bg-(--paper) p-6">
-            <section className="flex items-center justify-between gap-4">
-              <section className="flex flex-col gap-2">
-                <SkeletonLoader type="text" width="10rem" height="0.75rem" />
-                <SkeletonLoader type="text" width="12rem" height="1.25rem" />
-              </section>
-              <SkeletonLoader type="text" width="8rem" height="0.75rem" />
-            </section>
-            <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <section
-                  key={`detail-skeleton-${index}`}
-                  className="rounded-xl bg-(--surface) p-4 flex items-center gap-3"
-                >
-                  <SkeletonLoader width="2.25rem" height="2.25rem" />
-                  <section className="flex flex-col gap-2 w-full">
-                    <SkeletonLoader type="text" width="7rem" height="0.75rem" />
-                    <SkeletonLoader type="text" width="11rem" height="1rem" />
-                  </section>
-                </section>
-              ))}
-            </section>
-          </article>
-
-          <article className="rounded-md border border-(--line) bg-(--paper) p-6">
-            <section className="flex flex-col gap-2">
-              <SkeletonLoader type="text" width="8rem" height="0.75rem" />
-              <SkeletonLoader type="text" width="12rem" height="1.25rem" />
-            </section>
-            <section className="mt-6 flex flex-col gap-4">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <SkeletonLoader
-                  key={`side-skeleton-${index}`}
-                  width="100%"
-                  height="2.75rem"
-                />
-              ))}
-            </section>
-          </article>
-        </section>
-      </main>
-    );
+    return <DetailPageSkeleton label={t('common.loading')} />;
   }
+
 
   if (!isFetching && !currentUser) {
     return (
@@ -251,7 +178,7 @@ const UserDetailsPage = () => {
           <aside className="flex flex-wrap items-center gap-3">
             <span className="rounded-full border border-(--line) bg-(--paper) px-3 py-1 text-xs font-normal text-(--muted)">
               {currentUser?.status
-                ? t(`status.${currentUser.status.toLowerCase()}`)
+                ? formatStatus(t, currentUser.status)
                 : t('userDetails.statusUnavailable')}
             </span>
             {(['ADMIN', 'BUSINESS'].some((role) =>

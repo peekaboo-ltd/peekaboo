@@ -46,8 +46,9 @@ Every change MUST satisfy all seven. If a proposed change breaks one, the change
    background and the background color as its text. Never a tint, never an accent bar in color.
 3. **DM Sans, and only DM Sans.** One family for 100% of the UI. No monospace, no display face,
    no icon-font text, no `ui-monospace` fallback, no second "utility" family.
-4. **Light weights.** `400` is the default; `500` is the ceiling for emphasis, headings, buttons,
-   and labels. `600`+ is forbidden. `300` is permitted only at display sizes ≥ 48px.
+4. **Light weights.** `400` is the default for everything, including field labels, nav items,
+   table headers, badges, tabs and every button. `500` is reserved for page, section and card
+   titles, the primary (`default`) button, and the inverted selected item. `600`+ is forbidden. `300` is permitted only at display sizes ≥ 48px.
 5. **No gradients. Zero exceptions.** No `linear-gradient`, `radial-gradient`, `conic-gradient`,
    or gradient scrims on images. Flat fills only. The animated link underline uses a
    pseudo-element, not a gradient (§7.4). Do not smuggle one past the check with a CSS escape
@@ -237,33 +238,39 @@ working without special-casing:
 }
 ```
 
-### 2.2 Status without color
+### 2.2 Status
 
-Order/payment/assignment statuses currently lean on yellow and semantic hues. Replace with a
-**shape + fill + icon** system. Every badge MUST carry an icon and a text label; the treatment
-only reinforces.
+Status is the one place the app uses solid colour fills. A status reads at a glance in a long
+list, so it gets a solid label with white text in one of five tones. The label text always carries
+the meaning, so colour is never the only signal. There is no icon.
 
-| Meaning | Treatment | Class sketch |
-| --- | --- | --- |
-| Active / in progress | Solid inverted chip | `bg-[--ink] text-[--paper] rounded-full px-2.5 h-6` |
-| Completed / success | Outlined chip, ink border + ink text, check icon | `border border-[--ink] text-[--ink]` |
-| Pending / waiting | Outlined chip, **dashed** border, muted text, clock icon | `border border border-[--line-strong] text-[--muted]` |
-| Failed / cancelled | Outlined chip, ink border, **strikethrough label**, x icon | `border border-[--ink] line-through` |
-| Draft / inactive | Filled quiet chip on `--surface`, muted text | `bg-[--surface] text-[--muted]` |
+| Tone | Statuses | Token | Fill |
+| --- | --- | --- | --- |
+| Done | COMPLETED, DELIVERED, ACCEPTED, PAID, SUCCESSFUL, PAYMENT_DEFERRED | `--status-done` | `#2f7d3a` |
+| In progress | IN_TRANSIT, IN_PROGRESS, ASSIGNED, ACTIVE | `--status-progress` | `#475569` |
+| Waiting on someone | PENDING, CONFIRMED, WAITING, PROCESSING, REQUESTED | `--status-waiting` | `#b5451b` |
+| Stopped | CANCELLED, REJECTED, FAILED, SUSPENDED | `--status-failed` | `#b91c1c` |
+| Nothing yet | DRAFT, CREATED, INACTIVE, ARCHIVED, anything else | `--status-neutral` | `#6b7280` |
+
+- **Shape:** 22px tall, `px-2`, 12px/400 white text, `--radius-badge` (4px) corners. Not a pill.
+- **Same fills in dark mode:** white text needs a dark fill, and each fill is at least 4.5:1
+  against white.
+- **One component:** `components/inputs/StatusBadge` (tone from `statusTone.ts`). Pass `tone` and
+  `label` for a state that isn't a status code, such as a batch row's "Valid" or "3 issues".
+  `UserStatusBadge` wraps it.
+- Labels that are not states (roles, file names, counts) keep the neutral `ui/badge` variants.
 
 **Charts (`@tanstack/charts`).** Series colours come from `--chart-1..5`. Multi-series charts MUST
 additionally differentiate by `strokeDasharray` (`CHART_DASH`) because hue alone fails for
 colour-blind readers and low-contrast displays. Grid lines use `--line`; axis text uses `--muted`
 at 12px/400.
 
-Three components cover every chart in the app, and a new chart SHOULD be one of them rather than
-a fourth bespoke file:
+One component covers every chart in the app, and a new chart SHOULD use it rather than
+a bespoke file:
 
 | Component | Use |
 | --- | --- |
 | `components/charts/SeriesChart` | Any cartesian chart. `kind` is `line`, `bar`, or `area` — these differ by one mark, so they are a prop, not three files. |
-| `components/charts/DonutChart` | Part-to-whole. Renders its legend as real text beside the arcs, so categories stay selectable and translatable. |
-| `components/charts/Sparkline` | A trend shape beside a number that already states the value. No axes, no grid, no tooltip. |
 
 Every chart takes a required `ariaLabel`: marks carry no text, so without it the chart is invisible
 to a screen reader.
@@ -306,17 +313,21 @@ normal spacing, or they are deleted.
 
 | Role | Utility | Size | Line height | Weight |
 | --- | --- | --- | --- | --- |
-| Display (marketing h1) | `type-display` | `clamp(2rem, 1.5rem + 2.1vw, 2.875rem)` — 32→46px | 1.08 | 500 |
-| h2 (section) | `type-h2` | `clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem)` — 24→30px | 1.16 | 500 |
-| h3 | `type-h3` | 1.25rem / 20px | 1.3 | 500 |
-| Dashboard page title | `type-page-title` | 1.375rem / 22px | 1.25 | 500 |
-| Card title | `type-card-title` | 1rem / 16px | 1.4 | 500 |
-| Metric / counter | `type-metric` | 1.75rem / 28px, tabular | 1.1 | 500 |
-| Body | `type-body` | 1rem / 16px | 1.6 | 400 |
-| Body small (UI default) | `type-body-sm` | 0.875rem / 14px | 1.55 | 400 |
-| Label / nav / button | `type-label` | 0.875rem / 14px | 1.2 | 500 |
-| Caption / meta | `type-meta` | 0.8125rem / 13px | 1.5 | 400, `--muted` |
-| Section eyebrow | `type-eyebrow` | 0.75rem / 12px | 1.4 | 500, `--muted`, sentence case |
+| Display (marketing h1) | `type-display` | `clamp(1.75rem, 1.4rem + 1.6vw, 2.375rem)` — 28→38px | 1.1 | 500 |
+| h2 (section) | `type-h2` | `clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)` — 20→24px | 1.2 | 500 |
+| h3 | `type-h3` | 1.0625rem / 17px | 1.35 | 500 |
+| Dashboard page title | `type-page-title` | 1.125rem / 18px | 1.3 | 500 |
+| Card / section title | `type-card-title` | 0.875rem / 14px | 1.4 | 500 |
+| Metric / counter | `type-metric` | 1.375rem / 22px, tabular | 1.15 | 400 |
+| Body | `type-body` | 0.875rem / 14px | 1.55 | 400 |
+| Body small (UI default) | `type-body-sm` | 0.8125rem / 13px | 1.5 | 400 |
+| Label / nav / button | `type-label` | 0.8125rem / 13px | 1.25 | 400 |
+| Caption / meta | `type-meta` | 0.75rem / 12px | 1.45 | 400, `--muted` |
+| Section eyebrow (rare) | `type-eyebrow` | 0.75rem / 12px | 1.4 | 400, `--muted`, sentence case |
+
+Tailwind's own steps sit one notch lower too (`@theme` in `index.css`): `text-xs` 12px,
+`text-sm` 13px, `text-base` 14px, `text-lg` 16px. The body is 14px; controls, tables and
+menus are 13px.
 
 **Compose the utility, never the size.** These are real `@utility` blocks in
 `index.css`. A component writes `type-card-title`, not `text-lg font-normal`, so a
@@ -326,10 +337,11 @@ scale change is one edit rather than three hundred. Ad-hoc `text-[24px]`,
 **12px is the floor.** Nothing in the UI renders below `text-xs`. A 9, 10, or
 11px label is not a smaller label, it is an unreadable one.
 
-**Buttons and labels are 500.** §6.1's base string says `font-medium`. This
-table is the authority when the two disagree: a 14px control label at 400
-disappears next to 14px body copy, and the whole hierarchy budget is the one
-step from 400 to 500.
+**Only titles and the selected nav item are 500.** Buttons, primary included, are 400. Labels, nav items, table headers,
+badges, tabs and secondary buttons are 400: they are told apart from body copy by
+size (13px against 14px), color (`--muted`) and position, not by weight. A UI where
+every label is medium reads as bold everywhere and loses the one contrast step
+that titles need.
 
 Rules:
 - Hierarchy comes from **size, spacing, and color** — never from weight jumps. A 500 heading over
@@ -349,15 +361,16 @@ Rules:
 **Radius:**
 
 ```css
---radius-control: 8px;   /* buttons, inputs, selects, textareas, menus, popovers */
---radius-card:    12px;  /* cards, image slots, modal panels */
---radius-pill:    999px; /* nav items, chips, badges, segmented tabs, avatars */
+--radius-control: 8px;   /* buttons, inputs, selects, menus, popovers, tables, stat strips */
+--radius-card:    8px;   /* cards, image slots, modal panels; 8px is the ceiling for any frame */
+--radius-pill:    999px; /* chips, segmented tabs, avatars */
+--radius-badge:   4px;   /* status labels, loading bars */
 
 /* Control heights — one scale for every input, select, and button, so a
    field and the button beside it always share an edge. */
---control-sm:  36px;  /* menu rows, table filters, compact toolbars, chips */
---control-md:  40px;  /* DEFAULT — every input, select, date picker, button */
---control-lg:  44px;  /* hero and auth primary CTA only */
+--control-sm:  32px;  /* menu rows, table filters, compact toolbars, chips */
+--control-md:  36px;  /* DEFAULT — every input, select, date picker, button */
+--control-lg:  40px;  /* hero and auth primary CTA only */
 ```
 
 Do not introduce a fourth radius or a fourth height. Tailwind maps `rounded-sm`
@@ -422,18 +435,18 @@ outline-none
 | Variant | Rest | Hover | Active (press) |
 | --- | --- | --- | --- |
 | `default` (primary) | `bg-(--ink) text-(--paper)` | `bg-[color-mix(in_oklab,var(--ink)_88%,var(--paper))]` | inset overlay `--press-on-ink` |
-| `secondary` | `bg-(--surface) text-(--ink)`, no border | `bg-(--surface-hover)` | inset overlay `--press-on-paper` |
-| `outline` | `bg-transparent text-(--ink) border border-(--ink)` | `bg-(--surface)` — **border and label keep their colour** | inset overlay `--press-on-paper` |
+| `secondary` | `bg-(--button-quiet) text-(--ink)` (#e6e6e6), no border | `bg-(--button-quiet-hover)` (#d6d6d6) | inset overlay `--press-on-paper` |
+| `outline` | same as `secondary`: `bg-(--button-quiet)`, no border | `bg-(--button-quiet-hover)` | inset overlay `--press-on-paper` |
+
+`--surface` (#f3f3f3) is too close to white to mark a button, so quiet buttons use their own one-step-darker fill.
 | `field` | `border border-(--line) bg-(--paper)`, `justify-start`, weight 400 | `border-(--line-strong)` | focus: `border-(--ink)` + 1px inset ring |
 | `ghost` | `bg-transparent text-(--ink)` | `bg-(--surface)` | inset overlay `--press-on-paper` |
 | `link` | `text-(--ink) p-0 h-auto` + animated underline (§7.4) | underline sweeps to 100% | `color: var(--muted)` |
 
-**A primary button is filled and an outline button is outlined — through every
-state.** An `outline` that flips to a solid ink fill on hover is a primary
-button wearing a disguise, and it takes any child icon with a fixed colour
-(`text-(--muted)` on a date picker's calendar glyph, say) down to invisible on
-the fill it just landed on. Outline hovers to `--surface` and keeps its ink
-border and ink label. If a control needs to be solid, it was always `default`.
+**A primary button is solid ink and a quiet button is grey, through every
+state.** A quiet button never flips to a solid ink fill on hover: that is a
+primary button in disguise, and it takes any child icon with a fixed colour
+down to invisible. If a control needs to be solid, it was always `default`.
 
 **`field` is the trigger shape.** Anything that opens a panel and sits in a form
 row — date picker, combobox, file picker — uses `field`, not `outline`, so it
@@ -468,12 +481,13 @@ in either theme, with zero hue. This replaces the yellow `:focus-visible` outlin
 
 | Size | Height | Padding | Used for |
 | --- | --- | --- | --- |
-| `sm` | `--control-sm` 36px | `px-3.5` | table toolbars, filter chips, inline actions |
-| `default` | `--control-md` 40px | `px-4` | everything else |
-| `lg` | `--control-lg` 44px | `px-6` | hero and auth primary CTA only |
-| `icon` / `icon-sm` | square at 40 / 36px | — | icon-only controls |
+| `sm` | `--control-sm` 32px | `px-3` | table toolbars, filter chips, inline actions |
+| `default` | `--control-md` 36px | `px-3.5` | everything else |
+| `lg` | `--control-lg` 40px | `px-5` | hero and auth primary CTA only |
+| `icon` / `icon-sm` | square at 36 / 32px | — | icon-only controls |
 
-Text stays 14px at every size — `lg` is a taller target, not louder type.
+Text stays 13px at every size — `lg` is a taller target, not louder type. Only the
+Every variant is 400, the primary included; a solid fill is emphasis enough.
 
 **Never `active:scale()`.** A transform press contradicts constraint 6 and
 fights the inset flood; if both are present the scale wins and the flood is
@@ -499,7 +513,7 @@ transition: opacity var(--dur-menu) var(--ease-menu),
 ```
 
 Entrance: `opacity 0 → 1`, `translateY(-4px) → 0` in 100ms. Menu items are full-width rows,
-`44px` tall, `padding-inline: 16px`, 14px/400, hover `background: var(--surface-hover)`. The
+`32px` tall (`--control-sm`), `padding-inline: 12px`, 13px/400, hover `background: var(--surface-hover)`. The
 active/current item follows the inversion rule (§1.1). No checkmark colors, no nested flyouts
 deeper than one level.
 
@@ -522,16 +536,16 @@ focus-visible:border-(--ink) focus-visible:shadow-[var(--ink)_0_0_0_1px_inset]
 disabled:border-(--line) disabled:bg-(--surface) disabled:text-(--disabled-fg)
 ```
 
-- **`--control-md` (40px), every input, every context** — hero, auth, and dense dashboard forms
+- **`--control-md` (36px), every input, every context** — hero, auth, and dense dashboard forms
   alike. Do not introduce a second height, and do not write the pixel value: `h-(--control-md)`
   so the whole app moves together. `--control-sm` exists only for menu rows and table toolbars.
 - **One input treatment, not two.** A borderless field on a `--surface` fill is a second design
   system; on a screen that also shows the bordered field it reads as a bug. Bordered on paper,
   everywhere.
-- Labels sit above at 14px/500 (`field-label`), flush with the field's left edge — no indent.
-  Helper text below at 13px/400 `--muted`.
+- Labels sit above at 13px/400 (`field-label`), flush with the field's left edge — no indent.
+  Helper text below at 12px/400 `--muted`. Input text and placeholders are 13px.
 - **Error state without color:** `--ink` border + 1px inset ring, plus a message row with a
-  warning icon and 13px `--ink` text. Never a red border.
+  warning icon and 12px text. Never a red border.
 - `ui/input.tsx`, `inputs/Input.tsx`, `TelInput`, `PlaceSearch`, `Select`, `Textarea`, and
   `DatePicker` must all render this exact treatment. When you change one, change all seven.
 - **Labels are `field-label` / `type-label`.** Not `text-sm font-normal text-(--ink)` written out
@@ -567,12 +581,12 @@ eye to resolve. Three treatments exist and there is no fourth:
   matters — `::selection` all keep working inside the black region without
   special-casing. A hand-painted ink surface leaves `--ink` black, so selecting
   text on it draws a black highlight on black and the selection is invisible.
-  This applies to chips and badges too: `ui/badge` default, `StatusBadge` active,
-  `UserStatusBadge`, and the tooltip all carry `invert-surface`.
+  This applies to chips too: `ui/badge` default and the tooltip carry `invert-surface`.
+  Status labels are the exception: see §2.2.
 - **Modal:** panel `--paper`, `rounded-[--radius-card]`, `--shadow-modal`, max-width 560px,
   scrim `--overlay`; enter with opacity + `translateY(8px)` over 200ms.
-- **Table:** header row 13px/500 `--muted` uppercase-free at `--control-md`, `--line` bottom
-  border; body rows 14px/400, 48px tall, hover `--surface`, selected row per §1.1; zebra via
+- **Table:** header row 12px/400 `--muted` uppercase-free at `--control-sm`, `--line` bottom
+  border; body rows 13px/400, 40px tall, cells `px-3 py-2`, hover `--surface`, selected row per §1.1; zebra via
   `--surface-sunken` only in tables over 10 rows. No vertical rules.
 - **Menu / popover panel:** `--paper`, `1px --line`, `--shadow-menu`, rows at `--control-sm`.
   Every panel in the app — select, dropdown, combobox, date picker, place search — is this one
@@ -588,6 +602,68 @@ layout shift. **No gradient scrims, no color overlays.** If text must sit on an 
 inverted solid chip (`--ink` fill, `--paper` text, `--radius-pill`) anchored in a corner.
 
 ---
+
+### 6.6 Page structure (signed-in app)
+
+Every signed-in page is built from the primitives in
+`client/src/components/layout/InternalPage.tsx`. Do not hand-roll a header,
+card or key-value grid.
+
+- **`PageHeader`**: breadcrumb to the parent list (instead of a Back button),
+  `type-page-title`, the status badge **once** beside the title, an optional
+  one-line `facts` row (amount, date, owner) and the actions on the right with
+  the primary action last. No eyebrow. A `description` only when it tells the
+  user something they can act on.
+- **`Section`**: a framed block with a 14px title and optional actions. The one
+  container for content; `flush` for tables and maps that run to the edge.
+- **`KeyValueList`**: every "label: value" in the app. 12px muted label, 13px
+  value; `rows` for side columns, `grid` for main columns. Empty values are
+  omitted.
+- **`DetailLayout`**: main column and a narrower side column on large screens.
+- **`DetailState`**: the loading, not-found and error state of a detail page.
+- **`StatStrip`**: a row of plain numbers on the dashboard and above a list
+  (riders, billing). Never on a detail page.
+- **`PageTabs`** (`components/layout/PageTabs.tsx`): links between sibling
+  pages of one area, under the header. The current page is inverted, like the
+  selected sidebar item. Each tab is its own route, never local state.
+
+Rules for detail pages:
+- Every field appears once. Status lives in the header, not again in a card or
+  a stat row; there are no stat-card rows on detail pages.
+- No raw UUIDs, enum values or provider codes; map them to words.
+- A linked record (order, payment, user) is a link.
+- A section with nothing to show does not render.
+
+Rules for the dashboard: plain numbers, one chart, one list of what needs
+attention. No greeting, no icon tiles, no sparklines, no decorative panels.
+
+Motion in the signed-in app answers an action (a menu opening, a dialog, a
+confirmation). Sections and pages do not fade in.
+
+### 6.7 Navigation and loading
+
+The sidebar is defined once in `client/src/constants/navigation.constants.ts`
+(`SIDEBAR_SECTIONS`). It is 240px wide (64px collapsed) and made of labelled
+sections that are always open: Operations, Riders, Businesses, Company,
+Finance, People. A heading is 12px, muted, sentence case, weight 400. Each
+item lists the roles that see it; a section with nothing visible for a role is
+not rendered. The active item is the deepest path that matches the URL, so
+`/riders/attendance/42` highlights Attendance.
+
+URLs are short nouns, one area per top-level path: `/riders`,
+`/riders/attendance`, `/tracking`, `/plans/:id`, `/organizations/:id`,
+`/company`, `/billing/:orgId`. Filters live in the query string so a view can
+be linked and Back works. When a path changes, the old one gets a
+`RedirectWithParams` in `routes/Router.tsx`; links in emails and WhatsApp
+messages must keep working.
+
+A page does one job. When a page grows a second one, split it into sibling
+routes joined by `PageTabs`, or into a list and a detail page.
+
+Loading shows the shape of what is coming: `DetailState loading` for detail
+pages, `isLoading` on `Table`, and the skeletons in `components/skeletons/`
+everywhere else. Pages load on demand behind a skeleton fallback. A spinner is
+only for an action in place: a button, or an inline select.
 
 ## 7. Interaction recipes (copy verbatim)
 
@@ -776,14 +852,13 @@ on Steps 1–4; the first four greps must be clean before the hero ships.
 - [ ] Every input on every page is the same 48px bordered field.
 - [ ] No `tracking-*` class and no uppercase label outside language codes.
 - [ ] Toggling dark mode inverts the page; no element becomes unreadable or keeps a light panel.
-- [ ] No text on the site renders above weight 500.
+- [ ] No text on the site renders above weight 500, and 500 appears only on titles and the primary button.
 - [ ] Every button presses with the inset flood, not a movement.
 - [ ] Every focusable control shows the double ring on keyboard focus, on both themes.
 - [ ] Selected tab, current nav item, and checked box are all filled inverted — and nothing else is.
 - [ ] Body text is ≥ 4.5:1 against its ground; `--muted-weak` appears only at ≥ 18.66px or on
       non-text.
-- [ ] Status is legible in a grayscale screenshot **and** to a screen reader (icon + label, never
-      fill alone).
+- [ ] Every status shows its label text, never a fill alone (§2.2).
 - [ ] `prefers-reduced-motion` kills every transition and transform.
 - [ ] One font family loads in the network panel: DM Sans.
 

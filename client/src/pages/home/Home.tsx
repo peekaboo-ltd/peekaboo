@@ -5,45 +5,32 @@ import { useFetchPublicBusinessPlansQuery } from '@/api/queries/businessPlan.que
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useI18n } from '@/i18n/i18n';
 import { useHomeContent } from './useHomeContent';
+import { useScrollReveal, useSmoothScroll } from './useLandingMotion';
 import HeroSection from './components/HeroSection';
-import FeaturesSection from './components/FeaturesSection';
 import ServicesSection from './components/ServicesSection';
 import HowItWorksSection from './components/HowItWorksSection';
-import WhyPeekabooSection from './components/WhyPeekabooSection';
-import BusinessSolutionsSection from './components/BusinessSolutionsSection';
-import BusinessPlansSection from './components/BusinessPlansSection';
+import ProofSection from './components/ProofSection';
+import BusinessSection from './components/BusinessSection';
 import SupportSection from './components/SupportSection';
-import FinalCtaSection from './components/FinalCtaSection';
 
 const Home = () => {
   const navigate = useNavigate();
   const { t } = useI18n();
   const formRef = useRef<HTMLFormElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const scrollTo = useSmoothScroll();
+  useScrollReveal(mainRef);
   const { data: landingStats } = useGetLandingStatsQuery();
   const { data: businessPlansData, isFetching: isLoadingPlans } =
     useFetchPublicBusinessPlansQuery(undefined);
-  const {
-    heroCopy,
-    quickActions,
-    howItWorks,
-    whyItems,
-    businessFeatures,
-    supportContacts,
-  } = useHomeContent();
+  const { heroCopy, howItWorks, businessFeatures, supportContacts } = useHomeContent();
 
   useDocumentTitle(t('home.docTitle'));
 
   const businessPlans = businessPlansData?.data || [];
 
   const scrollToForm = () => {
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const scrollToPlans = () => {
-    document.getElementById('business-plans')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    scrollTo(formRef.current);
   };
 
   const handleContactNavigation = () => {
@@ -54,19 +41,8 @@ const Home = () => {
     navigate('/track');
   };
 
-  const handleRiderNavigation = () => {
-    navigate('/contact');
-  };
-
-  const quickActionHandlers = [
-    scrollToForm,
-    handleTrackNavigation,
-    handleContactNavigation,
-    handleRiderNavigation,
-  ];
-
   return (
-    <main className="home-page relative min-h-screen w-full overflow-x-clip bg-(--paper)">
+    <main ref={mainRef} className="home-page relative min-h-screen w-full overflow-x-clip bg-(--paper)">
       <HeroSection
         formRef={formRef}
         onScrollToForm={scrollToForm}
@@ -76,52 +52,20 @@ const Home = () => {
         onTrackClick={handleTrackNavigation}
       />
 
-      <FeaturesSection
-        actions={quickActions.map((action, index) => ({
-          ...action,
-          accent: index === 0,
-          onClick: quickActionHandlers[index],
-        }))}
-      />
-
       <ServicesSection />
 
       <HowItWorksSection steps={howItWorks} onScrollToForm={scrollToForm} />
 
-      <WhyPeekabooSection
-        items={whyItems}
-        landingStats={landingStats}
-        activeCustomersLabel={t('home.stats.activeCustomers')}
-        completedOrdersLabel={t('home.stats.customersWithOrders')}
-      />
+      <ProofSection landingStats={landingStats} />
 
-      <BusinessSolutionsSection
+      <BusinessSection
         features={businessFeatures}
-        onContactClick={handleContactNavigation}
-        onSeePlans={scrollToPlans}
-      />
-
-      <BusinessPlansSection
-        badgeLabel={t('home.b2b.pricing.badge')}
-        title={t('home.b2b.pricing.title')}
-        subtitle={t('home.b2b.pricing.subtitle')}
-        popularLabel={t('plans.mostPopular')}
-        ctaLabel={t('plans.seePricing')}
         plans={businessPlans}
-        isLoading={isLoadingPlans}
-      />
-
-      <SupportSection
-        contacts={supportContacts}
+        plansLoading={isLoadingPlans}
         onContactClick={handleContactNavigation}
       />
 
-      <FinalCtaSection
-        title={t('home.cta.title')}
-        subtitle={t('home.cta.subtitle')}
-        buttonLabel={t('home.cta.button')}
-        onScrollToForm={scrollToForm}
-      />
+      <SupportSection contacts={supportContacts} onContactClick={handleContactNavigation} />
     </main>
   );
 };

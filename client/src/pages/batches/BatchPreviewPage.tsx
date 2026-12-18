@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ListPageSkeleton } from '@/components/skeletons';
+import { StatusBadge } from '@/components/inputs/StatusBadge';
 import { useNavigate, useParams } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
@@ -11,7 +13,6 @@ import {
   PublicSectionCard,
 } from "@/components/layout/PublicPage";
 import Table from "@/components/table/Table";
-import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import {
   Popover,
@@ -680,17 +681,13 @@ const BatchPreviewPage = () => {
           
           if (!isDraftOrder) {
             return (
-              <Badge variant="default" className="text-xs">
-                {t(`status.${row.original.status.toLowerCase()}`)}
-              </Badge>
+              <StatusBadge status={row.original.status} />
             );
           }
 
           if (validation.isValid) {
             return (
-              <Badge variant="secondary" className="text-xs">
-                {t('batch.valid')}
-              </Badge>
+              <StatusBadge tone="done" label={t('batch.valid')} />
             );
           }
 
@@ -698,12 +695,11 @@ const BatchPreviewPage = () => {
             <Popover>
               <PopoverTrigger asChild>
                 <button className="text-left">
-                  <Badge
-                    variant="destructive"
-                    className="text-xs cursor-pointer hover:bg-(--surface)"
-                  >
-                    {t('batch.issues', { count: validation.issues.length })}
-                  </Badge>
+                  <StatusBadge
+                    tone="failed"
+                    label={t('batch.issues', { count: validation.issues.length })}
+                    className="cursor-pointer hover:opacity-90"
+                  />
                 </button>
               </PopoverTrigger>
               <PopoverContent className="w-80" align="end">
@@ -735,19 +731,9 @@ const BatchPreviewPage = () => {
   }, [t]);
 
   if (isFetching) {
-    return (
-      <main className="w-full flex flex-col gap-6">
-        <PublicSectionCard
-          title={t('batch.loading')}
-          description={t('batch.fetching')}
-        >
-          <p className="text-sm text-(--muted) text-center py-8">
-            {t('batch.fetching')}
-          </p>
-        </PublicSectionCard>
-      </main>
-    );
+    return <ListPageSkeleton label={t('batch.loading')} />;
   }
+
 
   if (!batch) {
     return (
@@ -775,14 +761,7 @@ const BatchPreviewPage = () => {
               <span className="text-base font-normal">
                 {batch.name || t('batch.unnamed')}
               </span>
-              <Badge
-                variant={
-                  batch.status === BatchStatus.DRAFT ? "secondary" : "default"
-                }
-                size="sm"
-              >
-                {t(`status.${batch.status.toLowerCase()}`)}
-              </Badge>
+              <StatusBadge status={batch.status} />
             </span>
           }
           description={

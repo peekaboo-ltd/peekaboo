@@ -120,11 +120,6 @@ const UsersPage = () => {
                 ? t('organization.users.title')
                 : t('users.title')}
             </h1>
-            <p className="text-sm text-muted-foreground">
-              {hasOrganizationMembership
-                ? t('users.orgDescription')
-                : t('users.description')}
-            </p>
           </article>
           <menu className="flex items-center gap-2 flex-wrap">
             <Button

@@ -24,7 +24,6 @@ import {
 
 import { DataTablePagination } from './TablePagination';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { UnknownAction } from '@reduxjs/toolkit';
 import { SkeletonLoader } from '../inputs/Loader';
 import { useI18n } from '@/i18n/i18n';
 
@@ -39,8 +38,8 @@ interface DataTableProps<TData, TValue> {
   size?: number;
   totalCount?: number;
   totalPages?: number;
-  setPage?: (page: number) => UnknownAction;
-  setSize?: (size: number) => UnknownAction;
+  setPage?: (page: number) => unknown;
+  setSize?: (size: number) => unknown;
   isLoading?: boolean;
   noDataMessage?: string | ReactNode;
   rowClassName?: string | ((row: TData) => string);
@@ -131,7 +130,7 @@ export default function Table<TData, TValue>({
 
   return (
     <>
-      <section className="w-full overflow-hidden rounded-md border border-(--line) bg-(--paper)">
+      <section className="w-full overflow-hidden rounded-(--radius-control) border border-(--line) bg-(--paper)">
         <DataTable>
           <TableHeader className="px-0">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -139,7 +138,7 @@ export default function Table<TData, TValue>({
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead
-                      className="text-xs font-normal text-(--ink) p-4"
+                      className="px-3"
                       key={header.id}
                       colSpan={header.colSpan}
                     >
@@ -160,7 +159,7 @@ export default function Table<TData, TValue>({
               Array.from({ length: size }).map((_, rowIdx) => (
                 <TableRow key={`skeleton-row-${rowIdx}`}>
                   {columns.map((_, cellIdx) => (
-                    <TableCell key={`skeleton-cell-${cellIdx}`} className="p-4">
+                    <TableCell key={`skeleton-cell-${cellIdx}`} className="px-3 py-2">
                       <SkeletonLoader type="text" height='0.8rem' />
                     </TableCell>
                   ))}
@@ -194,7 +193,7 @@ export default function Table<TData, TValue>({
                     return (
                       <TableCell
                         className={`${preventAction ? '!cursor-auto' : ''
-                        } p-4 py-3 text-xs tabular-nums text-(--ink)`}
+                        } px-3 py-2 text-sm tabular-nums text-(--ink)`}
                         key={cell.id}
                         onClick={(e) => {
                           if (preventAction) {

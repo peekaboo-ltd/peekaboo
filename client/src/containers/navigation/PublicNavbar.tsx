@@ -37,16 +37,16 @@ const PublicNavbar = () => {
   );
 
   return (
-    <header className="invert-surface sticky top-0 z-50 h-16">
-      <nav className="app-container flex h-16 items-center justify-between" aria-label={t('nav.primary')}>
+    <header className="invert-surface sticky top-0 z-50 h-14">
+      <nav className="app-container flex h-14 items-center justify-between" aria-label={t('nav.primary')}>
         <Link
           to="/"
-          className="flex h-(--control-lg) shrink-0 items-center rounded-(--radius-control) px-2 outline-none focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
+          className="flex h-(--control-md) shrink-0 items-center rounded-(--radius-control) px-1 outline-none focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
           aria-label={t('nav.homeLabel')}
         >
           <img
             src={peekabooLogo}
-            className="h-10 w-auto object-contain invert dark:invert-0"
+            className="h-8 w-auto object-contain invert dark:invert-0"
             alt="Peekaboo"
           />
         </Link>
@@ -57,7 +57,7 @@ const PublicNavbar = () => {
               <Link
                 to={link}
                 aria-current={pathname === link ? 'page' : undefined}
-                className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-normal transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface) active:shadow-[var(--press-on-ink)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
+                className="inline-flex min-h-(--control-md) items-center rounded-(--radius-control) px-3 text-sm font-normal transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface) active:shadow-[var(--press-on-ink)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
               >
                 {t(publicLabelKeys[label])}
               </Link>
@@ -85,7 +85,7 @@ const PublicNavbar = () => {
       </nav>
 
       {isMobileMenuOpen ? (
-        <div className="fixed inset-x-0 bottom-0 top-16 z-40 bg-(--paper) text-(--ink) lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 top-14 z-40 bg-(--paper) text-(--ink) lg:hidden">
           <nav className="flex h-full flex-col overflow-y-auto px-5 py-6" aria-label={t('nav.mobile')}>
             <ul className="border-t border-(--line)">
               {publicLinks.map(([label, link]) => (
@@ -93,7 +93,7 @@ const PublicNavbar = () => {
                   <Link
                     to={link}
                     aria-current={pathname === link ? 'page' : undefined}
-                    className="flex min-h-16 items-center px-3 text-lg font-normal outline-none transition-[background-color,color] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface)"
+                    className="flex min-h-14 items-center px-3 text-lg font-normal outline-none transition-[background-color,color] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface)"
                   >
                     {t(publicLabelKeys[label])}
                   </Link>

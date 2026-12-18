@@ -1,4 +1,5 @@
-import React from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { FormSkeleton } from '@/components/skeletons';
 
 interface SkeletonLoaderProps {
   type?: 'text' | 'avatar' | 'button' | 'card' | 'table' | 'input';
@@ -6,49 +7,27 @@ interface SkeletonLoaderProps {
   height?: string;
 }
 
-export const SkeletonLoader = ({
-  type,
-  width,
-  height,
-}: SkeletonLoaderProps) => {
-  const style = {
-    width:
-      width ||
-      `${type === `text` ? `${Math.floor(Math.random() * 6 + 10)}vw` : 100}%`,
-    height: height || `${type === 'input' ? '2.3rem' : '1.75rem'}`,
-    animationDuration: '1.4s',
-  };
+const DEFAULT_SIZE: Record<NonNullable<SkeletonLoaderProps['type']>, { width: string; height: string }> = {
+  text: { width: '70%', height: '0.75rem' },
+  avatar: { width: '2rem', height: '2rem' },
+  button: { width: '6rem', height: 'var(--control-md)' },
+  card: { width: '100%', height: '6rem' },
+  table: { width: '100%', height: '12rem' },
+  input: { width: '100%', height: 'var(--control-md)' },
+};
 
-  switch (type) {
-    case 'text':
-      style.width = width || `${Math.floor(Math.random() * 6 + 10)}vw`;
-      style.height = height || `1.5rem`;
-      break;
-    case 'input':
-      style.height = height || '2.3rem';
-      break;
-    case 'button':
-      style.height = height || '2.3rem';
-      break;
-  }
-
+/**
+ * Older call sites size a skeleton by type. Widths are fixed rather than
+ * random so rows don't change length on every render.
+ */
+export const SkeletonLoader = ({ type = 'text', width, height }: SkeletonLoaderProps) => {
+  const size = DEFAULT_SIZE[type];
   return (
-    <figure
-      className={`animate-pulse bg-(--surface) rounded-[4px]`}
-      style={style}
+    <Skeleton
+      className={type === 'avatar' ? 'rounded-full' : undefined}
+      style={{ width: width ?? size.width, height: height ?? size.height }}
     />
   );
 };
 
-export const FormSkeletonLoader = () => {
-  return (
-    <fieldset className="w-full grid grid-cols-2 gap-6 p-6">
-      {Array.from({ length: 10 }).map((_, index) => (
-        <label className="w-full flex flex-col gap-2" key={index}>
-          <SkeletonLoader type="text" />
-          <SkeletonLoader type="input" height="2rem" />
-        </label>
-      ))}
-    </fieldset>
-  );
-};
+export const FormSkeletonLoader = () => <FormSkeleton fields={10} />;

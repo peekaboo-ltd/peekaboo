@@ -1,4 +1,5 @@
 import { useFetchPublicOrderActivities } from '@/hooks/orders/orderActivities.hooks';
+import { InlineSkeleton } from '@/components/skeletons';
 import { useAppSelector } from '@/states/hooks';
 import type { UUID } from '@/types';
 import { useEffect, useMemo, useState } from 'react';
@@ -241,7 +242,7 @@ const PublicOrderTracking = () => {
           <section className="card-framed p-5" aria-live="polite">
             <p className="type-eyebrow">{t('tracking.now')}</p>
             <h2 className="type-h3 mt-1">
-              {orderLoading ? t('common.loading') : (currentStep?.label ?? '—')}
+              {orderLoading ? <InlineSkeleton className="h-5 w-40" /> : (currentStep?.label ?? '—')}
             </h2>
             <p className="type-meta mt-1">
               {currentStep?.description ?? t('tracking.waitingUpdate')}
@@ -288,13 +289,13 @@ const PublicOrderTracking = () => {
                 <p className="mt-2 flex items-center gap-2 text-sm text-(--ink)">
                   <FontAwesomeIcon icon={faUser} className="size-3.5 text-(--muted)" />
                   <span className="truncate">
-                    {orderLoading ? t('common.loading') : contact.name}
+                    {orderLoading ? <InlineSkeleton className="h-3.5 w-28" /> : contact.name}
                   </span>
                 </p>
                 <p className="mt-1 flex items-center gap-2 text-sm text-(--ink)">
                   <FontAwesomeIcon icon={faPhone} className="size-3.5 text-(--muted)" />
                   <span className="truncate tabular">
-                    {orderLoading ? t('common.loading') : contact.phone}
+                    {orderLoading ? <InlineSkeleton className="h-3.5 w-24" /> : contact.phone}
                   </span>
                 </p>
               </article>

@@ -55,7 +55,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "h-12 border-b border-(--line) transition-[background-color,color] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface) data-[state=selected]:bg-(--ink) data-[state=selected]:text-(--paper)",
+        "h-10 border-b border-(--line) transition-[background-color,color] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface) data-[state=selected]:bg-(--ink) data-[state=selected]:text-(--paper)",
         className
       )}
       {...props}
@@ -68,7 +68,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-(--control-md) px-4 text-left align-middle text-[0.8125rem] font-medium whitespace-nowrap text-(--muted) [&:has([role=checkbox])]:pr-0",
+        "h-(--control-sm) px-3 text-left align-middle text-xs font-normal whitespace-nowrap text-(--muted) [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -81,7 +81,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-4 py-2 align-middle whitespace-nowrap tabular-nums [&:has([role=checkbox])]:pr-0",
+        "px-3 py-2 align-middle whitespace-nowrap tabular-nums [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -96,7 +96,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("text-muted-foreground mt-4 text-sm", className)}
+      className={cn("mt-4 text-sm text-(--muted)", className)}
       {...props}
     />
   )

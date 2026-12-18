@@ -29,14 +29,19 @@ class AssignmentDetailScreen extends ConsumerStatefulWidget {
 class _AssignmentDetailScreenState
     extends ConsumerState<AssignmentDetailScreen> {
   bool _actionLoading = false;
+
+  /// Set once the first fetch for this id has finished. Until then the
+  /// screen shows a skeleton, never "not found" or another assignment.
+  bool _fetched = false;
   final _tracking = TextEditingController();
   final _scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      ref.read(assignmentsProvider.notifier).fetchById(widget.id);
+    Future.microtask(() async {
+      await ref.read(assignmentsProvider.notifier).fetchById(widget.id);
+      if (mounted) setState(() => _fetched = true);
     });
   }
 
@@ -175,9 +180,10 @@ class _AssignmentDetailScreenState
     final type = context.type;
     final tr = ref.watch(tProvider);
     final state = ref.watch(assignmentsProvider);
-    final selected = state.selected;
+    final current = state.selected;
+    final selected = current?.id == widget.id ? current : null;
 
-    if (state.isLoading && selected == null) {
+    if (selected == null && (!_fetched || state.isLoading)) {
       return Scaffold(
         appBar: AppBar(title: Text(tr('assignmentDetail.loadingTitle'))),
         body: const AssignmentDetailsSkeleton(),

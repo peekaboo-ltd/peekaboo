@@ -13,6 +13,7 @@ import { useDocumentTitle } from "@/hooks/common/useDocumentTitle";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
 import { useI18n } from '@/i18n/i18n';
+import { PageHeader } from '@/components/layout/InternalPage';
 
 const OrderAssignmentsPage = () => {
   const { t } = useI18n();
@@ -143,6 +144,7 @@ const OrderAssignmentsPage = () => {
 
   return (
     <main className="w-full flex flex-col gap-4">
+      <PageHeader title={t('nav.sidebar.assignments')} />
       <fieldset className="w-full grid grid-cols-4 gap-4 max-md:grid-cols-3 max-sm:grid-cols-2">
         {statusFilter}
       </fieldset>

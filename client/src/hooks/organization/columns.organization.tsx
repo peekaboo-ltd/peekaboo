@@ -51,7 +51,7 @@ export const useOrganizationsColumns = () => {
                         }
                     >
                         <menu className="w-full flex flex-col gap-1">
-                            <Link className={tableActionClassName} to={`/organizations/${row.original.id}/manage`}>
+                            <Link className={tableActionClassName} to={`/organizations/${row.original.id}`}>
                                 <FontAwesomeIcon icon={faPenToSquare} />
                                 {t('organization.manage')}
                             </Link>

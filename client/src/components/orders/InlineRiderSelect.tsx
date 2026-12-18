@@ -6,7 +6,7 @@ import { useInlineRiderAssignment } from '@/hooks/orders/useInlineRiderAssignmen
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser } from '@fortawesome/free-solid-svg-icons';
 import { Spinner } from '@/components/ui/spinner';
-import { LoadingItem } from '@/components/ui/loading-item';
+import { PersonRowsSkeleton } from '@/components/skeletons';
 import { faPenToSquare } from '@fortawesome/free-regular-svg-icons';
 import { Link } from 'react-router-dom';
 import { controlClassName } from '@/components/inputs/control';
@@ -16,9 +16,11 @@ import { useI18n } from '@/i18n/i18n';
 interface InlineRiderSelectProps {
   order: Order;
   isCustomer?: boolean;
+  /** Called after a rider is assigned, e.g. to reload the order. */
+  onAssigned?: () => void;
 }
 
-const InlineRiderSelect = ({ order, isCustomer = false }: InlineRiderSelectProps) => {
+const InlineRiderSelect = ({ order, isCustomer = false, onAssigned }: InlineRiderSelectProps) => {
   const { t } = useI18n();
   const {
     searchTerm,
@@ -30,7 +32,7 @@ const InlineRiderSelect = ({ order, isCustomer = false }: InlineRiderSelectProps
     setIsDropdownOpen,
     activeAssignment,
     handleRiderSelect,
-  } = useInlineRiderAssignment(order);
+  } = useInlineRiderAssignment(order, onAssigned);
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLElement>(null);
@@ -46,8 +48,11 @@ const InlineRiderSelect = ({ order, isCustomer = false }: InlineRiderSelectProps
     if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
       setDropdownPosition({
-        top: rect.bottom + window.scrollY,
-        left: rect.left + window.scrollX,
+        // The dropdown is position: fixed, so viewport coordinates are right
+        // as they are; adding the scroll offset pushed it off-screen on
+        // scrolled pages.
+        top: rect.bottom,
+        left: rect.left,
         width: Math.max(rect.width, 250),
       });
     }
@@ -155,8 +160,8 @@ const InlineRiderSelect = ({ order, isCustomer = false }: InlineRiderSelectProps
         </header>
         <menu className="max-h-60 overflow-auto">
           {isFetchingRiders ? (
-            <li className="list-none px-3 py-2">
-              <LoadingItem title={t('rider.loading')} className="max-w-none" />
+            <li className="list-none">
+              <PersonRowsSkeleton rows={3} label={t('rider.loading')} />
             </li>
           ) : riders.length === 0 ? (
             <li className="px-3 py-2 text-sm text-(--muted) text-center list-none">

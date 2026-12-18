@@ -22,7 +22,7 @@ interface Props {
 }
 
 const navLinkClassName =
-  'inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-normal transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface) active:shadow-[var(--press-on-ink)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]';
+  'inline-flex min-h-(--control-md) items-center rounded-(--radius-control) px-3 text-sm font-normal transition-[background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0,0,1,1)] hover:bg-(--surface) active:shadow-[var(--press-on-ink)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]';
 
 const AuthenticatedNavbar = ({ className }: Props) => {
   const dispatch: AppDispatch = useDispatch();
@@ -43,7 +43,7 @@ const AuthenticatedNavbar = ({ className }: Props) => {
 
   const navDropdown = [
     ...(isBusinessUser
-      ? [{ title: t('nav.organizationSettings'), action: 'settings', link: '/organizations/settings', icon: Building2 }]
+      ? [{ title: t('nav.organizationSettings'), action: 'settings', link: '/company', icon: Building2 }]
       : []),
     { title: t('nav.profile'), action: 'profile', link: '/user-profile', icon: User },
     { title: t('nav.logout'), action: 'logout', link: '/auth/login', icon: LogOut, destructive: true },
@@ -55,16 +55,16 @@ const AuthenticatedNavbar = ({ className }: Props) => {
     || user?.phoneNumber?.[0]?.toUpperCase();
 
   return (
-    <header className={cn('invert-surface sticky top-0 z-50 h-16', className)}>
-      <nav className="app-container flex h-16 items-center justify-between" aria-label={t('nav.account')}>
+    <header className={cn('invert-surface sticky top-0 z-50 h-14', className)}>
+      <nav className="app-container flex h-14 items-center justify-between" aria-label={t('nav.account')}>
         <Link
           to="/"
-          className="flex h-(--control-lg) shrink-0 items-center rounded-(--radius-control) px-2 outline-none focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
+          className="flex h-(--control-md) shrink-0 items-center rounded-(--radius-control) px-1 outline-none focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
           aria-label={t('nav.homeLabel')}
         >
           <img
             src={peekabooLogo}
-            className="h-10 w-auto object-contain invert dark:invert-0"
+            className="h-8 w-auto object-contain invert dark:invert-0"
             alt="Peekaboo"
           />
         </Link>
@@ -89,11 +89,11 @@ const AuthenticatedNavbar = ({ className }: Props) => {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="group inline-flex h-(--control-lg) min-h-11 cursor-pointer items-center gap-2 rounded-(--radius-control) border border-(--line) bg-(--paper) px-3 text-sm font-medium text-(--ink) outline-none transition-[background-color,color,border-color,box-shadow] duration-200 ease-(--ease-flat) hover:border-(--line-strong) hover:bg-(--surface) active:shadow-[var(--press-on-paper)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
+                className="group inline-flex h-(--control-md) cursor-pointer items-center gap-2 rounded-(--radius-control) border border-(--line) bg-(--paper) pr-2 pl-1 text-sm font-normal text-(--ink) outline-none transition-[background-color,color,border-color,box-shadow] duration-200 ease-(--ease-flat) hover:border-(--line-strong) hover:bg-(--surface) active:shadow-[var(--press-on-paper)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]"
                 aria-haspopup="menu"
                 aria-label={t('nav.accountMenu', { name: user?.name || user?.phoneNumber || t('role.customer') })}
               >
-                <Avatar className="size-8 shrink-0 rounded-(--radius-control) border border-(--line)">
+                <Avatar className="size-7 shrink-0 rounded-(--radius-control) border border-(--line)">
                   <AvatarImage
                     src={user?.profilePhotoUrl ? getProfilePhotoUrl(user.profilePhotoUrl) ?? undefined : undefined}
                     alt=""
@@ -103,13 +103,8 @@ const AuthenticatedNavbar = ({ className }: Props) => {
                   </AvatarFallback>
                 </Avatar>
 
-                <span className="hidden max-w-[150px] flex-col items-start sm:flex">
-                  <span className="w-full truncate text-sm font-medium text-(--ink)">
-                    {user?.name || user?.phoneNumber}
-                  </span>
-                  {userRolesLabel ? (
-                    <span className="type-meta w-full truncate">{userRolesLabel}</span>
-                  ) : null}
+                <span className="hidden max-w-[160px] truncate text-sm sm:inline">
+                  {user?.name || user?.phoneNumber}
                 </span>
 
                 <ChevronDown
@@ -122,9 +117,9 @@ const AuthenticatedNavbar = ({ className }: Props) => {
             <DropdownMenuContent
               align="end"
               sideOffset={8}
-              className="w-[min(100vw-2rem,320px)] border border-(--line) bg-(--paper) p-3 shadow-(--shadow-menu)"
+              className="w-[min(100vw-2rem,260px)] border border-(--line) bg-(--paper) py-1.5 shadow-(--shadow-menu)"
             >
-              <div className="border-b border-(--line) pb-3">
+              <div className="border-b border-(--line) px-3 pt-1.5 pb-2.5">
                 <p className="text-sm font-medium text-(--ink)">
                   {user?.name || user?.phoneNumber}
                 </p>
@@ -136,7 +131,7 @@ const AuthenticatedNavbar = ({ className }: Props) => {
                 ) : null}
               </div>
 
-              <ul className="mt-2 grid gap-2" role="menu" aria-label={t('nav.accountOptions')}>
+              <ul className="mt-1.5" role="menu" aria-label={t('nav.accountOptions')}>
                 {navDropdown.map((item) => {
                   const Icon = item.icon;
                   const isLogout = item.action === 'logout';
@@ -151,13 +146,11 @@ const AuthenticatedNavbar = ({ className }: Props) => {
                           navigate(item.link);
                         }}
                         className={cn(
-                          'flex h-auto w-full cursor-pointer items-center gap-3 rounded-(--radius-control) border px-4 py-3 text-sm font-medium transition-[border-color,background-color,box-shadow] duration-200 ease-(--ease-flat)',
-                          isLogout
-                            ? 'border-(--line) bg-(--paper) text-(--danger) hover:border-(--line-strong) hover:bg-(--danger-surface) focus:bg-(--danger-surface)'
-                            : 'border-(--line) bg-(--paper) text-(--ink) hover:border-(--line-strong) hover:bg-(--surface) focus:bg-(--surface)',
+                          'cursor-pointer gap-2.5',
+                          isLogout && 'text-(--danger) focus:bg-(--danger-surface)',
                         )}
                       >
-                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <Icon className="size-4 shrink-0 text-(--muted)" aria-hidden="true" />
                         <span>{item.title}</span>
                       </DropdownMenuItem>
                     </li>

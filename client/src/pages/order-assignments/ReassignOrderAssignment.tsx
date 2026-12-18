@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import Modal from '@/components/Modal';
 import { useAppDispatch, useAppSelector } from '@/states/hooks';
 import { setReassignOrderAssignmentModal, setSelectedOrderAssignment } from '@/states/slices/orderAssignment.slice';
@@ -10,7 +11,7 @@ import type { User } from '@/types/user.type';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser, faCheck, faArrowLeft, faPhone, faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import Button from '@/components/inputs/Button';
-import { LoadingItem } from '@/components/ui/loading-item';
+import { PersonRowsSkeleton } from '@/components/skeletons';
 import { controlClassName } from '@/components/inputs/control';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n/i18n';
@@ -26,7 +27,7 @@ const ReassignOrderAssignment = () => {
     const [selectedRider, setSelectedRider] = useState<User | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const [fetchRiders, { data: ridersData, isFetching: isFetchingRiders }] =
+    const [fetchRiders, { data: ridersData, isFetching: isFetchingRiders, isUninitialized: ridersNotRequested }] =
         useLazyFetchUsersQuery();
 
     const { createOrderAssignment, isLoading: isAssigning, isSuccess } =
@@ -148,10 +149,8 @@ const ReassignOrderAssignment = () => {
 
                         {/* Riders List */}
                         <section className="flex-1 overflow-auto border border-(--line) rounded-md min-h-0">
-                            {isFetchingRiders ? (
-                                <div className="px-4 py-8" role="status" aria-live="polite">
-                                    <LoadingItem title={t('assignments.loadingRiders')} className="mx-auto" />
-                                </div>
+                            {isFetchingRiders || ridersNotRequested ? (
+                                <PersonRowsSkeleton rows={5} label={t('assignments.loadingRiders')} />
                             ) : riders.length === 0 ? (
                                 <p className="px-4 py-8 text-sm text-(--muted) text-center" role="status">
                                     {searchTerm ? t('assignments.noRiderMatch') : t('assignments.noRiders')}
@@ -278,7 +277,7 @@ const ReassignOrderAssignment = () => {
                                                     ? 'bg-(--surface) text-(--ink)'
                                                     : 'bg-(--surface) text-(--ink)'
                                                     }`}>
-                                                    {t(`status.${selectedRider.status.toLowerCase()}`)}
+                                                    {formatStatus(t, selectedRider.status)}
                                                 </span>
                                             </dd>
                                         </dl>

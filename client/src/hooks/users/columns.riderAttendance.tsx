@@ -61,7 +61,7 @@ export const useRiderAttendanceColumns = () => {
             <menu className="w-full flex flex-col gap-1">
               <Link
                 className={tableActionClassName}
-                to={`/rider-management/attendance/${row.original.id}`}
+                to={`/riders/attendance/${row.original.id}`}
               >
                 <FontAwesomeIcon icon={faCircleInfo} />
                 {t('riderManagement.viewProof')}

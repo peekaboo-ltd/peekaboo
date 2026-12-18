@@ -54,7 +54,7 @@ export const useRiderProblemReportColumns = () => {
             <menu className="w-full flex flex-col gap-1">
               <Link
                 className={tableActionClassName}
-                to={`/rider-management/problem-reports/${row.original.id}`}
+                to={`/riders/problem-reports/${row.original.id}`}
               >
                 <FontAwesomeIcon icon={faCircleInfo} />
                 {t('riderManagement.viewEvidence')}

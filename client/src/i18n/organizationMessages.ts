@@ -2,6 +2,8 @@ import type { Language } from './i18n';
 
 export const organizationMessages: Record<Language, Record<string, string>> = {
   en: {
+    'organization.members': 'Members',
+    'organization.paymentTermsDays': '{days} days',
     'organizations.docTitle': 'Organizations', 'organizations.eyebrow': 'Administrator',
     'organizations.title': 'Organizations',
     'organizations.description': 'Manage registered organizations, assign billing plans, and view their members.',
@@ -55,6 +57,8 @@ export const organizationMessages: Record<Language, Record<string, string>> = {
     'organization.genericError': 'Something went wrong. Please try again.',
   },
   fr: {
+    'organization.members': 'Membres',
+    'organization.paymentTermsDays': '{days} jours',
     'organizations.docTitle': 'Organisations', 'organizations.eyebrow': 'Administration',
     'organizations.title': 'Organisations',
     'organizations.description': 'Gérez les organisations inscrites, attribuez les forfaits de facturation et consultez leurs membres.',
@@ -108,6 +112,8 @@ export const organizationMessages: Record<Language, Record<string, string>> = {
     'organization.genericError': 'Une erreur est survenue. Veuillez réessayer.',
   },
   rw: {
+    'organization.members': 'Abanyamuryango',
+    'organization.paymentTermsDays': 'Iminsi {days}',
     'organizations.docTitle': 'Ibigo', 'organizations.eyebrow': 'Ubuyobozi',
     'organizations.title': 'Ibigo',
     'organizations.description': 'Cunga ibigo byanditswe, ubihe gahunda zo kwishyura kandi urebe ababigize.',

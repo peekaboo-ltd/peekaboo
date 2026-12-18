@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 // linear easing so it reads mechanical rather than soft. Buttons cast no
 // shadow; only menus, popovers, and modals do.
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer select-none touch-manipulation items-center justify-center gap-2 whitespace-nowrap rounded-(--radius-control) text-sm font-medium outline-none transition-[background-color,color,border-color,box-shadow] duration-200 ease-(--ease-flat) disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px] active:transition-[box-shadow_0ms] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer select-none touch-manipulation items-center justify-center gap-2 whitespace-nowrap rounded-(--radius-control) text-sm font-normal outline-none transition-[background-color,color,border-color,box-shadow] duration-200 ease-(--ease-flat) disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px] active:transition-[box-shadow_0ms] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -17,16 +17,16 @@ const buttonVariants = cva(
         default:
           "border border-(--ink) bg-(--ink) text-(--paper) hover:bg-[color-mix(in_oklab,var(--ink)_85%,var(--paper))] hover:border-[color-mix(in_oklab,var(--ink)_85%,var(--paper))] active:shadow-[var(--press-on-ink)_999px_999px_0_inset]",
         secondary:
-          "border border-transparent bg-(--surface) text-(--ink) hover:border-(--line) hover:bg-(--surface-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
+          "border border-transparent bg-(--button-quiet) text-(--ink) hover:bg-(--button-quiet-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
         // Outline actions share the quiet surface treatment used by the plan
         // CTA: visible at rest, one step stronger on hover, and never mistaken
         // for the page's solid primary action.
         outline:
-          "border border-transparent bg-(--surface) text-(--ink) hover:border-(--line) hover:bg-(--surface-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
+          "border border-transparent bg-(--button-quiet) text-(--ink) hover:bg-(--button-quiet-hover) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
         // Field-shaped trigger: a control that opens something (date picker,
         // combobox) and must line up with the inputs beside it.
         field:
-          "justify-start border border-(--line) bg-(--paper) text-(--ink) font-normal hover:border-(--line-strong) hover:bg-(--surface) focus-visible:border-(--ink) focus-visible:shadow-[var(--ink)_0_0_0_1px_inset] data-[state=open]:border-(--ink) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
+          "justify-start border border-(--line) bg-(--paper) text-(--ink) hover:border-(--line-strong) hover:bg-(--surface) focus-visible:border-(--ink) focus-visible:shadow-[var(--ink)_0_0_0_1px_inset] data-[state=open]:border-(--ink) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]",
         // Destructive: an outline that states its consequence in red, and
         // floods to a solid red on hover so the commit is unmistakable. This
         // replaces a strike-through-on-hover trick that existed only because
@@ -43,9 +43,9 @@ const buttonVariants = cva(
           "link-sweep h-auto border border-transparent bg-transparent p-0 text-(--ink) hover:bg-(--surface) hover:px-2 hover:-mx-2 hover:rounded-(--radius-control) active:shadow-[var(--press-on-paper)_999px_999px_0_inset] active:text-(--ink)",
       },
       size: {
-        sm: "h-(--control-sm) gap-1.5 px-3.5",
-        default: "h-(--control-md) px-4",
-        lg: "h-(--control-lg) px-6",
+        sm: "h-(--control-sm) gap-1.5 px-3",
+        default: "h-(--control-md) px-3.5",
+        lg: "h-(--control-lg) px-5",
         icon: "size-(--control-md) p-0",
         "icon-sm": "size-(--control-sm) p-0",
       },

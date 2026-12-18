@@ -308,7 +308,7 @@ const PlaceSearch = ({
     >
       {showEmptyOption && emptyOption ? (
         <li
-          className="flex cursor-pointer items-center gap-3 px-4 py-2.5 outline-none transition-[background-color,opacity] duration-200 ease-(--ease-flat) hover:bg-(--surface) focus-visible:bg-(--surface) aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          className="flex cursor-pointer items-center gap-3 px-3 py-2 outline-none transition-[background-color,opacity] duration-200 ease-(--ease-flat) hover:bg-(--surface) focus-visible:bg-(--surface) aria-disabled:pointer-events-none aria-disabled:opacity-50"
           onClick={handleEmptyOptionSelect}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -334,7 +334,7 @@ const PlaceSearch = ({
               {emptyOption.label}
             </strong>
             {emptyOption.description ? (
-              <span className="mt-0.5 block text-[0.8125rem] text-(--muted)">
+              <span className="mt-0.5 block text-xs text-(--muted)">
                 {emptyOption.description}
               </span>
             ) : null}
@@ -346,13 +346,13 @@ const PlaceSearch = ({
         <li role="presentation" data-place-search-loading>
           <p
             role="status"
-            className="flex items-center gap-2 px-4 pt-2 pb-1 text-[0.8125rem] text-(--muted)"
+            className="flex items-center gap-2 px-3 pt-2 pb-1 text-xs text-(--muted)"
           >
             <Spinner aria-hidden="true" className="size-3.5" />
             {t('common.searchingPlaces')}
           </p>
           {[0, 1, 2].map((row) => (
-            <span key={row} aria-hidden="true" className="block px-4 py-2.5">
+            <span key={row} aria-hidden="true" className="block px-3 py-2">
               <Skeleton
                 className="h-3.5 rounded-sm bg-(--surface)"
                 style={{ width: `${[62, 48, 55][row]}%` }}
@@ -369,20 +369,20 @@ const PlaceSearch = ({
       {!isSearching && predictions.map((prediction) => (
         <li
           key={prediction.placeId}
-          className="cursor-pointer px-4 py-2.5 transition-[background-color] duration-200 ease-(--ease-flat) hover:bg-(--surface)"
+          className="cursor-pointer px-3 py-2 transition-[background-color] duration-200 ease-(--ease-flat) hover:bg-(--surface)"
           onMouseDown={(e) => handleSuggestionClick(prediction, e)}
           role="option"
         >
           <strong className="block text-sm font-normal text-(--ink)">
             {prediction.mainText?.toString() || prediction.text.toString()}
           </strong>
-          <address className="mt-0.5 block text-[0.8125rem] not-italic text-(--muted)">
+          <address className="mt-0.5 block text-xs not-italic text-(--muted)">
             {prediction.secondaryText?.toString()}
           </address>
         </li>
       ))}
       {!isSearching && predictions.length > 0 && (
-        <li role="presentation" className="px-4 py-1 text-right text-xs text-(--muted)" translate="no">
+        <li role="presentation" className="px-3 py-1 text-right text-xs text-(--muted)" translate="no">
           Google Maps
         </li>
       )}

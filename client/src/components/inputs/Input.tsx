@@ -428,7 +428,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                 type="button"
                 onClick={handleClick}
                 disabled={readOnly}
-                className={`inline-flex h-(--control-md) w-full cursor-pointer items-center justify-center rounded-(--radius-control) bg-(--ink) px-4 text-sm font-medium text-(--paper) outline-none transition-[background-color,color,box-shadow] duration-200 ease-(--ease-flat) active:shadow-[var(--press-on-ink)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px] ${
+                className={`inline-flex h-(--control-md) w-full cursor-pointer items-center justify-center rounded-(--radius-control) bg-(--ink) px-3.5 text-sm font-medium text-(--paper) outline-none transition-[background-color,color,box-shadow] duration-200 ease-(--ease-flat) active:shadow-[var(--press-on-ink)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px] ${
                   readOnly &&
                   'cursor-not-allowed bg-(--surface) text-(--disabled-fg)'
                 } ${className}`}
@@ -615,7 +615,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               onClick={
                 suffixIconHandler as unknown as MouseEventHandler<HTMLButtonElement>
               }
-              className="absolute top-0 right-0 flex h-full cursor-pointer items-center rounded-r-(--radius-control) bg-(--ink) px-4 text-sm font-medium text-(--paper) transition-[background-color] duration-200 ease-(--ease-flat) active:shadow-[var(--press-on-ink)_999px_999px_0_inset]"
+              className="absolute top-0 right-0 flex h-full cursor-pointer items-center rounded-r-(--radius-control) bg-(--ink) px-3.5 text-sm font-medium text-(--paper) transition-[background-color] duration-200 ease-(--ease-flat) active:shadow-[var(--press-on-ink)_999px_999px_0_inset]"
             >
               {t('common.search')}
             </button>

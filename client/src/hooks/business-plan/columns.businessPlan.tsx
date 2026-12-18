@@ -150,7 +150,7 @@ export const useBusinessPlansColumns = ({
             <menu className="flex w-full flex-col gap-1">
               <Link
                 className={tableActionClassName}
-                to={`/business-plans/${planId}/manage`}
+                to={`/plans/${planId}`}
               >
                 <FontAwesomeIcon icon={faPenToSquare} />
                 {t('businessPlan.manage')}

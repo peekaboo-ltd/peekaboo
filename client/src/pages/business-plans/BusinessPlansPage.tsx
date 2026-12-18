@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faTag,
   faPlus,
-  faCircleCheck,
-  faLayerGroup,
-  faBoxArchive,
 } from '@fortawesome/free-solid-svg-icons';
 import Table from '@/components/table/Table';
 import Modal from '@/components/Modal';
@@ -17,7 +13,7 @@ import { BusinessPlanStatus } from '@/types/businessPlan.type';
 import {
   InternalPage,
   InternalPageHeader,
-  InternalStatCard,
+  StatStrip,
 } from '@/components/layout/InternalPage';
 import { useBusinessPlansColumns } from '@/hooks/business-plan/columns.businessPlan';
 import { useFetchBusinessPlans } from '@/hooks/business-plan/businessPlan.hooks';
@@ -131,7 +127,7 @@ const BusinessPlansPage = () => {
           actions={
             <Button
               primary
-              route="/business-plans/create"
+              route="/plans/new"
               className="flex items-center gap-2"
             >
               <FontAwesomeIcon icon={faPlus} />
@@ -141,28 +137,15 @@ const BusinessPlansPage = () => {
         />
       </section>
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <InternalStatCard
-          label={t('businessPlans.total')}
-          value={stats.total.toString()}
-          icon={<FontAwesomeIcon icon={faLayerGroup} />}
-        />
-        <InternalStatCard
-          label={t('status.active')}
-          value={stats.active.toString()}
-          icon={<FontAwesomeIcon icon={faCircleCheck} />}
-        />
-        <InternalStatCard
-          label={t('businessPlans.deactivated')}
-          value={stats.deactivated.toString()}
-          icon={<FontAwesomeIcon icon={faBoxArchive} />}
-        />
-        <InternalStatCard
-          label={t('businessPlans.default')}
-          value={stats.defaultPlan?.name ?? '—'}
-          icon={<FontAwesomeIcon icon={faTag} />}
-        />
-      </section>
+      <StatStrip
+        loading={isFetching}
+        items={[
+          { label: t('businessPlans.total'), value: stats.total.toString() },
+          { label: t('status.active'), value: stats.active.toString() },
+          { label: t('businessPlans.deactivated'), value: stats.deactivated.toString() },
+          { label: t('businessPlans.default'), value: stats.defaultPlan?.name ?? '—' },
+        ]}
+      />
 
       <section>
         <h3 className="type-label mb-3">

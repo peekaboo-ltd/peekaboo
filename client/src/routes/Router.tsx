@@ -1,72 +1,81 @@
-import { ReactElement } from 'react';
+import { lazy, ReactElement, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Home } from '../pages/home';
-import { PublicOrderDetails, TrackOrder } from '../pages/public/orders';
-import PublicOrderTracking from '@/pages/public/orders/PublicOrderTracking';
-import PublicOrderPaymentSuccess from '@/pages/public/orders/PublicOrderPaymentSuccess';
-import PublicOrderPaymentPending from '@/pages/public/orders/PublicOrderPaymentPending';
 import PublicLayout from '@/containers/navigation/PublicLayout';
 import { NotFoundPage, UnauthorizedPage } from '../pages/common';
 import { Login, RegisterPage } from '@/pages/auth';
-import AuthCallback from '@/pages/auth/AuthCallback';
-import ForgotPassword from '@/pages/auth/ForgotPassword';
-import ResetPassword from '@/pages/auth/ResetPassword';
-import CompleteAccount from '@/pages/auth/CompleteAccount';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Dashboard } from '@/pages/dashboard';
 import { AuthenticatedLayout } from '../containers/navigation/AuthenticatedLayout';
-import { OrdersPage } from '@/pages/orders';
-import { OrderAssignmentsPage } from '@/pages/order-assignments';
-import {
-  UsersPage,
-  UserProfilePage,
-  UserDetailsPage,
-  UsersTrackingPage,
-  UserLocationHistoryPage,
-  RiderManagementPage,
-  RiderPerformanceDetailsPage,
-  RiderAttendanceDetailsPage,
-  RiderProblemReportDetailsPage,
-} from '@/pages/users';
-import { About, OrderFees } from '@/pages/about';
-import { PublicServiceDetailsPage, Services } from '@/pages/services';
-import { ContactUsPage } from '@/pages/contact';
-import {
-  LegalPage,
-  TermsAndConditionsPage,
-  RefundPolicyPage,
-  CancellationPolicyPage,
-} from '@/pages/legal';
-import {
-  InviteOrganization,
-  OrganizationSettingsPage,
-  OrganizationsPage,
-  ManageOrganizationPage,
-} from '@/pages/organizations';
-import {
-  BusinessPlansPage,
-  CreateBusinessPlanPage,
-  ManageBusinessPlanPage,
-} from '@/pages/business-plans';
-import { PaymentsPage } from '@/pages/payments';
-import { BillingPaymentsPage, BillingReportPage } from '@/pages/billing';
-import {
-  OrganizationOnboarding,
-  AdminOnboarding,
-  UserManagementOnboarding,
-  CompleteOnboarding,
-} from '@/pages/onboarding';
 import SessionExpiredModal from '@/components/auth/SessionExpiredModal';
-import BatchesPage from '@/pages/batches/BatchesPage';
-import BatchDetailsPage from '@/pages/batches/BatchDetailsPage';
-import BatchPreviewPage from '@/pages/batches/BatchPreviewPage';
-import OrderAssignmentDetails from '@/pages/order-assignments/OrderAssignmentDetails';
-import PaymentDetailsPage from '@/pages/payments/PaymentDetailsPage';
+import { PublicPageSkeleton } from '@/components/skeletons';
+
+// Every page except the home page, sign-in and the error pages loads on
+// demand, so the first visit downloads only what it shows. Signed-in pages
+// fall back to a skeleton inside the app shell (AuthenticatedLayout).
+const PublicOrderDetails = lazy(() => import('@/pages/public/orders/PublicOrderDetails'));
+const TrackOrder = lazy(() => import('@/pages/public/orders/TrackOrder'));
+const PublicOrderTracking = lazy(() => import('@/pages/public/orders/PublicOrderTracking'));
+const OrderDetailsRoute = lazy(() => import('@/pages/orders/OrderDetailsRoute'));
+const PublicOrderPaymentSuccess = lazy(() => import('@/pages/public/orders/PublicOrderPaymentSuccess'));
+const PublicOrderPaymentPending = lazy(() => import('@/pages/public/orders/PublicOrderPaymentPending'));
+const AuthCallback = lazy(() => import('@/pages/auth/AuthCallback'));
+const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
+const CompleteAccount = lazy(() => import('@/pages/auth/CompleteAccount'));
+const Dashboard = lazy(() => import('@/pages/dashboard/Dashboard'));
+const OrdersPage = lazy(() => import('@/pages/orders/OrdersPage'));
+const OrderAssignmentsPage = lazy(() => import('@/pages/order-assignments/OrderAssignmentsPage'));
+const UsersPage = lazy(() => import('@/pages/users/UsersPage'));
+const UserProfilePage = lazy(() => import('@/pages/users/UserProfilePage'));
+const UserDetailsPage = lazy(() => import('@/pages/users/UserDetailsPage'));
+const UsersTrackingPage = lazy(() => import('@/pages/users/UsersTrackingPage'));
+const UserLocationHistoryPage = lazy(() => import('@/pages/users/UserLocationHistoryPage'));
+const RidersPage = lazy(() => import('@/pages/riders/RidersPage'));
+const RiderAttendancePage = lazy(() => import('@/pages/riders/RiderAttendancePage'));
+const RiderProblemReportsPage = lazy(() => import('@/pages/riders/RiderProblemReportsPage'));
+const RiderPerformanceDetailsPage = lazy(() => import('@/pages/users/RiderPerformanceDetailsPage'));
+const RiderAttendanceDetailsPage = lazy(() => import('@/pages/users/RiderAttendanceDetailsPage'));
+const RiderProblemReportDetailsPage = lazy(() => import('@/pages/users/RiderProblemReportDetailsPage'));
+const About = lazy(() => import('@/pages/about/About'));
+const OrderFees = lazy(() => import('@/pages/about/OrderFees'));
+const Services = lazy(() => import('@/pages/services/Services'));
+const PublicServiceDetailsPage = lazy(() => import('@/pages/services/PublicServiceDetailsPage'));
+const ContactUsPage = lazy(() => import('@/pages/contact/ContactUsPage'));
+const LegalPage = lazy(() => import('@/pages/legal/LegalPage'));
+const TermsAndConditionsPage = lazy(() => import('@/pages/legal/TermsAndConditionsPage'));
+const RefundPolicyPage = lazy(() => import('@/pages/legal/RefundPolicyPage'));
+const CancellationPolicyPage = lazy(() => import('@/pages/legal/CancellationPolicyPage'));
+const InviteOrganization = lazy(() => import('@/pages/organizations/InviteOrganization'));
+const OrganizationSettingsPage = lazy(() => import('@/pages/organizations/OrganizationSettingsPage'));
+const OrganizationsPage = lazy(() => import('@/pages/organizations/OrganizationsPage'));
+const ManageOrganizationPage = lazy(() => import('@/pages/organizations/ManageOrganizationPage'));
+const BusinessPlansPage = lazy(() => import('@/pages/business-plans/BusinessPlansPage'));
+const CreateBusinessPlanPage = lazy(() => import('@/pages/business-plans/CreateBusinessPlanPage'));
+const ManageBusinessPlanPage = lazy(() => import('@/pages/business-plans/ManageBusinessPlanPage'));
+const PaymentsPage = lazy(() => import('@/pages/payments/PaymentsPage'));
+const BillingRoute = lazy(() => import('@/pages/billing/BillingRoute'));
+const AdminBusinessBillingPage = lazy(() => import('@/pages/billing/AdminBusinessBillingPage'));
+const BusinessBillingDeliveriesPage = lazy(() => import('@/pages/billing/BusinessBillingDeliveriesPage'));
+const BusinessBillingHistoryPage = lazy(() => import('@/pages/billing/BusinessBillingHistoryPage'));
+const BillingReportPage = lazy(() => import('@/pages/billing/BillingReportPage'));
+const OrganizationOnboarding = lazy(() => import('@/pages/onboarding/OrganizationOnboarding'));
+const AdminOnboarding = lazy(() => import('@/pages/onboarding/AdminOnboarding'));
+const UserManagementOnboarding = lazy(() => import('@/pages/onboarding/UserManagementOnboarding'));
+const CompleteOnboarding = lazy(() => import('@/pages/onboarding/CompleteOnboarding'));
+const BatchesPage = lazy(() => import('@/pages/batches/BatchesPage'));
+const BatchDetailsPage = lazy(() => import('@/pages/batches/BatchDetailsPage'));
+const BatchPreviewPage = lazy(() => import('@/pages/batches/BatchPreviewPage'));
+const OrderAssignmentDetails = lazy(() => import('@/pages/order-assignments/OrderAssignmentDetails'));
+const PaymentDetailsPage = lazy(() => import('@/pages/payments/PaymentDetailsPage'));
 import LocalizedSEO from '@/components/seo/LocalizedSEO';
+import RedirectWithParams from './RedirectWithParams';
 
 const allRoles = ['ADMIN', 'STAFF', 'BUSINESS', 'RIDER', 'CUSTOMER'] as const;
 const batchRoles = ['ADMIN', 'STAFF', 'BUSINESS', 'CUSTOMER'] as const;
 const userManagementRoles = ['ADMIN', 'STAFF', 'BUSINESS'] as const;
+const adminRoles = ['ADMIN'] as const;
+const businessRoles = ['BUSINESS'] as const;
+const billingRoles = ['ADMIN', 'BUSINESS'] as const;
 
 type LocalizedSEOConfig = {
   seoKey: string;
@@ -87,9 +96,22 @@ const withLocalizedSEO = (config: LocalizedSEOConfig, element: ReactElement) => 
   </>
 );
 
+/** A signed-in page: role guard plus a noindex SEO head. */
+const guarded = (
+  roles: readonly string[],
+  seoKey: string,
+  path: string,
+  element: ReactElement,
+) => (
+  <ProtectedRoute allowedRoles={[...roles]}>
+    {withLocalizedSEO({ seoKey, path, noindex: true }, element)}
+  </ProtectedRoute>
+);
+
 const Router = () => {
   return (
     <>
+      <Suspense fallback={<PublicPageSkeleton />}>
       <Routes>
         {/* ─── Public layout ───────────────────────────────────────────────── */}
         <Route path="/" element={<PublicLayout />}>
@@ -429,7 +451,7 @@ const Router = () => {
                       path: '/orders',
                       noindex: true,
                     },
-                    <PublicOrderTracking />,
+                    <OrderDetailsRoute />,
                   )}
                 </ProtectedRoute>
               }
@@ -533,36 +555,8 @@ const Router = () => {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="tracking"
-              element={
-                <ProtectedRoute allowedRoles={[...userManagementRoles]}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'usersTracking',
-                      path: '/users/tracking',
-                      noindex: true,
-                    },
-                    <UsersTrackingPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path=":id/location-history"
-              element={
-                <ProtectedRoute allowedRoles={[...userManagementRoles]}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'userLocationHistory',
-                      path: '/users/location-history',
-                      noindex: true,
-                    },
-                    <UserLocationHistoryPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
+            <Route path="tracking" element={<RedirectWithParams to="/tracking" />} />
+            <Route path=":id/location-history" element={<RedirectWithParams to="/tracking/:id" />} />
             <Route
               path=":id"
               element={
@@ -580,67 +574,24 @@ const Router = () => {
             />
           </Route>
 
+          <Route path="tracking">
+            <Route index element={guarded(userManagementRoles, 'usersTracking', '/tracking', <UsersTrackingPage />)} />
+            <Route path=":id" element={guarded(userManagementRoles, 'userLocationHistory', '/tracking', <UserLocationHistoryPage />)} />
+          </Route>
+
+          <Route path="riders">
+            <Route index element={guarded(adminRoles, 'riderManagement', '/riders', <RidersPage />)} />
+            <Route path="attendance" element={guarded(adminRoles, 'riderManagement', '/riders/attendance', <RiderAttendancePage />)} />
+            <Route path="problem-reports" element={guarded(adminRoles, 'riderManagement', '/riders/problem-reports', <RiderProblemReportsPage />)} />
+            <Route path="attendance/:proofId" element={guarded(adminRoles, 'riderAttendanceDetail', '/riders/attendance', <RiderAttendanceDetailsPage />)} />
+            <Route path="problem-reports/:reportId" element={guarded(adminRoles, 'riderProblemReportDetail', '/riders/problem-reports', <RiderProblemReportDetailsPage />)} />
+            <Route path=":riderId" element={guarded(adminRoles, 'riderPerformanceDetail', '/riders', <RiderPerformanceDetailsPage />)} />
+          </Route>
           <Route path="rider-management">
-            <Route
-              index
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'riderManagement',
-                      path: '/rider-management',
-                      noindex: true,
-                    },
-                    <RiderManagementPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="riders/:riderId"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'riderPerformanceDetail',
-                      path: '/rider-management/riders',
-                      noindex: true,
-                    },
-                    <RiderPerformanceDetailsPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="attendance/:proofId"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'riderAttendanceDetail',
-                      path: '/rider-management/attendance',
-                      noindex: true,
-                    },
-                    <RiderAttendanceDetailsPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="problem-reports/:reportId"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'riderProblemReportDetail',
-                      path: '/rider-management/problem-reports',
-                      noindex: true,
-                    },
-                    <RiderProblemReportDetailsPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
+            <Route index element={<RedirectWithParams to="/riders" />} />
+            <Route path="riders/:riderId" element={<RedirectWithParams to="/riders/:riderId" />} />
+            <Route path="attendance/:proofId" element={<RedirectWithParams to="/riders/attendance/:proofId" />} />
+            <Route path="problem-reports/:reportId" element={<RedirectWithParams to="/riders/problem-reports/:reportId" />} />
           </Route>
 
           <Route
@@ -677,157 +628,52 @@ const Router = () => {
             />
             <Route
               path=":id"
-              element={withLocalizedSEO(
-                {
-                  seoKey: 'paymentDetail',
-                  path: '/payments',
-                  noindex: true,
-                },
-                <PaymentDetailsPage />,
-              )}
+              element={
+                <ProtectedRoute allowedRoles={[...userManagementRoles]}>
+                  {withLocalizedSEO(
+                    {
+                      seoKey: 'paymentDetail',
+                      path: '/payments',
+                      noindex: true,
+                    },
+                    <PaymentDetailsPage />,
+                  )}
+                </ProtectedRoute>
+              }
             />
           </Route>
 
-          <Route
-            path="billing-payments"
-            element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'BUSINESS']}>
-                {withLocalizedSEO(
-                  {
-                    seoKey: 'billingPayments',
-                    path: '/billing-payments',
-                    noindex: true,
-                  },
-                  <BillingPaymentsPage />,
-                )}
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="billing-payments/report"
-            element={
-              <ProtectedRoute allowedRoles={['ADMIN', 'BUSINESS']}>
-                {withLocalizedSEO(
-                  {
-                    seoKey: 'billingReport',
-                    path: '/billing-payments/report',
-                    noindex: true,
-                  },
-                  <BillingReportPage />,
-                )}
-              </ProtectedRoute>
-            }
-          />
+          <Route path="billing">
+            <Route index element={guarded(billingRoles, 'billingPayments', '/billing', <BillingRoute />)} />
+            <Route path="deliveries" element={guarded(businessRoles, 'billingPayments', '/billing/deliveries', <BusinessBillingDeliveriesPage />)} />
+            <Route path="history" element={guarded(businessRoles, 'billingPayments', '/billing/history', <BusinessBillingHistoryPage />)} />
+            <Route path="report" element={guarded(businessRoles, 'billingReport', '/billing/report', <BillingReportPage />)} />
+            <Route path=":orgId" element={guarded(adminRoles, 'billingPayments', '/billing', <AdminBusinessBillingPage />)} />
+            <Route path=":orgId/report" element={guarded(adminRoles, 'billingReport', '/billing', <BillingReportPage />)} />
+          </Route>
+          <Route path="billing-payments">
+            <Route index element={<RedirectWithParams to="/billing" />} />
+            <Route path="report" element={<RedirectWithParams to="/billing/report" />} />
+          </Route>
 
           <Route path="organizations">
-            <Route
-              index
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'organizations',
-                      path: '/organizations',
-                      noindex: true,
-                    },
-                    <OrganizationsPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path=":id/manage"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'organizationManage',
-                      path: '/organizations/manage',
-                      noindex: true,
-                    },
-                    <ManageOrganizationPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="invite"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'organizationInvite',
-                      path: '/organizations/invite',
-                      noindex: true,
-                    },
-                    <InviteOrganization />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="settings"
-              element={
-                <ProtectedRoute allowedRoles={['BUSINESS']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'organizationSettings',
-                      path: '/organizations/settings',
-                      noindex: true,
-                    },
-                    <OrganizationSettingsPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
+            <Route index element={guarded(adminRoles, 'organizations', '/organizations', <OrganizationsPage />)} />
+            <Route path="invite" element={guarded(adminRoles, 'organizationInvite', '/organizations/invite', <InviteOrganization />)} />
+            <Route path="settings" element={<RedirectWithParams to="/company" />} />
+            <Route path=":id/manage" element={<RedirectWithParams to="/organizations/:id" />} />
+            <Route path=":id" element={guarded(adminRoles, 'organizationManage', '/organizations', <ManageOrganizationPage />)} />
           </Route>
+          <Route path="company" element={guarded(businessRoles, 'organizationSettings', '/company', <OrganizationSettingsPage />)} />
 
+          <Route path="plans">
+            <Route index element={guarded(adminRoles, 'businessPlans', '/plans', <BusinessPlansPage />)} />
+            <Route path="new" element={guarded(adminRoles, 'businessPlanCreate', '/plans/new', <CreateBusinessPlanPage />)} />
+            <Route path=":id" element={guarded(adminRoles, 'businessPlanManage', '/plans', <ManageBusinessPlanPage />)} />
+          </Route>
           <Route path="business-plans">
-            <Route
-              index
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'businessPlans',
-                      path: '/business-plans',
-                      noindex: true,
-                    },
-                    <BusinessPlansPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="create"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'businessPlanCreate',
-                      path: '/business-plans/create',
-                      noindex: true,
-                    },
-                    <CreateBusinessPlanPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path=":id/manage"
-              element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
-                  {withLocalizedSEO(
-                    {
-                      seoKey: 'businessPlanManage',
-                      path: '/business-plans/manage',
-                      noindex: true,
-                    },
-                    <ManageBusinessPlanPage />,
-                  )}
-                </ProtectedRoute>
-              }
-            />
+            <Route index element={<RedirectWithParams to="/plans" />} />
+            <Route path="create" element={<RedirectWithParams to="/plans/new" />} />
+            <Route path=":id/manage" element={<RedirectWithParams to="/plans/:id" />} />
           </Route>
         </Route>
 
@@ -854,6 +700,7 @@ const Router = () => {
           )}
         />
       </Routes>
+      </Suspense>
       <SessionExpiredModal />
     </>
   );
