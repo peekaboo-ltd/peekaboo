@@ -35,7 +35,7 @@ const LanguageSelector = ({ className }: LanguageSelectorProps) => {
         type="button"
         onClick={() => setIsOpen(true)}
         className={cn(
-          'inline-flex h-(--control-lg) min-h-11 cursor-pointer items-center justify-center gap-2 rounded-(--radius-control) border border-(--line) bg-(--paper) px-3.5 text-sm font-medium text-(--ink) transition-[background-color,color,border-color,box-shadow] duration-200 ease-(--ease-flat) hover:border-(--line-strong) hover:bg-(--surface) active:shadow-[var(--press-on-paper)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]',
+          'inline-flex h-(--control-md) cursor-pointer items-center justify-center gap-2 rounded-(--radius-control) border border-(--line) bg-(--paper) px-3 text-sm font-normal text-(--ink) transition-[background-color,color,border-color,box-shadow] duration-200 ease-(--ease-flat) hover:border-(--line-strong) hover:bg-(--surface) active:shadow-[var(--press-on-paper)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px]',
           className,
         )}
         aria-haspopup="dialog"
@@ -44,7 +44,7 @@ const LanguageSelector = ({ className }: LanguageSelectorProps) => {
       >
         <Globe className="size-4 shrink-0 text-(--muted)" aria-hidden="true" />
         <span className="hidden sm:inline">{t('home.language.label')}</span>
-        <span className="uppercase tracking-wide">{currentOption?.code ?? 'EN'}</span>
+        <span className="uppercase">{currentOption?.code ?? 'EN'}</span>
         <ChevronDown
           className={cn(
             'size-4 shrink-0 text-(--muted) transition-transform duration-200',
@@ -73,7 +73,7 @@ const LanguageSelector = ({ className }: LanguageSelectorProps) => {
                   aria-selected={isActive}
                   onClick={() => selectLanguage(code)}
                   className={cn(
-                    'flex w-full items-center justify-between gap-3 rounded-(--radius-control) border px-4 py-3 text-left transition-[border-color,background-color,box-shadow] duration-200 ease-(--ease-flat)',
+                    'flex w-full items-center justify-between gap-3 rounded-(--radius-control) border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-200 ease-(--ease-flat)',
                     isActive
                       ? 'border-(--ink) bg-(--ink) text-(--paper)'
                       : 'border-(--line) bg-(--paper) text-(--ink) hover:border-(--line-strong) hover:bg-(--surface) active:shadow-[var(--press-on-paper)_999px_999px_0_inset]',
@@ -81,7 +81,7 @@ const LanguageSelector = ({ className }: LanguageSelectorProps) => {
                 >
                   <span>
                     <span className={cn(
-                      "block text-sm font-medium",
+                      "block text-sm",
                       isActive ? "text-(--paper)" : "text-(--ink)"
                     )}>
                       {t(labelKey)}

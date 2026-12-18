@@ -57,10 +57,8 @@ export function DataTablePagination<TData>({
   }, [t, totalCount]);
 
   return (
-    <footer className="flex flex-col items-center gap-4 px-2 mt-4 
- md:flex-row md:justify-between">
-      <article className="flex flex-col gap-1 w-full text-center 
- md:w-auto md:text-left">
+    <footer className="mt-3 flex flex-col items-center gap-3 px-1 md:flex-row md:justify-between">
+      <article className="flex w-full flex-col gap-0.5 text-center md:w-auto md:text-left">
         {table.getFilteredSelectedRowModel().rows.length > 0 && (
           <span className="type-meta">
             {t('pagination.selected', {
@@ -70,16 +68,15 @@ export function DataTablePagination<TData>({
           </span>
         )}
         {totalCount > 0 && (
-          <span className="text-xs">
+          <span className="type-meta">
             {t('pagination.total', { total: formatNumbers(totalCount) })}
           </span>
         )}
       </article>
 
-      <menu className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 
- md:justify-end md:gap-x-6">
+      <menu className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:justify-end md:gap-x-5">
         <section className="flex items-center space-x-2">
-          <span className="hidden text-sm font-normal sm:block">{t('pagination.rows')}</span>
+          <span className="hidden text-sm text-(--muted) sm:block">{t('pagination.rows')}</span>
           <Select
             value={`${size}`}
             onValueChange={(value) => {
@@ -107,7 +104,7 @@ export function DataTablePagination<TData>({
         </section>
 
         <section className="flex items-center gap-2">
-          <span className="text-sm font-normal whitespace-nowrap">
+          <span className="text-sm whitespace-nowrap text-(--muted)">
             {t('pagination.page', { page: page + 1, total: formatNumbers(totalPages) || 1 })}
           </span>
           <input
@@ -115,7 +112,7 @@ export function DataTablePagination<TData>({
             min={1}
             max={totalPages || 1}
             defaultValue={page + 1}
-            className={cn(controlClassName, 'w-14 px-2')}
+            className={cn(controlClassName, 'h-(--control-sm) w-14 px-2')}
             onChange={(e) => {
               const targetPage = e.target.value ? Number(e.target.value) : 0;
               if (targetPage >= 1 && targetPage <= (totalPages || 1)) {

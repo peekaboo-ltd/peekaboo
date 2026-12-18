@@ -89,7 +89,7 @@ function Calendar({
         table: "w-full border-collapse",
         weekdays: cn("flex", defaultClassNames.weekdays),
         weekday: cn(
-          "flex-1 select-none text-xs font-medium text-(--muted)",
+          "flex-1 select-none text-xs font-normal text-(--muted)",
           defaultClassNames.weekday
         ),
         week: cn("mt-1 flex w-full", defaultClassNames.week),
@@ -98,7 +98,7 @@ function Calendar({
           defaultClassNames.week_number_header
         ),
         week_number: cn(
-          "select-none text-[0.8125rem] text-(--muted)",
+          "select-none text-xs text-(--muted)",
           defaultClassNames.week_number
         ),
         day: cn(

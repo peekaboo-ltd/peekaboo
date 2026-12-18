@@ -37,7 +37,7 @@ export const StatusBadge = ({ status }: { status?: string }) => {
   const Icon = treatment.icon;
 
   return (
-    <span className={`inline-flex h-6 w-fit items-center gap-1.5 rounded-(--radius-pill) border px-2.5 text-xs font-medium ${treatment.className}`}>
+    <span className={`inline-flex h-5 w-fit items-center gap-1 rounded-(--radius-pill) border px-2 text-xs font-normal ${treatment.className}`}>
       <Icon className="size-3" aria-hidden="true" />
       {t(`status.${(status || 'inactive').toLowerCase()}`)}
     </span>
