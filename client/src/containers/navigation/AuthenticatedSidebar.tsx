@@ -107,7 +107,7 @@ const AuthenticatedSidebar = () => {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2" aria-label={t('nav.sidebar.label')}>
-        <ul className="space-y-0.5 pb-4">
+        <ul className="space-y-1 pb-4">
           {filteredNav.map((nav) => {
             const hasSubcategories = nav.allowedSubCategories.length > 0;
             const isSubcategoriesOpen = openCategories.includes(nav.label);
@@ -123,7 +123,7 @@ const AuthenticatedSidebar = () => {
                 <Link
                   to={nav.path}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex min-h-(--control-sm) items-center gap-2.5 rounded-(--radius-control) text-sm font-normal outline-none ${
+                  className={`flex min-h-(--control-lg) items-center gap-2.5 rounded-(--radius-control) py-2.5 text-sm font-normal outline-none ${
                     isActive ? 'bg-(--ink) font-medium text-(--paper)' : 'text-(--muted) hover:bg-(--surface) hover:text-(--ink)'
                   } transition-[background-color,color,box-shadow] duration-200 ease-(--ease-flat) active:shadow-[var(--press-on-paper)_999px_999px_0_inset] focus-visible:shadow-[var(--paper)_0_0_0_2px_inset,var(--ink)_0_0_0_2px] ${
                     sidebarOpen ? 'px-3' : 'justify-center px-0'
@@ -148,7 +148,7 @@ const AuthenticatedSidebar = () => {
                 </Link>
 
                 {hasSubcategories && isSubcategoriesOpen && sidebarOpen ? (
-                  <ul className="mt-0.5 ml-5 space-y-0.5 border-l border-(--line) pl-2">
+                  <ul className="mt-1 ml-5 space-y-1 border-l border-(--line) pl-2">
                     {nav.allowedSubCategories.map((subCategory) => {
                       const isSubActive = subCategory.path === activePath;
                       return (
@@ -156,7 +156,7 @@ const AuthenticatedSidebar = () => {
                           <Link
                             to={subCategory.path}
                             aria-current={isSubActive ? 'page' : undefined}
-                            className={`flex min-h-8 items-center rounded-(--radius-control) px-2.5 text-sm outline-none transition-[background-color,color] duration-200 ease-(--ease-flat) ${
+                            className={`flex min-h-(--control-md) items-center rounded-(--radius-control) px-2.5 py-2 text-sm outline-none transition-[background-color,color] duration-200 ease-(--ease-flat) ${
                               isSubActive
                                 ? 'bg-(--ink) font-medium text-(--paper)'
                                 : 'text-(--muted) hover:bg-(--surface) hover:text-(--ink)'
