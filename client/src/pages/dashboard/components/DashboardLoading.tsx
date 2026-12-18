@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-/** Mirrors the real layout: header, one row of numbers, chart, list. */
+/** Mirrors the real layout: header, numbers, chart and list, then insights. */
 const DashboardLoading = () => (
   <main className="flex w-full flex-col gap-5" aria-busy="true">
     <div className="flex items-center justify-between">
@@ -11,6 +11,11 @@ const DashboardLoading = () => (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
       <Skeleton className="h-72 rounded-(--radius-card) xl:col-span-8" />
       <Skeleton className="h-72 rounded-(--radius-card) xl:col-span-4" />
+    </div>
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <Skeleton className="h-48 rounded-(--radius-card)" />
+      <Skeleton className="h-48 rounded-(--radius-card)" />
+      <Skeleton className="h-48 rounded-(--radius-card)" />
     </div>
   </main>
 );

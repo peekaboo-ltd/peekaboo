@@ -126,3 +126,147 @@ export const getMetricOptionsForRole = (role?: RoleTypes): string[] => {
       return ['ORDERS'];
   }
 };
+
+export interface StatusShare {
+  status: string;
+  count: number;
+  /** Share of the total, 0–100. */
+  percent: number;
+}
+
+export interface InsightGroup {
+  title: string;
+  items: { label: string; value: string; to?: string }[];
+}
+
+export interface DashboardInsights {
+  breakdown?: { title: string; items: StatusShare[]; to: string };
+  groups: InsightGroup[];
+}
+
+/** Status counts as shares of their total, largest first, empty ones dropped. */
+export const toStatusShares = (rows: { status: string; count: number }[] | undefined): StatusShare[] => {
+  const clean = (rows ?? [])
+    .map((row) => ({ status: row.status, count: safeNumber(Number(row.count)) }))
+    .filter((row) => row.count > 0);
+  const total = clean.reduce((sum, row) => sum + row.count, 0);
+  if (!total) return [];
+  return clean
+    .sort((a, b) => b.count - a.count)
+    .map((row) => ({ ...row, percent: (row.count / total) * 100 }));
+};
+
+/**
+ * The second layer of the dashboard: where work stands by status, then the
+ * figures grouped by what they are about (money, people, performance). Every
+ * value is a field the metrics endpoint already returns.
+ */
+export const getDashboardInsights = (
+  role: RoleTypes | undefined,
+  metrics: DashboardMetrics['metrics'] | undefined,
+  t: Translate,
+): DashboardInsights => {
+  if (!role || !metrics) return { groups: [] };
+
+  switch (role) {
+    case RoleTypes.ADMIN:
+    case RoleTypes.STAFF:
+      if (!isAdmin(metrics)) return { groups: [] };
+      return {
+        breakdown: { title: t('dashboard.insights.ordersByStatus'), items: toStatusShares(metrics.ordersByStatus), to: '/orders' },
+        groups: [
+          {
+            title: t('dashboard.insights.payments'),
+            items: [
+              { label: t('dashboard.insights.billedThisMonth'), value: money(metrics.billingAndPaymentsThisMonth) },
+              { label: t('dashboard.metric.completedPayments'), value: count(metrics.completedPayments), to: '/payments' },
+              { label: t('dashboard.metric.pendingPayments'), value: count(metrics.pendingPayments), to: '/payments' },
+            ],
+          },
+          {
+            title: t('dashboard.insights.network'),
+            items: [
+              { label: t('dashboard.metric.totalCustomers'), value: count(metrics.totalCustomers), to: '/users' },
+              { label: t('dashboard.metric.organizations'), value: count(metrics.totalOrganizations), to: '/organizations' },
+              { label: t('dashboard.insights.businessShare'), value: percent(metrics.businessOrdersPercentage) },
+              { label: t('dashboard.insights.totalAssignments'), value: count(metrics.totalAssignments), to: '/assignments' },
+            ],
+          },
+        ],
+      };
+    case RoleTypes.BUSINESS:
+      if (!isBusiness(metrics)) return { groups: [] };
+      return {
+        breakdown: { title: t('dashboard.insights.ordersByStatus'), items: toStatusShares(metrics.ordersByStatus), to: '/orders' },
+        groups: [
+          {
+            title: t('dashboard.insights.billing'),
+            items: [
+              { label: t('dashboard.insights.amountDue'), value: money(metrics.currentAmountDue), to: '/billing-payments' },
+              { label: t('dashboard.insights.billedThisMonth'), value: money(metrics.billingAndPaymentsThisMonth), to: '/billing-payments' },
+              { label: t('dashboard.insights.averageOrderValue'), value: money(metrics.averageOrderValue) },
+              { label: t('dashboard.metric.pendingPayments'), value: count(metrics.pendingPayments) },
+            ],
+          },
+          {
+            title: t('dashboard.insights.orders'),
+            items: [
+              { label: t('dashboard.metric.ordersThisWeek'), value: count(metrics.ordersThisWeek), to: '/orders' },
+              { label: t('dashboard.metric.pendingOrders'), value: count(metrics.pendingOrders), to: '/orders?status=PENDING' },
+              { label: t('dashboard.metric.teamMembers'), value: count(metrics.teamMembers) },
+            ],
+          },
+        ],
+      };
+    case RoleTypes.RIDER:
+      if (!isRider(metrics)) return { groups: [] };
+      return {
+        breakdown: {
+          title: t('dashboard.insights.assignmentsByStatus'),
+          items: toStatusShares(metrics.assignmentsByStatus),
+          to: '/assignments',
+        },
+        groups: [
+          {
+            title: t('dashboard.insights.earnings'),
+            items: [
+              { label: t('dashboard.insights.earnedThisMonth'), value: money(metrics.earningsThisMonth) },
+              { label: t('dashboard.metric.averagePerDelivery'), value: money(metrics.averageEarningPerDelivery) },
+            ],
+          },
+          {
+            title: t('dashboard.insights.performance'),
+            items: [
+              { label: t('dashboard.metric.completionRate'), value: percent(metrics.completionRate) },
+              { label: t('dashboard.metric.completedDeliveries'), value: count(metrics.completedDeliveries) },
+              { label: t('dashboard.metric.cancelledAssignments'), value: count(metrics.cancelledAssignments) },
+            ],
+          },
+        ],
+      };
+    case RoleTypes.CUSTOMER:
+    default:
+      if (!isCustomer(metrics)) return { groups: [] };
+      return {
+        breakdown: { title: t('dashboard.insights.ordersByStatus'), items: toStatusShares(metrics.ordersByStatus), to: '/orders' },
+        groups: [
+          {
+            title: t('dashboard.insights.spending'),
+            items: [
+              { label: t('dashboard.insights.spentThisMonth'), value: money(metrics.spendingThisMonth) },
+              { label: t('dashboard.metric.averageOrderCost'), value: money(metrics.averageOrderCost) },
+            ],
+          },
+          {
+            title: t('dashboard.insights.orders'),
+            items: [
+              { label: t('dashboard.metric.ordersThisMonth'), value: count(metrics.ordersThisMonth), to: '/orders' },
+              { label: t('dashboard.metric.pendingOrders'), value: count(metrics.pendingOrders), to: '/orders?status=PENDING' },
+              { label: t('dashboard.metric.cancelledOrders'), value: count(metrics.cancelledOrders), to: '/orders?status=CANCELLED' },
+              { label: t('dashboard.metric.deliverySuccessRate'), value: percent(metrics.deliverySuccessRate) },
+            ],
+          },
+        ],
+      };
+  }
+};

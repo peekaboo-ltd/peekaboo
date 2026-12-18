@@ -5,9 +5,15 @@ import {
 } from '@/api/queries/dashboard.queries';
 import { RoleTypes } from '@/types/auth.type';
 import type { ChartDataPoint } from '@/types/dashboard.type';
-import { getAttentionItems, getDashboardStats, getMetricOptionsForRole } from '@/utils/dashboard.util';
+import {
+  getAttentionItems,
+  getDashboardInsights,
+  getDashboardStats,
+  getMetricOptionsForRole,
+} from '@/utils/dashboard.util';
 import { PageHeader, StatStrip } from '@/components/layout/InternalPage';
 import Select from '@/components/inputs/Select';
+import DashboardInsights from './components/DashboardInsights';
 import DashboardChart from './components/DashboardChart';
 import DashboardAttention from './components/DashboardAttention';
 import DashboardLoading from './components/DashboardLoading';
@@ -68,6 +74,7 @@ const Dashboard = () => {
 
   const stats = useMemo(() => getDashboardStats(role, metrics, t), [metrics, role, t]);
   const attention = useMemo(() => getAttentionItems(metrics), [metrics]);
+  const insights = useMemo(() => getDashboardInsights(role, metrics, t), [metrics, role, t]);
   const chartData = useMemo(
     () => normalizeChartData((chartResponse as { data?: Array<{ label: string; value: number }> })?.data),
     [chartResponse],
@@ -114,6 +121,8 @@ const Dashboard = () => {
           <DashboardAttention items={attention} viewAll={viewAll} />
         </div>
       </section>
+
+      <DashboardInsights insights={insights} />
     </main>
   );
 };
