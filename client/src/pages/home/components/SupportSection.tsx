@@ -43,7 +43,7 @@ const SupportSection = ({ contacts }: SupportSectionProps) => {
         </Link>
       }
     >
-      <ul className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-3 sm:gap-x-8">
+      <ul data-reveal-stagger className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-3 sm:gap-x-8">
         {contacts.map((contact) => {
           const Icon = contact.icon;
           return (

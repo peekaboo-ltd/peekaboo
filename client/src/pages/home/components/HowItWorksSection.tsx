@@ -52,7 +52,7 @@ const HowItWorksSection = ({ steps, onScrollToForm }: HowItWorksSectionProps) =>
         </Button>
       }
     >
-      <ol ref={routeRef} className="relative grid grid-cols-1 md:grid-cols-3 md:gap-8">
+      <ol data-reveal-stagger ref={routeRef} className="relative grid grid-cols-1 md:grid-cols-3 md:gap-8">
         {/* The route across all three stops, from the first dot to the last. */}
         <span
           aria-hidden="true"

@@ -15,7 +15,7 @@ const ServicesSection = () => {
 
   return (
     <LandingSection id="services" title={t('landing.services.title')} description={t('home.services.description')}>
-      <ul className="border-y border-(--line)">
+      <ul data-reveal-stagger className="border-y border-(--line)">
         {services.map((service) => (
           <li
             key={service.title}

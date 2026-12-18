@@ -35,7 +35,7 @@ const BusinessSection = ({ features, plans, plansLoading, onContactClick }: Busi
         plansLoading || plans.length ? (
           <div>
             <h3 className="type-card-title mb-4">{t('landing.business.plansTitle')}</h3>
-            <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
+            <ul data-reveal-stagger className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
               {plansLoading
                 ? Array.from({ length: 3 }).map((_, index) => (
                     <li key={index}>
@@ -52,7 +52,7 @@ const BusinessSection = ({ features, plans, plansLoading, onContactClick }: Busi
         ) : null
       }
     >
-      <ul className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-2 sm:gap-x-8">
+      <ul data-reveal-stagger className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-2 sm:gap-x-8">
         {features.map((feature) => (
           <li key={feature.title} className="border-b border-(--line) py-5">
             <h3 className="text-sm text-(--ink)">{feature.title}</h3>

@@ -32,7 +32,7 @@ const ProofSection = ({ landingStats }: { landingStats?: LandingStats }) => {
           ))}
         </dl>
       ) : null}
-      <ul className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-3 sm:gap-8">
+      <ul data-reveal-stagger className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-3 sm:gap-8">
         {promises.map((promise) => (
           <li key={promise.title} className="border-b border-(--line) py-5 sm:border-b-0">
             <h3 className="text-sm text-(--ink)">{promise.title}</h3>
