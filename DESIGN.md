@@ -621,7 +621,11 @@ card or key-value grid.
   omitted.
 - **`DetailLayout`**: main column and a narrower side column on large screens.
 - **`DetailState`**: the loading, not-found and error state of a detail page.
-- **`StatStrip`**: a row of plain numbers, dashboard only.
+- **`StatStrip`**: a row of plain numbers on the dashboard and above a list
+  (riders, billing). Never on a detail page.
+- **`PageTabs`** (`components/layout/PageTabs.tsx`): links between sibling
+  pages of one area, under the header. The current page is inverted, like the
+  selected sidebar item. Each tab is its own route, never local state.
 
 Rules for detail pages:
 - Every field appears once. Status lives in the header, not again in a card or
@@ -635,6 +639,31 @@ attention. No greeting, no icon tiles, no sparklines, no decorative panels.
 
 Motion in the signed-in app answers an action (a menu opening, a dialog, a
 confirmation). Sections and pages do not fade in.
+
+### 6.7 Navigation and loading
+
+The sidebar is defined once in `client/src/constants/navigation.constants.ts`
+(`SIDEBAR_SECTIONS`). It is 240px wide (64px collapsed) and made of labelled
+sections that are always open: Operations, Riders, Businesses, Company,
+Finance, People. A heading is 12px, muted, sentence case, weight 400. Each
+item lists the roles that see it; a section with nothing visible for a role is
+not rendered. The active item is the deepest path that matches the URL, so
+`/riders/attendance/42` highlights Attendance.
+
+URLs are short nouns, one area per top-level path: `/riders`,
+`/riders/attendance`, `/tracking`, `/plans/:id`, `/organizations/:id`,
+`/company`, `/billing/:orgId`. Filters live in the query string so a view can
+be linked and Back works. When a path changes, the old one gets a
+`RedirectWithParams` in `routes/Router.tsx`; links in emails and WhatsApp
+messages must keep working.
+
+A page does one job. When a page grows a second one, split it into sibling
+routes joined by `PageTabs`, or into a list and a detail page.
+
+Loading shows the shape of what is coming: `DetailState loading` for detail
+pages, `isLoading` on `Table`, and the skeletons in `components/skeletons/`
+everywhere else. Pages load on demand behind a skeleton fallback. A spinner is
+only for an action in place: a button, or an inline select.
 
 ## 7. Interaction recipes (copy verbatim)
 
