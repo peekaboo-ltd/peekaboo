@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import { useEffect, useMemo, useState } from 'react';
 import { DetailPageSkeleton } from '@/components/skeletons';
 import { motion, Variants } from 'framer-motion';
@@ -101,7 +102,7 @@ const UserDetailsPage = () => {
   const stats = [
     {
       label: t('profile.accountStatus'),
-      value: currentUser?.status ? t(`status.${currentUser.status.toLowerCase()}`) : '—',
+      value: currentUser?.status ? formatStatus(t, currentUser.status) : '—',
       icon: faShieldHalved,
     },
     {
@@ -177,7 +178,7 @@ const UserDetailsPage = () => {
           <aside className="flex flex-wrap items-center gap-3">
             <span className="rounded-full border border-(--line) bg-(--paper) px-3 py-1 text-xs font-normal text-(--muted)">
               {currentUser?.status
-                ? t(`status.${currentUser.status.toLowerCase()}`)
+                ? formatStatus(t, currentUser.status)
                 : t('userDetails.statusUnavailable')}
             </span>
             {(['ADMIN', 'BUSINESS'].some((role) =>

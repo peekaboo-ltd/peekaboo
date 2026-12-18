@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -238,7 +239,7 @@ const ManageOrganizationPage = () => {
                   label={t('common.status')}
                   value={field.value}
                   onChange={field.onChange}
-                  options={Object.values(OrganizationStatus).map((status) => ({ label: t(`status.${status.toLowerCase()}`), value: status }))}
+                  options={Object.values(OrganizationStatus).map((status) => ({ label: formatStatus(t, status), value: status }))}
                   placeholder={t('organization.selectStatus')}
                 />
               )}

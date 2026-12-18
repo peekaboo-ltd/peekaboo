@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import { useEffect, useMemo } from 'react';
 import { motion, Variants } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -85,7 +86,7 @@ const UserProfilePage = () => {
   const stats = [
     {
       label: t('profile.accountStatus'),
-      value: selectedUser?.status ? t(`status.${selectedUser.status.toLowerCase()}`) : '—',
+      value: selectedUser?.status ? formatStatus(t, selectedUser.status) : '—',
       icon: faShieldHalved,
       iconBg: 'bg-(--ink) text-(--paper)',
     },
@@ -114,7 +115,7 @@ const UserProfilePage = () => {
             <>
               <span className="rounded-full border border-(--line) bg-(--paper) px-3 py-1 text-xs font-normal text-(--muted)">
                 {selectedUser?.status
-                  ? t(`status.${selectedUser.status.toLowerCase()}`)
+                  ? formatStatus(t, selectedUser.status)
                   : t('userDetails.statusUnavailable')}
               </span>
               <Button

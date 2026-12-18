@@ -1,3 +1,4 @@
+import { statusLabel as formatStatus } from '@/components/inputs/statusTone';
 import Modal from '@/components/Modal';
 import { useAppDispatch, useAppSelector } from '@/states/hooks';
 import { setReassignOrderAssignmentModal, setSelectedOrderAssignment } from '@/states/slices/orderAssignment.slice';
@@ -278,7 +279,7 @@ const ReassignOrderAssignment = () => {
                                                     ? 'bg-(--surface) text-(--ink)'
                                                     : 'bg-(--surface) text-(--ink)'
                                                     }`}>
-                                                    {t(`status.${selectedRider.status.toLowerCase()}`)}
+                                                    {formatStatus(t, selectedRider.status)}
                                                 </span>
                                             </dd>
                                         </dl>
