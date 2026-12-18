@@ -16,9 +16,11 @@ import { useI18n } from '@/i18n/i18n';
 interface InlineRiderSelectProps {
   order: Order;
   isCustomer?: boolean;
+  /** Called after a rider is assigned, e.g. to reload the order. */
+  onAssigned?: () => void;
 }
 
-const InlineRiderSelect = ({ order, isCustomer = false }: InlineRiderSelectProps) => {
+const InlineRiderSelect = ({ order, isCustomer = false, onAssigned }: InlineRiderSelectProps) => {
   const { t } = useI18n();
   const {
     searchTerm,
@@ -30,7 +32,7 @@ const InlineRiderSelect = ({ order, isCustomer = false }: InlineRiderSelectProps
     setIsDropdownOpen,
     activeAssignment,
     handleRiderSelect,
-  } = useInlineRiderAssignment(order);
+  } = useInlineRiderAssignment(order, onAssigned);
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLElement>(null);
@@ -46,8 +48,11 @@ const InlineRiderSelect = ({ order, isCustomer = false }: InlineRiderSelectProps
     if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
       setDropdownPosition({
-        top: rect.bottom + window.scrollY,
-        left: rect.left + window.scrollX,
+        // The dropdown is position: fixed, so viewport coordinates are right
+        // as they are; adding the scroll offset pushed it off-screen on
+        // scrolled pages.
+        top: rect.bottom,
+        left: rect.left,
         width: Math.max(rect.width, 250),
       });
     }

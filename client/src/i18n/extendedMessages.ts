@@ -13,6 +13,7 @@ import { remainingSharedMessages } from './remainingSharedMessages';
 import { billingMessages } from './billingMessages';
 import { riderManagementMessages } from './riderManagementMessages';
 import { seoMessages } from './seoMessages';
+import { detailPageMessages } from './detailPageMessages';
 
 export const extendedMessages: Record<Language, Record<string, string>> = {
   en: {
@@ -21,6 +22,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...paymentAdminMessages.en,
     ...organizationMessages.en,
     ...dashboardMessages.en,
+    ...detailPageMessages.en,
     ...remainingSharedMessages.en,
     ...billingMessages.en,
     ...riderManagementMessages.en,
@@ -669,6 +671,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...paymentAdminMessages.fr,
     ...organizationMessages.fr,
     ...dashboardMessages.fr,
+    ...detailPageMessages.fr,
     ...remainingSharedMessages.fr,
     ...billingMessages.fr,
     ...riderManagementMessages.fr,
@@ -1317,6 +1320,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...paymentAdminMessages.rw,
     ...organizationMessages.rw,
     ...dashboardMessages.rw,
+    ...detailPageMessages.rw,
     ...remainingSharedMessages.rw,
     ...billingMessages.rw,
     ...riderManagementMessages.rw,

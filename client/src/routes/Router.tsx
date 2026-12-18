@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import { Home } from '../pages/home';
 import { PublicOrderDetails, TrackOrder } from '../pages/public/orders';
 import PublicOrderTracking from '@/pages/public/orders/PublicOrderTracking';
+import OrderDetailsRoute from '@/pages/orders/OrderDetailsRoute';
 import PublicOrderPaymentSuccess from '@/pages/public/orders/PublicOrderPaymentSuccess';
 import PublicOrderPaymentPending from '@/pages/public/orders/PublicOrderPaymentPending';
 import PublicLayout from '@/containers/navigation/PublicLayout';
@@ -429,7 +430,7 @@ const Router = () => {
                       path: '/orders',
                       noindex: true,
                     },
-                    <PublicOrderTracking />,
+                    <OrderDetailsRoute />,
                   )}
                 </ProtectedRoute>
               }
