@@ -1,9 +1,10 @@
 import { StatusBadge } from '@/components/inputs/StatusBadge';
-import Button from '@/components/inputs/Button';
 import {
+  DetailLayout,
   InternalPage,
-  InternalPageHeader,
-  InternalSectionCard,
+  KeyValueList,
+  PageHeader,
+  Section,
 } from '@/components/layout/InternalPage';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useFetchRiderManagementPerformanceByRiderId } from '@/hooks/users/users.hooks';
@@ -94,34 +95,40 @@ const RiderPerformanceDetailsPage = () => {
 
   return (
     <InternalPage>
-      <InternalPageHeader
-        title={t('riderManagement.details', {
-          name: rider.riderName ? ` - ${rider.riderName}` : '',
-        })}
-        description={t('riderManagement.detailsDescription')}
-        actions={
-          <Button type="button" onClick={goBack}>
-            {t('riderManagement.back')}
-          </Button>
+      <PageHeader
+        breadcrumbs={[{ label: t('nav.sidebar.performance'), to: '/riders' }]}
+        title={rider.riderName || t('riderManagement.rider')}
+        status={<StatusBadge status={rider.riderStatus} />}
+        facts={`#${rider.rank}`}
+      />
+      <DetailLayout
+        main={
+          <Section title={t('nav.sidebar.performance')}>
+            <KeyValueList
+              layout="grid"
+              hideEmpty={false}
+              items={[
+                { label: t('riderManagement.totalDeliveries'), value: formatNumbers(rider.totalDeliveriesCompleted) || '0' },
+                { label: t('riderManagement.totalEarnings'), value: formatCurrency(rider.totalEarnings, 'RWF') },
+                { label: t('riderManagement.canceled'), value: formatNumbers(rider.canceledDeliveries) || '0' },
+                { label: t('riderManagement.failed'), value: formatNumbers(rider.failedDeliveries) || '0' },
+                { label: t('riderManagement.activeDays'), value: formatNumbers(rider.activeDays) || '0' },
+                { label: t('riderManagement.activeHours'), value: formatNumbers(rider.activeHours) || '0' },
+              ]}
+            />
+          </Section>
+        }
+        side={
+          <Section>
+            <KeyValueList
+              items={[
+                { label: t('riderManagement.phone'), value: rider.riderPhoneNumber },
+                { label: t('riderManagement.email'), value: rider.riderEmail },
+              ]}
+            />
+          </Section>
         }
       />
-      <InternalSectionCard>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <p><strong>{t('riderManagement.name')}:</strong> {rider.riderName || '-'}</p>
-          <p><strong>{t('riderManagement.email')}:</strong> {rider.riderEmail || '-'}</p>
-          <p><strong>{t('riderManagement.phone')}:</strong> {rider.riderPhoneNumber || '-'}</p>
-          <p className="flex items-center gap-2">
-            <strong>{t('common.status')}:</strong> <StatusBadge status={rider.riderStatus} />
-          </p>
-          <p><strong>{t('riderManagement.rank')}:</strong> #{rider.rank}</p>
-          <p><strong>{t('riderManagement.totalDeliveries')}:</strong> {formatNumbers(rider.totalDeliveriesCompleted) || '0'}</p>
-          <p><strong>{t('riderManagement.totalEarnings')}:</strong> {formatCurrency(rider.totalEarnings, 'RWF') || 'RWF 0'}</p>
-          <p><strong>{t('riderManagement.canceled')}:</strong> {formatNumbers(rider.canceledDeliveries) || '0'}</p>
-          <p><strong>{t('riderManagement.failed')}:</strong> {formatNumbers(rider.failedDeliveries) || '0'}</p>
-          <p><strong>{t('riderManagement.activeDays')}:</strong> {formatNumbers(rider.activeDays) || '0'}</p>
-          <p><strong>{t('riderManagement.activeHours')}:</strong> {formatNumbers(rider.activeHours) || '0'}</p>
-        </div>
-      </InternalSectionCard>
     </InternalPage>
   );
 };

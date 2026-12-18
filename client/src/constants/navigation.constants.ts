@@ -3,6 +3,7 @@ import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import {
   faBuilding,
   faChartLine,
+  faClipboardCheck,
   faCreditCard,
   faFileLines,
   faGear,
@@ -10,6 +11,7 @@ import {
   faLocationDot,
   faMotorcycle,
   faTag,
+  faTriangleExclamation,
   faUserCheck,
   faUserGroup,
 } from '@fortawesome/free-solid-svg-icons';
@@ -67,6 +69,8 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     labelKey: 'nav.section.riders',
     items: [
       { label: 'Performance', labelKey: 'nav.sidebar.performance', path: '/riders', icon: faMotorcycle, roles: [ADMIN] },
+      { label: 'Attendance', labelKey: 'nav.sidebar.attendance', path: '/riders/attendance', icon: faClipboardCheck, roles: [ADMIN] },
+      { label: 'Problem reports', labelKey: 'nav.sidebar.problemReports', path: '/riders/problem-reports', icon: faTriangleExclamation, roles: [ADMIN] },
     ],
   },
   {

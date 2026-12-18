@@ -1,9 +1,4 @@
-import Button from '@/components/inputs/Button';
-import {
-  InternalPage,
-  InternalPageHeader,
-  InternalSectionCard,
-} from '@/components/layout/InternalPage';
+import { InternalPage, KeyValueList, PageHeader, Section } from '@/components/layout/InternalPage';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useFetchRiderManagementProblemReportById } from '@/hooks/users/users.hooks';
 import { useI18n } from '@/i18n/i18n';
@@ -85,41 +80,22 @@ const RiderProblemReportDetailsPage = () => {
 
   return (
     <InternalPage>
-      <InternalPageHeader
-        title={t('riderManagement.problemReport', {
-          name: report.riderName ? ` - ${report.riderName}` : '',
-        })}
-        description={t('riderManagement.reportedAt', {
-          time: formatAttendanceDateTime(report.timestamp),
-        })}
-        actions={
-          <Button type="button" onClick={goBack}>
-            {t('riderManagement.back')}
-          </Button>
-        }
+      <PageHeader
+        breadcrumbs={[
+          { label: t('nav.section.riders'), to: '/riders' },
+          { label: t('nav.sidebar.problemReports'), to: '/riders/problem-reports' },
+        ]}
+        title={report.riderName || t('riderManagement.rider')}
+        facts={formatAttendanceDateTime(report.timestamp)}
       />
-      <InternalSectionCard>
+      <Section>
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1 text-xs text-(--muted)">
-            <p>
-              <strong>{t('riderManagement.type')}:</strong>{' '}
-              {report.mediaType === 'video'
-                ? t('riderManagement.video')
-                : t('riderManagement.photo')}
-            </p>
-            <p>
-              <strong>{t('riderManagement.timestamp')}:</strong>{' '}
-              {formatAttendanceDateTime(report.timestamp)}
-            </p>
-            <p>
-              <strong>{t('riderManagement.location')}:</strong>{' '}
-              {report.locationLabel || '-'}
-            </p>
-            <p>
-              <strong>{t('riderManagement.descriptionLabel')}:</strong>{' '}
-              {report.description || '-'}
-            </p>
-          </div>
+          <KeyValueList
+            items={[
+              { label: t('riderManagement.descriptionLabel'), value: report.description },
+              { label: t('riderManagement.location'), value: report.locationLabel },
+            ]}
+          />
 
           {isVideo ? (
             videoPreviewError ? (
@@ -160,7 +136,7 @@ const RiderProblemReportDetailsPage = () => {
             />
           )}
         </div>
-      </InternalSectionCard>
+      </Section>
     </InternalPage>
   );
 };

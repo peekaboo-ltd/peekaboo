@@ -10,7 +10,7 @@ describe('getVisibleSections', () => {
     expect(menu(RoleTypes.ADMIN)).toEqual([
       ['top', ['Dashboard']],
       ['operations', ['Orders', 'Batches', 'Assignments', 'Live tracking']],
-      ['riders', ['Performance']],
+      ['riders', ['Performance', 'Attendance', 'Problem reports']],
       ['businesses', ['Organizations', 'Plans', 'Billing']],
       ['finance', ['Payments']],
       ['people', ['Users']],
@@ -48,6 +48,7 @@ describe('findActivePath', () => {
   it('matches child routes to their menu item', () => {
     expect(findActivePath('/orders/123', sections)).toBe('/orders');
     expect(findActivePath('/riders/abc', sections)).toBe('/riders');
+    expect(findActivePath('/riders/attendance/42', sections)).toBe('/riders/attendance');
     expect(findActivePath('/ordersx', sections)).toBeUndefined();
   });
 });

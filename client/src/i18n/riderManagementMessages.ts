@@ -2,6 +2,7 @@ import type { Language } from './i18n';
 
 export const riderManagementMessages: Record<Language, Record<string, string>> = {
   en: {
+    'riderManagement.pickTwo': 'Pick two riders from this page to compare them over the same period.',
     'riderManagement.docTitle': 'Rider management', 'riderManagement.title': 'Rider management',
     'riderManagement.description': 'Administrator workspace for rider performance, ranking, and reliability.',
     'riderManagement.ridersFiltered': 'Riders (filtered)', 'riderManagement.deliveriesPage': 'Deliveries (page)', 'riderManagement.earningsPage': 'Earnings (page)',
@@ -40,6 +41,7 @@ export const riderManagementMessages: Record<Language, Record<string, string>> =
     'riderManagement.attendanceDocTitle': 'Attendance proof', 'riderManagement.problemDocTitle': 'Problem report',
   },
   fr: {
+    'riderManagement.pickTwo': 'Choisissez deux coursiers de cette page pour les comparer sur la même période.',
     'riderManagement.docTitle': 'Gestion des coursiers', 'riderManagement.title': 'Gestion des coursiers',
     'riderManagement.description': 'Espace d’administration consacré aux performances, au classement et à la fiabilité des coursiers.',
     'riderManagement.ridersFiltered': 'Coursiers (filtrés)', 'riderManagement.deliveriesPage': 'Livraisons (page)', 'riderManagement.earningsPage': 'Revenus (page)',
@@ -78,6 +80,7 @@ export const riderManagementMessages: Record<Language, Record<string, string>> =
     'riderManagement.attendanceDocTitle': 'Justificatif de présence', 'riderManagement.problemDocTitle': 'Signalement de problème',
   },
   rw: {
+    'riderManagement.pickTwo': 'Hitamo abamotari babiri kuri uru rupapuro ubagereranye mu gihe kimwe.',
     'riderManagement.docTitle': 'Gucunga abamotari', 'riderManagement.title': 'Gucunga abamotari',
     'riderManagement.description': 'Ahagenewe umuyobozi kugenzura imikorere, urutonde n’ubwizerwe bw’abamotari.',
     'riderManagement.ridersFiltered': 'Abamotari (bayunguruwe)', 'riderManagement.deliveriesPage': 'Komande (kuri paji)', 'riderManagement.earningsPage': 'Amafaranga binjije (kuri paji)',

@@ -30,7 +30,9 @@ const UserProfilePage = lazy(() => import('@/pages/users/UserProfilePage'));
 const UserDetailsPage = lazy(() => import('@/pages/users/UserDetailsPage'));
 const UsersTrackingPage = lazy(() => import('@/pages/users/UsersTrackingPage'));
 const UserLocationHistoryPage = lazy(() => import('@/pages/users/UserLocationHistoryPage'));
-const RiderManagementPage = lazy(() => import('@/pages/users/RiderManagementPage'));
+const RidersPage = lazy(() => import('@/pages/riders/RidersPage'));
+const RiderAttendancePage = lazy(() => import('@/pages/riders/RiderAttendancePage'));
+const RiderProblemReportsPage = lazy(() => import('@/pages/riders/RiderProblemReportsPage'));
 const RiderPerformanceDetailsPage = lazy(() => import('@/pages/users/RiderPerformanceDetailsPage'));
 const RiderAttendanceDetailsPage = lazy(() => import('@/pages/users/RiderAttendanceDetailsPage'));
 const RiderProblemReportDetailsPage = lazy(() => import('@/pages/users/RiderProblemReportDetailsPage'));
@@ -575,7 +577,9 @@ const Router = () => {
           </Route>
 
           <Route path="riders">
-            <Route index element={guarded(adminRoles, 'riderManagement', '/riders', <RiderManagementPage />)} />
+            <Route index element={guarded(adminRoles, 'riderManagement', '/riders', <RidersPage />)} />
+            <Route path="attendance" element={guarded(adminRoles, 'riderManagement', '/riders/attendance', <RiderAttendancePage />)} />
+            <Route path="problem-reports" element={guarded(adminRoles, 'riderManagement', '/riders/problem-reports', <RiderProblemReportsPage />)} />
             <Route path="attendance/:proofId" element={guarded(adminRoles, 'riderAttendanceDetail', '/riders/attendance', <RiderAttendanceDetailsPage />)} />
             <Route path="problem-reports/:reportId" element={guarded(adminRoles, 'riderProblemReportDetail', '/riders/problem-reports', <RiderProblemReportDetailsPage />)} />
             <Route path=":riderId" element={guarded(adminRoles, 'riderPerformanceDetail', '/riders', <RiderPerformanceDetailsPage />)} />
