@@ -159,9 +159,6 @@ const UsersTrackingPage = () => {
     <main className="w-full flex flex-col gap-6">
       <header>
         <h1 className="type-page-title">{t('trackingUsers.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t('trackingUsers.description')}
-        </p>
       </header>
 
       <section className="border rounded-md overflow-hidden h-[420px]">

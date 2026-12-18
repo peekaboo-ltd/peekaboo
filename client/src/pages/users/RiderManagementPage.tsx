@@ -460,9 +460,6 @@ const RiderManagementPage = () => {
     <main className="w-full flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="type-page-title">{t('riderManagement.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t('riderManagement.description')}
-        </p>
       </header>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">

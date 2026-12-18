@@ -93,9 +93,6 @@ const BatchesPage = () => {
         <section className="flex items-start justify-between gap-4 flex-wrap">
           <article>
             <h1 className="type-page-title">{t('batches.title')}</h1>
-            <p className="text-sm text-muted-foreground">
-              {t('batches.description')}
-            </p>
           </article>
           <menu className="flex items-center gap-2 flex-wrap">
             <Button type="button" primary onClick={handleImport}>

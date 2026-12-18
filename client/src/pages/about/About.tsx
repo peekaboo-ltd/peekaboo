@@ -84,7 +84,7 @@ const StoryTimeline = () => {
       style={{ height: `${milestones.length * 100}svh` }}
       aria-labelledby="story-timeline-title"
     >
-      <div className="sticky top-16 flex min-h-[calc(100svh-4rem)] items-center overflow-hidden py-10 sm:py-14">
+      <div className="sticky top-14 flex min-h-[calc(100svh-3.5rem)] items-center overflow-hidden py-10 sm:py-14">
         <div className="app-container grid w-full items-center gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(320px,0.72fr)] lg:gap-20">
           <div
             className="relative order-2 min-h-[320px] sm:min-h-[350px] lg:order-1"
@@ -205,7 +205,7 @@ const About = () => {
 
   return (
     <main className="home-page relative min-h-screen w-full overflow-x-clip bg-(--paper)">
-      <section className="flex min-h-[calc(100vh-64px)] w-full items-center justify-center bg-(--paper) text-(--ink)">
+      <section className="flex min-h-[calc(100vh-56px)] w-full items-center justify-center bg-(--paper) text-(--ink)">
         <div className="app-container pb-10 pt-8 lg:pb-14 lg:pt-10">
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-14">
             <motion.div

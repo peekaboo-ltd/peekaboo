@@ -64,8 +64,8 @@ export const SIDEBAR_NAV: SidebarNav[] = [
         roles: [RoleTypes.ADMIN, RoleTypes.RIDER],
       },
       {
-        label: 'Rider Management',
-        labelKey: 'nav.sidebar.riderManagement',
+        label: 'Riders',
+        labelKey: 'nav.sidebar.riders',
         path: '/rider-management',
         icon: faUserGroup,
         roles: [RoleTypes.ADMIN],
@@ -124,8 +124,8 @@ export const SIDEBAR_NAV: SidebarNav[] = [
     ]
   },
   {
-    label: 'Billing & Payments',
-    labelKey: 'nav.sidebar.billingPayments',
+    label: 'Billing',
+    labelKey: 'nav.sidebar.billing',
     path: '/billing-payments',
     icon: faCreditCard,
     roles: [RoleTypes.BUSINESS],

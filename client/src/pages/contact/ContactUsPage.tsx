@@ -92,7 +92,7 @@ const ContactUsPage = () => {
 
   return (
     <main className="home-page relative min-h-screen w-full overflow-x-clip bg-(--paper)">
-      <section className="flex min-h-[calc(100vh-64px)] w-full items-center justify-center bg-(--paper) text-(--ink)">
+      <section className="flex min-h-[calc(100vh-56px)] w-full items-center justify-center bg-(--paper) text-(--ink)">
         <div className="app-container pb-10 pt-8 lg:pb-14 lg:pt-10">
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-14">
             <motion.div

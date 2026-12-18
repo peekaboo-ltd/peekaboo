@@ -125,9 +125,6 @@ const OrdersPage = () => {
             <h1 className="type-page-title mt-1">
               {t('orders.title')}
             </h1>
-            <p className="mt-1 text-sm text-(--muted)">
-              {t('orders.description')}
-            </p>
           </article>
           <nav className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
             <Button
