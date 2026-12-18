@@ -1,72 +1,53 @@
-import Button from '@/components/inputs/Button';
-import { LoadingItem } from '@/components/ui/loading-item';
-import { Badge } from '@/components/ui/badge';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { StatusBadge } from '@/components/inputs/StatusBadge';
+import {
+  DetailLayout,
+  DetailState,
+  InternalPage,
+  KeyValueList,
+  PageHeader,
+  Section,
+} from '@/components/layout/InternalPage';
 import { useDocumentTitle } from '@/hooks/common/useDocumentTitle';
 import { useGetOrder } from '@/hooks/orders/orders.hooks';
 import { useGetPayment } from '@/hooks/payments/payment.hooks';
+import { useI18n } from '@/i18n/i18n';
 import { useAppSelector } from '@/states/hooks';
 import { UUID } from '@/types';
-import { canRefundPayment, getPaymentRefunds, PaymentStatus, PaymentType } from '@/types/payment.types';
-import RefundPaymentModal from './RefundPaymentModal';
-import { formatCurrency, formatDate } from '@/utils/strings.util';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import type { UserRole } from '@/types/user.type';
 import {
-  faAddressCard,
-  faCalendarDay,
-  faCircleCheck,
-  faClockRotateLeft,
-  faEnvelope,
-  faFileLines,
-  faHashtag,
-  faMoneyBillWave,
-  faPhone,
-  faTruckFast,
-  faUser,
-  faUserGear,
-  faComments,
-  faXmarkCircle,
-} from '@fortawesome/free-solid-svg-icons';
-import { motion, Variants } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import {
-  InternalPage,
-  InternalPageHeader,
-  InternalSectionCard,
-  InternalStatCard,
-} from '@/components/layout/InternalPage';
-import { useI18n } from '@/i18n/i18n';
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
-const formatDateLabel = (value?: string | Date) => {
-  if (!value) return '—';
-  return formatDate(value, 'DD/MM/YYYY HH:mm');
-};
-
-const paymentStatusBadgeVariantMap: Record<
+  canRefundPayment,
+  getPaymentRefunds,
   PaymentStatus,
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  [PaymentStatus.SUCCESSFUL]: 'default',
-  [PaymentStatus.PENDING]: 'secondary',
-  [PaymentStatus.FAILED]: 'destructive',
+  PaymentType,
+} from '@/types/payment.types';
+import { formatCurrency, formatDate } from '@/utils/strings.util';
+import RefundPaymentModal from './RefundPaymentModal';
+
+const formatDateLabel = (value?: string | Date) =>
+  value ? formatDate(value, 'DD MMM YYYY, HH:mm') : undefined;
+
+const PAYMENT_BADGE: Record<string, string> = {
+  [PaymentStatus.PENDING]: 'PENDING',
+  [PaymentStatus.SUCCESSFUL]: 'PAID',
+  [PaymentStatus.FAILED]: 'FAILED',
 };
 
 const PaymentDetailsPage = () => {
   const { t } = useI18n();
   const { id } = useParams();
-  const navigate = useNavigate();
   useDocumentTitle(t('paymentDetails.docTitle'));
 
   const { payment } = useAppSelector((state) => state.payment);
   const { order } = useAppSelector((state) => state.order);
+  const { user } = useAppSelector((state) => state.auth);
+  // Only admins have the payments list; everyone else arrives from an order.
+  const isAdmin = Boolean(user?.userRoles?.some((role: UserRole) => role.role.name === 'ADMIN'));
+  const listCrumb = isAdmin
+    ? { label: t('nav.sidebar.payments'), to: '/payments' }
+    : { label: t('nav.sidebar.orders'), to: '/orders' };
 
   const { getPayment, isFetching: isFetchingPayment } = useGetPayment();
   const { getOrder, isFetching: isFetchingOrder } = useGetOrder();
@@ -76,11 +57,7 @@ const PaymentDetailsPage = () => {
     if (id) getPayment(id as UUID);
   }, [id, getPayment]);
 
-  useEffect(() => {
-    if (id) {
-      getPayment(id as UUID);
-    }
-  }, [id, getPayment]);
+  useEffect(refetchPayment, [refetchPayment]);
 
   useEffect(() => {
     if (payment?.type === PaymentType.ORDER && payment?.entityId) {
@@ -88,30 +65,22 @@ const PaymentDetailsPage = () => {
     }
   }, [payment?.entityId, payment?.type, getOrder]);
 
-  if (isFetchingPayment && !payment) {
-    return (
-      <main className="flex min-h-screen w-full items-center justify-center py-16">
-        <LoadingItem title={t('paymentDetails.loading')} />
-      </main>
-    );
-  }
+  // The store keeps the last payment viewed; only show it if it is this one.
+  const current = payment?.id === id ? payment : undefined;
 
-  if (!payment) {
+  if (!current) {
     return (
-      <main className="w-full flex flex-col gap-4 py-8 min-h-screen px-4">
-        <p className="text-sm text-(--muted)">{t('paymentDetails.notFound')}</p>
-        <menu className="w-full flex items-center gap-3">
-          <Button type="button" onClick={(e) => { e.preventDefault(); navigate(-1); }}>
+      <DetailState
+        loading={isFetchingPayment}
+        message={isFetchingPayment ? t('paymentDetails.loading') : t('paymentDetails.notFound')}
+        action={
+          <Link to={listCrumb.to} className={buttonVariants({ variant: 'outline' })}>
             {t('paymentDetails.back')}
-          </Button>
-        </menu>
-      </main>
+          </Link>
+        }
+      />
     );
   }
-
-  const amount = Number(payment.amount || 0);
-  const paymentStatusLabel =
-    t(`status.${payment.status.toLowerCase()}`);
 
   const methodLabelMap: Record<string, string> = {
     momo: t('payments.mobileMoney'),
@@ -121,237 +90,115 @@ const PaymentDetailsPage = () => {
     spenn: 'Spenn',
   };
 
-  const refunds = getPaymentRefunds(payment);
-  const legacyRefund = payment.metadata?.mvendRefund;
-  const refundLabel = refunds.length
-    ? refunds
-        .map(
-          (refund) =>
-            `${t(`paymentRefund.state.${refund.state}`)} · ${formatCurrency(refund.amount, payment.currency)}`,
-        )
-        .join(', ')
-    : legacyRefund
-      ? `${t(`paymentRefund.state.${legacyRefund.state}`)} · ${formatCurrency(legacyRefund.amount, payment.currency)} (MVend)`
-      : undefined;
-
+  const refunds = getPaymentRefunds(current);
+  const legacyRefund = current.metadata?.mvendRefund;
   const linkedOrder =
-    payment.type === PaymentType.ORDER && order?.id === payment.entityId ? order : undefined;
-
-  const stats = [
-    {
-      label: t('paymentDetails.status'),
-      value: paymentStatusLabel,
-      icon:
-        payment.status === PaymentStatus.SUCCESSFUL
-          ? faCircleCheck
-          : payment.status === PaymentStatus.FAILED
-            ? faXmarkCircle
-            : faClockRotateLeft,
-      // Settled payments carry their outcome; one still in flight stays grey.
-      iconBg: payment.status === PaymentStatus.SUCCESSFUL
-        ? 'bg-(--approve-surface) text-(--approve)'
-        : payment.status === PaymentStatus.FAILED
-          ? 'bg-(--danger-surface) text-(--danger)'
-          : 'bg-(--surface) text-(--muted)',
-    },
-    {
-      label: t('paymentDetails.amount'),
-      value: formatCurrency(amount, payment.currency),
-      icon: faMoneyBillWave,
-      iconBg: 'bg-(--ink) text-(--paper)',
-    },
-    {
-      label: t('paymentDetails.updatedAt'),
-      value: formatDateLabel(payment.updatedAt),
-      icon: faCalendarDay,
-      iconBg: 'bg-(--surface) text-(--muted)',
-    },
-  ];
+    current.type === PaymentType.ORDER && order?.id === current.entityId ? order : undefined;
 
   return (
     <InternalPage>
-      <motion.section variants={itemVariants}>
-        <InternalPageHeader
-          eyebrow={t('paymentDetails.overview')}
-          title={payment?.externalReferenceId}
-          description={t('paymentDetails.description')}
-          actions={
-            <Badge
-              variant={paymentStatusBadgeVariantMap[payment.status as PaymentStatus] ?? 'outline'}
-              className="text-xs rounded-full px-3"
-            >
-              {paymentStatusLabel}
-            </Badge>
-          }
-        />
-      </motion.section>
+      <PageHeader
+        breadcrumbs={[listCrumb]}
+        title={formatCurrency(current.amount, current.currency)}
+        status={<StatusBadge status={PAYMENT_BADGE[current.status] ?? current.status} />}
+        facts={[current.externalReferenceId, formatDateLabel(current.paidAt || current.createdAt)]
+          .filter(Boolean)
+          .join(', ')}
+        actions={
+          canRefundPayment(current) ? (
+            <Button variant="outline" onClick={() => setRefundModalOpen(true)}>
+              {t('paymentRefund.open')}
+            </Button>
+          ) : null
+        }
+      />
 
-      {/* Stats */}
-      <motion.section
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
-        variants={itemVariants}
-      >
-        {stats.map((stat) => (
-          <InternalStatCard
-            key={stat.label}
-            label={stat.label}
-            value={stat.value}
-            icon={<FontAwesomeIcon icon={stat.icon} />}
-          />
-        ))}
-      </motion.section>
+      <DetailLayout
+        main={
+          <>
+            <Section title={t('detail.details')}>
+              <KeyValueList
+                items={[
+                  { label: t('paymentDetails.method'), value: methodLabelMap[current.method] || current.method },
+                  { label: t('paymentDetails.externalReference'), value: current.externalReferenceId },
+                  { label: t('paymentDetails.descriptionLabel'), value: current.description },
+                  { label: t('paymentDetails.created'), value: formatDateLabel(current.createdAt) },
+                  { label: t('paymentDetails.updatedAt'), value: formatDateLabel(current.updatedAt) },
+                  { label: t('paymentDetails.createdBy'), value: current.createdBy?.email },
+                ]}
+              />
+            </Section>
 
-      {/* Details */}
-      <motion.section
-        className="grid grid-cols-1 gap-6 lg:grid-cols-3"
-        variants={itemVariants}
-      >
-        <InternalSectionCard
-          className="lg:col-span-2"
-          eyebrow={t('paymentDetails.eyebrow')}
-          title={t('paymentDetails.core')}
-          actions={
-            <span className="type-meta">
-              {t('paymentDetails.created')} {formatDateLabel(payment.createdAt)}
-            </span>
-          }
-        >
-          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {[
-              { label: t('paymentDetails.entityType'), value: payment.type, icon: faAddressCard },
-              { label: t('paymentDetails.externalReference'), value: payment.externalReferenceId, icon: faFileLines },
-              { label: t('paymentDetails.method'), value: methodLabelMap[payment.method] || payment.method, icon: faMoneyBillWave },
-              { label: t('paymentDetails.currency'), value: payment.currency, icon: faMoneyBillWave },
-              ...(refundLabel
-                ? [{ label: t('paymentRefund.label'), value: refundLabel, icon: faClockRotateLeft }]
-                : []),
-            ].map((item) => (
-              <li
-                key={item.label}
-                className="rounded-lg bg-(--surface) p-4"
-              >
-                <header className="flex items-center gap-3">
-                  <span className="h-9 w-9 rounded-full border border-(--line) bg-(--paper) text-(--ink) flex items-center justify-center">
-                    <FontAwesomeIcon icon={item.icon} />
-                  </span>
-                  <section>
-                    <p className="type-meta">
-                      {item.label}
-                    </p>
-                    <p className="mt-1 text-sm font-normal text-(--ink) break-all">
-                      {item.value || '—'}
-                    </p>
-                  </section>
-                </header>
-              </li>
-            ))}
+            {refunds.length || legacyRefund ? (
+              <Section title={t('detail.refunds')} flush>
+                <ul className="divide-y divide-(--line)">
+                  {refunds.map((refund) => (
+                    <li key={refund.key} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+                      <span className="min-w-0">
+                        <span className="block tabular">{formatCurrency(refund.amount, current.currency)}</span>
+                        <span className="block text-xs text-(--muted)">{formatDateLabel(refund.requestedAt)}</span>
+                      </span>
+                      <span className="text-(--muted)">{t(`paymentRefund.state.${refund.state}`)}</span>
+                    </li>
+                  ))}
+                  {!refunds.length && legacyRefund ? (
+                    <li className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+                      <span className="tabular">{formatCurrency(legacyRefund.amount, current.currency)}</span>
+                      <span className="text-(--muted)">{t(`paymentRefund.state.${legacyRefund.state}`)}</span>
+                    </li>
+                  ) : null}
+                </ul>
+              </Section>
+            ) : null}
+          </>
+        }
+        side={
+          <>
+            {current.customerName || current.customerPhone || current.customerEmail ? (
+              <Section title={t('detail.customer')}>
+                <KeyValueList
+                  items={[
+                    { label: t('paymentDetails.customerName'), value: current.customerName },
+                    { label: t('paymentDetails.customerPhone'), value: current.customerPhone },
+                    { label: t('paymentDetails.customerEmail'), value: current.customerEmail },
+                  ]}
+                />
+              </Section>
+            ) : null}
 
-            <li className="rounded-lg bg-(--surface) p-4 sm:col-span-2">
-              <header className="flex items-center gap-3">
-                <span className="h-9 w-9 rounded-full border border-(--line) bg-(--paper) text-(--ink) flex items-center justify-center">
-                  <FontAwesomeIcon icon={faFileLines} />
-                </span>
-                <section>
-                  <p className="type-meta">
-                    {t('paymentDetails.descriptionLabel')}
+            {current.type === PaymentType.ORDER ? (
+              <Section title={t('detail.order')}>
+                {linkedOrder ? (
+                  <KeyValueList
+                    items={[
+                      {
+                        label: t('paymentDetails.linkedOrderRef'),
+                        value: (
+                          <Link to={`/orders/${linkedOrder.id}`} className="underline underline-offset-2">
+                            {linkedOrder.referenceId}
+                          </Link>
+                        ),
+                      },
+                      {
+                        label: t('paymentDetails.linkedOrderStatus'),
+                        value: <StatusBadge status={linkedOrder.status} />,
+                      },
+                    ]}
+                  />
+                ) : (
+                  <p className="text-sm text-(--muted)">
+                    {isFetchingOrder ? t('paymentDetails.loadingOrder') : t('paymentDetails.orderNotFound')}
                   </p>
-                  <p className="mt-1 text-sm font-normal text-(--ink)">
-                    {payment.description || t('paymentDetails.noDescription')}
-                  </p>
-                </section>
-              </header>
-            </li>
-          </ul>
-        </InternalSectionCard>
+                )}
+              </Section>
+            ) : null}
+          </>
+        }
+      />
 
-        <InternalSectionCard
-          eyebrow={t('paymentDetails.customerContext')}
-          title={t('paymentDetails.related')}
-        >
-          <section className="mt-6 flex flex-col gap-4">
-            {[
-              { label: t('paymentDetails.customerName'), value: payment.customerName, icon: faUser },
-              { label: t('paymentDetails.customerEmail'), value: payment.customerEmail, icon: faEnvelope },
-              { label: t('paymentDetails.customerPhone'), value: payment.customerPhone, icon: faPhone },
-              { label: t('paymentDetails.createdBy'), value: payment.createdBy?.email, icon: faUserGear },
-              {
-                label: t('paymentDetails.contactVia'),
-                value:
-                  payment.type === PaymentType.ORDER
-                    ? isFetchingOrder
-                      ? t('paymentDetails.loadingOrder')
-                      : linkedOrder?.preferredContactMethod
-                        ? t(`tracking.contact.${linkedOrder.preferredContactMethod.toLowerCase()}`)
-                        : t('paymentDetails.notSet')
-                    : 'N/A',
-                icon: faComments,
-              },
-              {
-                label: t('paymentDetails.linkedOrderRef'),
-                value: payment.type === PaymentType.ORDER
-                  ? isFetchingOrder ? t('paymentDetails.loadingOrder') : linkedOrder?.referenceId || t('paymentDetails.orderNotFound')
-                  : 'N/A',
-                icon: faTruckFast,
-              },
-              {
-                label: t('paymentDetails.linkedOrderStatus'),
-                value: payment.type === PaymentType.ORDER
-                  ? isFetchingOrder ? t('paymentDetails.loadingOrder') : linkedOrder?.status ? t(`status.${linkedOrder.status.toLowerCase()}`) : '—'
-                  : 'N/A',
-                icon: faCircleCheck,
-              },
-              {
-                label: t('paymentDetails.linkedOrderOtp'),
-                value: payment.type === PaymentType.ORDER
-                  ? isFetchingOrder ? t('paymentDetails.loadingOrder') : linkedOrder?.trackingId || '—'
-                  : 'N/A',
-                icon: faHashtag,
-              },
-              { label: t('paymentDetails.updatedAt'), value: formatDateLabel(payment.updatedAt), icon: faCalendarDay },
-            ].map((item) => (
-              <article
-                key={item.label}
-                className="flex items-start gap-3 rounded-lg bg-(--surface) px-4 py-3"
-              >
-                <span className="mt-0.5 h-8 w-8 rounded-full border border-(--line) bg-(--paper) text-(--ink) flex items-center justify-center shrink-0">
-                  <FontAwesomeIcon icon={item.icon} />
-                </span>
-                <section>
-                  <p className="type-meta">
-                    {item.label}
-                  </p>
-                  <p className="mt-1 text-sm font-normal text-(--ink) break-all">
-                    {item.value || '—'}
-                  </p>
-                </section>
-              </article>
-            ))}
-          </section>
-        </InternalSectionCard>
-      </motion.section>
-
-      <motion.menu
-        variants={itemVariants}
-        className="w-full flex items-center gap-3 justify-between pb-6"
-      >
-        <Button
-          type="button"
-          onClick={(e) => { e.preventDefault(); navigate(-1); }}
-        >
-          {t('paymentDetails.back')}
-        </Button>
-        {canRefundPayment(payment) && (
-          <Button
-            type="button"
-            onClick={(e) => { e.preventDefault(); setRefundModalOpen(true); }}
-          >
-            {t('paymentRefund.open')}
-          </Button>
-        )}
-      </motion.menu>
       {refundModalOpen && (
         <RefundPaymentModal
-          payment={payment}
+          payment={current}
           open={refundModalOpen}
           onClose={closeRefundModal}
           onRefunded={refetchPayment}

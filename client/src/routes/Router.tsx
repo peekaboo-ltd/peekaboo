@@ -678,14 +678,18 @@ const Router = () => {
             />
             <Route
               path=":id"
-              element={withLocalizedSEO(
-                {
-                  seoKey: 'paymentDetail',
-                  path: '/payments',
-                  noindex: true,
-                },
-                <PaymentDetailsPage />,
-              )}
+              element={
+                <ProtectedRoute allowedRoles={[...userManagementRoles]}>
+                  {withLocalizedSEO(
+                    {
+                      seoKey: 'paymentDetail',
+                      path: '/payments',
+                      noindex: true,
+                    },
+                    <PaymentDetailsPage />,
+                  )}
+                </ProtectedRoute>
+              }
             />
           </Route>
 
