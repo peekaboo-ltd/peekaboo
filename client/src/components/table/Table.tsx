@@ -24,7 +24,6 @@ import {
 
 import { DataTablePagination } from './TablePagination';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { UnknownAction } from '@reduxjs/toolkit';
 import { SkeletonLoader } from '../inputs/Loader';
 import { useI18n } from '@/i18n/i18n';
 
@@ -39,8 +38,8 @@ interface DataTableProps<TData, TValue> {
   size?: number;
   totalCount?: number;
   totalPages?: number;
-  setPage?: (page: number) => UnknownAction;
-  setSize?: (size: number) => UnknownAction;
+  setPage?: (page: number) => unknown;
+  setSize?: (size: number) => unknown;
   isLoading?: boolean;
   noDataMessage?: string | ReactNode;
   rowClassName?: string | ((row: TData) => string);

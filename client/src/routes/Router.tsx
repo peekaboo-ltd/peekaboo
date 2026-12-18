@@ -53,7 +53,10 @@ const BusinessPlansPage = lazy(() => import('@/pages/business-plans/BusinessPlan
 const CreateBusinessPlanPage = lazy(() => import('@/pages/business-plans/CreateBusinessPlanPage'));
 const ManageBusinessPlanPage = lazy(() => import('@/pages/business-plans/ManageBusinessPlanPage'));
 const PaymentsPage = lazy(() => import('@/pages/payments/PaymentsPage'));
-const BillingPaymentsPage = lazy(() => import('@/pages/billing/BillingPaymentsPage'));
+const BillingRoute = lazy(() => import('@/pages/billing/BillingRoute'));
+const AdminBusinessBillingPage = lazy(() => import('@/pages/billing/AdminBusinessBillingPage'));
+const BusinessBillingDeliveriesPage = lazy(() => import('@/pages/billing/BusinessBillingDeliveriesPage'));
+const BusinessBillingHistoryPage = lazy(() => import('@/pages/billing/BusinessBillingHistoryPage'));
 const BillingReportPage = lazy(() => import('@/pages/billing/BillingReportPage'));
 const OrganizationOnboarding = lazy(() => import('@/pages/onboarding/OrganizationOnboarding'));
 const AdminOnboarding = lazy(() => import('@/pages/onboarding/AdminOnboarding'));
@@ -641,8 +644,12 @@ const Router = () => {
           </Route>
 
           <Route path="billing">
-            <Route index element={guarded(billingRoles, 'billingPayments', '/billing', <BillingPaymentsPage />)} />
-            <Route path="report" element={guarded(billingRoles, 'billingReport', '/billing/report', <BillingReportPage />)} />
+            <Route index element={guarded(billingRoles, 'billingPayments', '/billing', <BillingRoute />)} />
+            <Route path="deliveries" element={guarded(businessRoles, 'billingPayments', '/billing/deliveries', <BusinessBillingDeliveriesPage />)} />
+            <Route path="history" element={guarded(businessRoles, 'billingPayments', '/billing/history', <BusinessBillingHistoryPage />)} />
+            <Route path="report" element={guarded(businessRoles, 'billingReport', '/billing/report', <BillingReportPage />)} />
+            <Route path=":orgId" element={guarded(adminRoles, 'billingPayments', '/billing', <AdminBusinessBillingPage />)} />
+            <Route path=":orgId/report" element={guarded(adminRoles, 'billingReport', '/billing', <BillingReportPage />)} />
           </Route>
           <Route path="billing-payments">
             <Route index element={<RedirectWithParams to="/billing" />} />

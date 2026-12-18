@@ -2,7 +2,6 @@ import { ChevronLeftIcon, DoubleArrowLeftIcon, DoubleArrowRightIcon } from "@rad
 import { ChevronRightIcon } from "@radix-ui/react-icons";
 import { Button } from "../ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { UnknownAction } from "@reduxjs/toolkit";
 import { Table } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { formatNumbers } from "@/utils/strings.util";
@@ -16,8 +15,8 @@ interface DataTablePaginationProps<TData> {
   size?: number;
   totalCount?: number;
   totalPages?: number;
-  setPage?: (page: number) => UnknownAction;
-  setSize?: (size: number) => UnknownAction;
+  setPage?: (page: number) => unknown;
+  setSize?: (size: number) => unknown;
 }
 
 export function DataTablePagination<TData>({
@@ -118,7 +117,7 @@ export function DataTablePagination<TData>({
               if (targetPage >= 1 && targetPage <= (totalPages || 1)) {
                 table.setPageIndex(targetPage - 1);
                 if (setPage) {
-                  setPage(targetPage);
+                  setPage(targetPage - 1);
                 }
               } else if (targetPage === 0) {
                 // Allow clearing or handle as needed
