@@ -52,3 +52,8 @@ android/key.properties
 *.jks
 *.keystore
 ios/ExportOptions.plist
+
+# Build sessions
+android/.gradle/
+android/.cxx/
+android/.kotlin/

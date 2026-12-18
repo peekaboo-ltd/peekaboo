@@ -91,7 +91,7 @@ void main() {
     expect(statusKind('DELIVERED'), PkBadgeKind.completed);
     expect(statusKind('PENDING'), PkBadgeKind.pending);
     expect(statusKind('CONFIRMED'), PkBadgeKind.pending);
-    expect(statusKind('ACTIVE'), PkBadgeKind.active);
+    expect(statusKind('ACTIVE'), PkBadgeKind.completed);
     expect(statusKind('IN_TRANSIT'), PkBadgeKind.active);
     expect(statusKind('REJECTED'), PkBadgeKind.failed);
     expect(statusKind('CANCELLED'), PkBadgeKind.failed);

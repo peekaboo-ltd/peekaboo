@@ -14,9 +14,10 @@ const _completedStatuses = {
   'PAID',
   'PAYMENT_DEFERRED',
   'SUCCESSFUL',
+  'ACTIVE',
 };
 const _pendingStatuses = {'CONFIRMED', 'PENDING', 'WAITING', 'PROCESSING'};
-const _activeStatuses = {'IN_TRANSIT', 'IN_PROGRESS', 'ASSIGNED', 'ACTIVE'};
+const _activeStatuses = {'IN_TRANSIT', 'IN_PROGRESS', 'ASSIGNED'};
 const _failedStatuses = {'CANCELLED', 'REJECTED', 'FAILED', 'SUSPENDED'};
 
 /// Shared status map covering assignment and order statuses, so the list

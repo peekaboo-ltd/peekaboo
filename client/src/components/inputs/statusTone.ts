@@ -29,8 +29,8 @@ export const statusLabel = (t: (key: string) => string, status?: string | null):
 };
 
 const TONES: Record<Exclude<StatusTone, 'neutral'>, string[]> = {
-  done: ['COMPLETED', 'DELIVERED', 'ACCEPTED', 'PAID', 'BILLING_PAID', 'SUCCESSFUL', 'PAYMENT_DEFERRED', 'SUCCEEDED'],
-  progress: ['IN_TRANSIT', 'IN_PROGRESS', 'ASSIGNED', 'ACTIVE'],
+  done: ['COMPLETED', 'DELIVERED', 'ACCEPTED', 'PAID', 'BILLING_PAID', 'SUCCESSFUL', 'PAYMENT_DEFERRED', 'SUCCEEDED', 'ACTIVE'],
+  progress: ['IN_TRANSIT', 'IN_PROGRESS', 'ASSIGNED'],
   waiting: ['PENDING', 'CONFIRMED', 'WAITING', 'PROCESSING', 'REQUESTED'],
   failed: ['CANCELLED', 'REJECTED', 'FAILED', 'SUSPENDED'],
 };
