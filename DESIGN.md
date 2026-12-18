@@ -38,9 +38,10 @@ Verify with: `grep -rE '\-\[--[a-z-]+\]' --include='*.tsx' src` — must return 
 
 Every change MUST satisfy all seven. If a proposed change breaks one, the change is wrong.
 
-1. **Monochrome structure.** Layout, navigation, selection, focus, and decorative UI use white,
-   black, and the neutral ramp between them. Hue is reserved for the explicit exceptions below
-   and MUST NOT be reused as a general accent.
+1. **Black structure, colour by area.** Layout, navigation, selection, focus, text, tables and
+   forms use white, black, and the neutral ramp between them. Colour comes from four area hues
+   (§1.2), each naming one part of the business everywhere it appears. A hue MUST NOT be used
+   for an area it doesn't name, and MUST NOT be the only carrier of meaning.
 2. **Highlight = inversion ("vice versa").** The only way to mark something as selected, active,
    current, or checked is to swap ink and paper: the element takes the foreground color as its
    background and the background color as its text. Never a tint, never an accent bar in color.
@@ -87,15 +88,40 @@ black nav beside a black sidebar — is the failure mode this rule exists to pre
   to a line. `--chart-1..5` are therefore genuine hues. Multi-series charts MUST still vary
   `strokeDasharray` (see `CHART_DASH`) so the reading survives greyscale and colour-blindness.
 
-**Scope.** The four semantic families and the chart ramp are for the **authenticated app**.
-Public marketing pages, auth screens, and public order screens carry no functional hue — their
-states are expressed by fill, border style, glyph, and copy. Primary actions stay `--ink`
-everywhere; colour never marks "this is the main button", only "this is what will happen".
+**Scope.** Primary actions stay `--ink` everywhere; colour never marks "this is the main
+button", only "this is what will happen" or "this belongs to that area" (§1.2).
 
-### 1.2 Brand-accent exception (marketing emphasis only)
+### 1.2 Area hues
 
-The official brand primary `--brand-accent: #f3c70c` is the ONE permitted non-functional hue,
-and only on **public marketing pages**. It marks emphasis, never state or action:
+| Area | Hue | Tint | Strong (lines, icons on paper) | Text on the hue |
+| --- | --- | --- | --- | --- |
+| `send`: sending, pickup, the brand | `--hue-send` `#ffc83d` | `#ffedb3` | `#a67c00` | black |
+| `ride`: riders, live tracking | `--hue-ride` `#2ed3be` | `#cdf3ec` | `#0e9c89` | black |
+| `business`: businesses, plans | `--hue-business` `#7a4df5` | `#e8dfff` | `#7a4df5` | white or black |
+| `money`: payments, billing | `--hue-money` `#7c94f4` | `#dfe5fd` | `#5470e8` | black |
+
+- **Fills, dots, tiles and lines, never body text on paper.** Yellow and teal are under 3:1 on
+  white. A line or icon drawn on paper uses `-strong`. Text on a hue or tint is black; secondary
+  text on a tint uses `--muted-on-tint` (`#545454`, ≥ 5.9:1 on every tint).
+- **Selection is still inversion (constraint 2).** A selected nav item, tab or chip is black with white
+  text, never a hue. Primary buttons stay `--ink`.
+- **Black dominates.** Nav, footer, buttons, selection and text stay black. Hue marks belong to
+  content, not chrome.
+- **Bands:** at most two tinted section bands per page (`band-send`, `band-ride`,
+  `band-business`, `band-money` utilities).
+- **One bold moment per page.** On the landing page it is the drawn marker on the hero
+  headline.
+- **Signed-in app: accents only.** Sidebar section icons sit on their area tint, stat labels get
+  an area dot, charts take the area's colour. Tables, forms, modals and focus stay monochrome.
+- **Dark mode:** hues keep their hex (each reads on black); tints become
+  `color-mix(in oklab, <hue> 18–22%, black)` and `-strong` lifts to the hue.
+- **Components never hard-code a hue:** use `AreaTone` and its maps in `client/src/lib/areaTone.ts`.
+- **Mobile** uses the same four hues (`PkHues` in `mobile/lib/src/theme/tokens.dart`).
+
+### 1.3 Brand accent (the send hue)
+
+The brand primary is the send hue: `--brand-accent` is `var(--hue-send)`. It marks emphasis,
+never state or action:
 
 - **Allowed:** one `mark-accent` phrase per headline (flat `--brand-accent-soft` wash, never a
   gradient), the accent underline on select marketing links, and the `testimonial-dot` bar that
@@ -104,8 +130,8 @@ and only on **public marketing pages**. It marks emphasis, never state or action
 - **Forbidden:** button fills or text, status/state carriers of any kind, focus rings, selection
   fills, brand-mark recolouring, full-bleed accent grounds, and white text on the solid accent
   (contrast fails — `--brand-accent-ink` black is the only text ink on accent fills).
-- Same hex in dark mode; only the wash deepens (`45%` vs `30%` mix). `forced-colors: active`
-  drops the wash and falls back to `CanvasText`.
+- The hero marker is drawn, not a flat wash: an uneven SVG stroke that draws on once (§8).
+  `forced-colors: active` drops it and falls back to `CanvasText`.
 
 ---
 
@@ -240,27 +266,28 @@ working without special-casing:
 
 ### 2.2 Status
 
-Status is the one place the app uses solid colour fills. A status reads at a glance in a long
-list, so it gets a solid label with white text in one of five tones. The label text always carries
-the meaning, so colour is never the only signal. There is no icon.
+A status reads at a glance in a long list, so it gets a solid label in one of five bright tones.
+The label text always carries the meaning, so colour is never the only signal. There is no icon.
 
 | Tone | Statuses | Token | Fill |
 | --- | --- | --- | --- |
-| Done | COMPLETED, DELIVERED, ACCEPTED, PAID, SUCCESSFUL, PAYMENT_DEFERRED | `--status-done` | `#2f7d3a` |
-| In progress | IN_TRANSIT, IN_PROGRESS, ASSIGNED, ACTIVE | `--status-progress` | `#475569` |
-| Waiting on someone | PENDING, CONFIRMED, WAITING, PROCESSING, REQUESTED | `--status-waiting` | `#b5451b` |
-| Stopped | CANCELLED, REJECTED, FAILED, SUSPENDED | `--status-failed` | `#b91c1c` |
-| Nothing yet | DRAFT, CREATED, INACTIVE, ARCHIVED, anything else | `--status-neutral` | `#6b7280` |
+| Done | COMPLETED, DELIVERED, ACCEPTED, PAID, BILLING_PAID, SUCCESSFUL, PAYMENT_DEFERRED | `--status-done` | `#3ddc97`, black text |
+| In progress | IN_TRANSIT, IN_PROGRESS, ASSIGNED, ACTIVE | `--status-progress` | `#7c94f4`, black text |
+| Waiting on someone | PENDING, CONFIRMED, WAITING, PROCESSING, REQUESTED | `--status-waiting` | `#ffc83d`, black text |
+| Stopped | CANCELLED, REJECTED, FAILED, SUSPENDED | `--status-failed` | `#d93036`, white text |
+| Nothing yet | DRAFT, CREATED, INACTIVE, ARCHIVED, anything else | `--status-neutral` | `#d4d4d4`, black text |
 
-- **Shape:** 22px tall, `px-2`, 12px/400 white text, `--radius-badge` (4px) corners. Not a pill.
-- **Same fills in dark mode:** white text needs a dark fill, and each fill is at least 4.5:1
-  against white.
+- **Shape:** 22px tall, `px-2`, 12px/400 text, `--radius-badge` (4px) corners. Not a pill.
+- **Same fills in dark mode.** Each text/fill pair is at least 4.5:1 (`--status-*-on`).
+- Payment status codes (`01`, `02`, `03`) resolve through `normalizeStatus` before lookup.
 - **One component:** `components/inputs/StatusBadge` (tone from `statusTone.ts`). Pass `tone` and
   `label` for a state that isn't a status code, such as a batch row's "Valid" or "3 issues".
   `UserStatusBadge` wraps it.
 - Labels that are not states (roles, file names, counts) keep the neutral `ui/badge` variants.
 
-**Charts (`@tanstack/charts`).** Series colours come from `--chart-1..5`. Multi-series charts MUST
+**Charts (`recharts`).** Series colours come from `--chart-1..5`: the area hues at their
+`-strong` shade, so each is ≥ 3:1 on white. A single-series area chart uses a black line over a
+flat fill in the area's tint — no gradient. Multi-series charts MUST
 additionally differentiate by `strokeDasharray` (`CHART_DASH`) because hue alone fails for
 colour-blind readers and low-contrast displays. Grid lines use `--line`; axis text uses `--muted`
 at 12px/400.

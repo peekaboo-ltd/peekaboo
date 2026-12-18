@@ -83,13 +83,45 @@
   --radius-pill: 999px;
   --radius-badge: 4px;
 
-  /* Status fills. Solid with white text, the same in light and dark mode
-     because white text needs a dark fill; each is at least 4.5:1 on white. */
-  --status-done: #2f7d3a;
-  --status-progress: #475569;
-  --status-waiting: #b5451b;
-  --status-failed: #b91c1c;
-  --status-neutral: #6b7280;
+  /* ── Area hues ────────────────────────────────────────────────────────────
+     Each hue names one part of the business and means it everywhere:
+     send = sending, pickup and the brand; ride = riders and live tracking;
+     business = businesses and plans; money = payments and billing.
+     The hue is a fill, dot or tile. Never body text on paper: yellow and teal
+     sit under 3:1 on white. Text on a hue fill is black (--hue-*-on).
+     -strong is the shade for lines and icons drawn on paper (>= 3:1 on white).
+     -tint is the soft ground for tiles and bands; text on it is black, and
+     secondary text uses --muted-on-tint. */
+  --hue-send: #ffc83d;
+  --hue-send-tint: #ffedb3;
+  --hue-send-strong: #a67c00;
+  --hue-send-on: #000000;
+  --hue-ride: #2ed3be;
+  --hue-ride-tint: #cdf3ec;
+  --hue-ride-strong: #0e9c89;
+  --hue-ride-on: #000000;
+  --hue-business: #7a4df5;
+  --hue-business-tint: #e8dfff;
+  --hue-business-strong: #7a4df5;
+  --hue-business-on: #ffffff;
+  --hue-money: #7c94f4;
+  --hue-money-tint: #dfe5fd;
+  --hue-money-strong: #5470e8;
+  --hue-money-on: #000000;
+  --muted-on-tint: #545454;
+
+  /* Status fills, the same in light and dark mode. Bright fills carry black
+     text; only failed is dark enough for white. Every pair is >= 4.5:1. */
+  --status-done: #3ddc97;
+  --status-done-on: #000000;
+  --status-progress: #7c94f4;
+  --status-progress-on: #000000;
+  --status-waiting: #ffc83d;
+  --status-waiting-on: #000000;
+  --status-failed: #d93036;
+  --status-failed-on: #ffffff;
+  --status-neutral: #d4d4d4;
+  --status-neutral-on: #000000;
 
   /* ── Brand icons ─────────────────────────────────────────────────────────
      Official brand colors, one token per ink. Components in
@@ -117,14 +149,10 @@
   --brand-mastercard-center: #ff5f00;
 
   /* ── Brand accent ──────────────────────────────────────────────────────────
-     Official primary #f3c70c, spent ONLY as marketing emphasis (marker
-     highlights, micro wayfinding) on public pages. Never a button fill, never
-     a status/state carrier, never with white text on top (white on the solid
-     accent fails contrast; --brand-accent-ink is the only text ink allowed on
-     it). The soft wash is a translucent mix so it adapts to paper, dark, and
-     inverted grounds without a second palette. */
-  --brand-accent: #f3c70c;
-  --brand-accent-soft: color-mix(in oklab, var(--brand-accent) 30%, transparent);
+     The brand is the send hue. Never a button fill and never with white text
+     on top (--brand-accent-ink is the only text ink allowed on it). */
+  --brand-accent: var(--hue-send);
+  --brand-accent-soft: var(--hue-send-tint);
   --brand-accent-ink: #000000;
 
   /* Control heights — one scale for every input, select, and button.
@@ -138,11 +166,13 @@
   --dur-menu: 100ms;
   --dur-state: 200ms;
   --dur-sweep: 500ms;
-  --chart-1: #1d4ed8;
-  --chart-2: #15803d;
-  --chart-3: #b45309;
-  --chart-4: #6d28d9;
-  --chart-5: #b91c1c;
+  /* Chart lines and bars: the area hues at their -strong shade, so every
+     series is >= 3:1 on white. */
+  --chart-1: #7a4df5;
+  --chart-2: #0e9c89;
+  --chart-3: #5470e8;
+  --chart-4: #a67c00;
+  --chart-5: #d93036;
 
   /* ── Consequence ─────────────────────────────────────────────────────────
      The only two hues in the system. Structure — cards, tables, navigation,
@@ -177,20 +207,21 @@
   --info-line: #bfdbfe;
 
   /* Public marketing pages — subtle warmth without touching app semantics. */
-  --public-sky: #6ba3c7;
-  --public-sky-soft: #e8f3fa;
-  --public-sage: #6f9b7a;
-  --public-sage-soft: #eaf4ec;
-  --public-clay: #c9925a;
-  --public-clay-soft: #f8efe4;
-  --public-rose: #d48484;
-  --public-rose-soft: #faecec;
-  --public-plum: #9b87c4;
-  --public-plum-soft: #f0ebf8;
-  --public-band-1: #6ba3c7;
-  --public-band-2: #6f9b7a;
-  --public-band-3: #c9925a;
-  --public-band-4: #9b87c4;
+  /* Older public-page names, now pointing at the area hues. */
+  --public-sky: var(--hue-money);
+  --public-sky-soft: var(--hue-money-tint);
+  --public-sage: var(--hue-ride);
+  --public-sage-soft: var(--hue-ride-tint);
+  --public-clay: var(--hue-send);
+  --public-clay-soft: var(--hue-send-tint);
+  --public-rose: var(--hue-send);
+  --public-rose-soft: var(--hue-send-tint);
+  --public-plum: var(--hue-business);
+  --public-plum-soft: var(--hue-business-tint);
+  --public-band-1: var(--hue-money);
+  --public-band-2: var(--hue-ride);
+  --public-band-3: var(--hue-send);
+  --public-band-4: var(--hue-business);
 }
 
 .dark {
@@ -198,9 +229,18 @@
   /* The TikTok note is a one-color mark: white on dark grounds, per its
      brand guidelines. WhatsApp Green stays green everywhere. */
   --brand-tiktok-note: #ffffff;
-  /* Same accent hex in dark mode; only the wash deepens so the marker still
-     reads on black grounds. */
-  --brand-accent-soft: color-mix(in oklab, var(--brand-accent) 45%, transparent);
+  /* Hues hold their hex on black (each >= 4:1); tints deepen into the black
+     ground and -strong lifts to the hue itself. */
+  --hue-send-tint: color-mix(in oklab, var(--hue-send) 18%, black);
+  --hue-send-strong: var(--hue-send);
+  --hue-ride-tint: color-mix(in oklab, var(--hue-ride) 18%, black);
+  --hue-ride-strong: var(--hue-ride);
+  --hue-business-tint: color-mix(in oklab, var(--hue-business) 22%, black);
+  --hue-business-strong: #a585ff;
+  --hue-money-tint: color-mix(in oklab, var(--hue-money) 20%, black);
+  --hue-money-strong: var(--hue-money);
+  --muted-on-tint: #b8b8b8;
+  --brand-accent-soft: color-mix(in oklab, var(--hue-send) 45%, transparent);
   --paper: #000000;
   --ink: #ffffff;
   --surface: #141414;
@@ -218,10 +258,10 @@
   --overlay: rgba(0, 0, 0, 0.72);
   --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.55);
   --shadow-modal: 0 8px 40px rgba(0, 0, 0, 0.7);
-  --chart-1: #60a5fa;
-  --chart-2: #4ade80;
-  --chart-3: #fbbf24;
-  --chart-4: #c4b5fd;
+  --chart-1: #a585ff;
+  --chart-2: #2ed3be;
+  --chart-3: #7c94f4;
+  --chart-4: #ffc83d;
   --chart-5: #f87171;
 
   /* The 700s read at 3.4:1 on black — below the floor. Dark mode keeps the
@@ -244,20 +284,6 @@
   --info-line: #1e3a5f;
   --on-consequence: #000000;
 
-  --public-sky: #8ec0e4;
-  --public-sky-soft: #142028;
-  --public-sage: #8fbf9f;
-  --public-sage-soft: #152018;
-  --public-clay: #d4a574;
-  --public-clay-soft: #221a12;
-  --public-rose: #e8a4a4;
-  --public-rose-soft: #241414;
-  --public-plum: #b8a4d4;
-  --public-plum-soft: #1c1824;
-  --public-band-1: #8ec0e4;
-  --public-band-2: #8fbf9f;
-  --public-band-3: #d4a574;
-  --public-band-4: #b8a4d4;
 }
 
 :root,
@@ -488,6 +514,25 @@ button[aria-current='page'],
   .testimonial-dot[aria-selected='true']::after {
     background-color: CanvasText;
   }
+}
+
+/* A tinted section ground in one area hue. Secondary text darkens to stay
+   >= 4.5:1 on the tint. At most two bands per page (DESIGN.md). */
+@utility band-send {
+  background-color: var(--hue-send-tint);
+  --muted: var(--muted-on-tint);
+}
+@utility band-ride {
+  background-color: var(--hue-ride-tint);
+  --muted: var(--muted-on-tint);
+}
+@utility band-business {
+  background-color: var(--hue-business-tint);
+  --muted: var(--muted-on-tint);
+}
+@utility band-money {
+  background-color: var(--hue-money-tint);
+  --muted: var(--muted-on-tint);
 }
 
 @utility home-scroll-target {

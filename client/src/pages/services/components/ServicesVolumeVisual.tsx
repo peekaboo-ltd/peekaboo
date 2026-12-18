@@ -61,7 +61,7 @@ const ServicesVolumeVisual = ({
             x={band.x + 36}
             y={320 - band.height - 10}
             textAnchor="middle"
-            fill={band.fill}
+            fill="var(--ink)"
             fontSize="11"
             fontFamily="inherit"
           >
@@ -70,18 +70,11 @@ const ServicesVolumeVisual = ({
         </g>
       ))}
 
-      <defs>
-        <linearGradient id="volume-trend" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="var(--public-band-1)" stopOpacity="0.5" />
-          <stop offset="50%" stopColor="var(--public-band-2)" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="var(--public-band-4)" stopOpacity="0.4" />
-        </linearGradient>
-      </defs>
-
       <path
         d="M 48 300 L 432 108"
         fill="none"
-        stroke="url(#volume-trend)"
+        stroke="var(--ink)"
+        strokeOpacity="0.45"
         strokeWidth="2"
         strokeDasharray="6 5"
       />

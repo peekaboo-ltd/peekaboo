@@ -42,7 +42,17 @@ const LOOKUP = new Map<string, StatusTone>(
 export const getStatusTone = (status?: string | null): StatusTone =>
   (status && LOOKUP.get(normalizeStatus(status))) || 'neutral';
 
+/** Fill and text per tone. Bright fills carry black text; failed carries white. */
 export const STATUS_TONE_CLASS: Record<StatusTone, string> = {
+  done: 'bg-(--status-done) text-(--status-done-on)',
+  progress: 'bg-(--status-progress) text-(--status-progress-on)',
+  waiting: 'bg-(--status-waiting) text-(--status-waiting-on)',
+  failed: 'bg-(--status-failed) text-(--status-failed-on)',
+  neutral: 'bg-(--status-neutral) text-(--status-neutral-on)',
+};
+
+/** The fill alone, for bars and dots that show a status without text. */
+export const STATUS_TONE_FILL: Record<StatusTone, string> = {
   done: 'bg-(--status-done)',
   progress: 'bg-(--status-progress)',
   waiting: 'bg-(--status-waiting)',
@@ -52,4 +62,4 @@ export const STATUS_TONE_CLASS: Record<StatusTone, string> = {
 
 /** Shared by StatusBadge and the Badge status variants. */
 export const STATUS_PILL_CLASS =
-  'inline-flex h-[22px] w-fit shrink-0 items-center whitespace-nowrap rounded-(--radius-badge) px-2 text-xs font-normal text-white';
+  'inline-flex h-[22px] w-fit shrink-0 items-center whitespace-nowrap rounded-(--radius-badge) px-2 text-xs font-normal';
