@@ -52,7 +52,7 @@ const HeroHeadline = ({
             )
           : businessTitle1}
         <br />
-        <span className="mark-accent">
+        <span key={activeTab} className="mark-drawn">
           {isPersonal ? personalTitle2 : businessTitle2} {t('home.headline.kigali')}
         </span>
       </h1>

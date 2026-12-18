@@ -93,7 +93,7 @@ const PlanCard = ({
       )}
     >
       {isRecommended ? (
-        <span className="absolute -top-2.5 left-5 inline-flex h-5 items-center rounded-(--radius-pill) bg-(--ink) px-2.5 text-[0.6875rem] font-medium tracking-wide text-(--paper) uppercase">
+        <span className="absolute -top-2.5 left-5 inline-flex h-5 items-center rounded-(--radius-pill) bg-(--hue-business) px-2.5 text-xs text-(--hue-business-on)">
           {plan.badge || recommendedLabel || t('plans.mostPopular')}
         </span>
       ) : null}

@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import type { SizableIcon } from '@/components/icons/brands';
 import { useI18n } from '@/i18n/i18n';
 import LandingSection from './LandingSection';
+import { ChatTile } from './illustrations';
 
 interface SupportContact {
   icon: SizableIcon;
@@ -37,6 +38,7 @@ const SupportSection = ({ contacts }: SupportSectionProps) => {
       id="support"
       title={t('landing.help.title')}
       description={t('landing.help.description')}
+      art={<ChatTile />}
       actions={
         <Link to="/contact" className="text-sm text-(--ink) underline underline-offset-4 hover:no-underline">
           {t('landing.help.contact')}

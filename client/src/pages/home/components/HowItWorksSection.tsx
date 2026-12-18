@@ -63,7 +63,14 @@ const HowItWorksSection = ({ steps, onScrollToForm }: HowItWorksSectionProps) =>
           )}
         />
         {steps.map((step, index) => {
-          const isEnd = index === 0 || index === steps.length - 1;
+          // Pickup in the send hue, the handover with the rider in the ride
+          // hue, and the drop-off back in the brand yellow inside a black ring.
+          const dot =
+            index === 0
+              ? 'bg-(--hue-send)'
+              : index === steps.length - 1
+                ? 'bg-(--hue-send) ring-2 ring-(--ink) ring-offset-2 ring-offset-(--paper)'
+                : 'bg-(--hue-ride)';
           return (
             <li key={step.step} className="relative pb-8 pl-8 last:pb-0 md:pb-0 md:pl-0">
               {/* On small screens the route runs down the left edge instead. */}
@@ -77,7 +84,7 @@ const HowItWorksSection = ({ steps, onScrollToForm }: HowItWorksSectionProps) =>
                 aria-hidden="true"
                 className={cn(
                   'absolute top-0 left-0 size-3 rounded-full border border-(--ink) md:relative md:block',
-                  isEnd ? 'bg-(--brand-accent)' : 'bg-(--paper)',
+                  dot,
                 )}
               />
               <p className="text-xs text-(--muted) md:mt-5">{t('landing.how.step', { number: index + 1 })}</p>

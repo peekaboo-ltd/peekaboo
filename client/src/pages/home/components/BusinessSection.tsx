@@ -4,6 +4,7 @@ import PlanCard from '@/pages/services/PlanCard';
 import { useI18n } from '@/i18n/i18n';
 import type { BusinessPlan } from '@/types/businessPlan.type';
 import LandingSection from './LandingSection';
+import { InvoiceTile } from './illustrations';
 
 interface BusinessSectionProps {
   features: { title: string; description: string }[];
@@ -12,13 +13,14 @@ interface BusinessSectionProps {
   onContactClick: () => void;
 }
 
-/** What a business gets, then what it costs, on the page's one grey band. */
+/** What a business gets, then what it costs, on the business band. */
 const BusinessSection = ({ features, plans, plansLoading, onContactClick }: BusinessSectionProps) => {
   const { t } = useI18n();
   return (
     <LandingSection
       id="business-plans"
-      band
+      band="business"
+      art={<InvoiceTile />}
       title={t('landing.business.title')}
       description={t('landing.business.description')}
       actions={
@@ -52,9 +54,9 @@ const BusinessSection = ({ features, plans, plansLoading, onContactClick }: Busi
         ) : null
       }
     >
-      <ul data-reveal-stagger className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-2 sm:gap-x-8">
+      <ul data-reveal-stagger className="grid grid-cols-1 border-t border-(--ink)/15 sm:grid-cols-2 sm:gap-x-8">
         {features.map((feature) => (
-          <li key={feature.title} className="border-b border-(--line) py-5">
+          <li key={feature.title} className="border-b border-(--ink)/15 py-5">
             <h3 className="text-sm text-(--ink)">{feature.title}</h3>
             <p className="mt-1 text-sm leading-[1.6] text-(--muted)">{feature.description}</p>
           </li>

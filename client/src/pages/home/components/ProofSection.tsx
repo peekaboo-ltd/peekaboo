@@ -2,6 +2,7 @@ import { useI18n } from '@/i18n/i18n';
 import type { LandingStats } from '@/types/landing.type';
 import { formatNumbers } from '@/utils/strings.util';
 import LandingSection from './LandingSection';
+import { MotoTile } from './illustrations';
 
 /** Live numbers from the platform, and the three promises behind them. */
 const ProofSection = ({ landingStats }: { landingStats?: LandingStats }) => {
@@ -19,7 +20,7 @@ const ProofSection = ({ landingStats }: { landingStats?: LandingStats }) => {
   ];
 
   return (
-    <LandingSection title={t('landing.proof.title')} description={t('landing.proof.description')}>
+    <LandingSection band="ride" title={t('landing.proof.title')} description={t('landing.proof.description')} art={<MotoTile />}>
       {stats.length ? (
         <dl className="mb-10 grid grid-cols-2 gap-8">
           {stats.map((stat) => (
@@ -32,9 +33,9 @@ const ProofSection = ({ landingStats }: { landingStats?: LandingStats }) => {
           ))}
         </dl>
       ) : null}
-      <ul data-reveal-stagger className="grid grid-cols-1 border-t border-(--line) sm:grid-cols-3 sm:gap-8">
+      <ul data-reveal-stagger className="grid grid-cols-1 border-t border-(--ink)/15 sm:grid-cols-3 sm:gap-8">
         {promises.map((promise) => (
-          <li key={promise.title} className="border-b border-(--line) py-5 sm:border-b-0">
+          <li key={promise.title} className="border-b border-(--ink)/15 py-5 sm:border-b-0">
             <h3 className="text-sm text-(--ink)">{promise.title}</h3>
             <p className="mt-1 text-sm leading-[1.6] text-(--muted)">{promise.description}</p>
           </li>
