@@ -11,6 +11,7 @@ import { organizationMessages } from './organizationMessages';
 import { dashboardMessages } from './dashboardMessages';
 import { remainingSharedMessages } from './remainingSharedMessages';
 import { billingMessages } from './billingMessages';
+import { landingMessages } from './landingMessages';
 import { riderManagementMessages } from './riderManagementMessages';
 import { seoMessages } from './seoMessages';
 import { detailPageMessages } from './detailPageMessages';
@@ -25,6 +26,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...detailPageMessages.en,
     ...remainingSharedMessages.en,
     ...billingMessages.en,
+    ...landingMessages.en,
     ...riderManagementMessages.en,
     ...batchMessages.en,
     ...assignmentMessages.en,
@@ -686,6 +688,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...detailPageMessages.fr,
     ...remainingSharedMessages.fr,
     ...billingMessages.fr,
+    ...landingMessages.fr,
     ...riderManagementMessages.fr,
     ...batchMessages.fr,
     ...assignmentMessages.fr,
@@ -1347,6 +1350,7 @@ export const extendedMessages: Record<Language, Record<string, string>> = {
     ...detailPageMessages.rw,
     ...remainingSharedMessages.rw,
     ...billingMessages.rw,
+    ...landingMessages.rw,
     ...riderManagementMessages.rw,
     ...batchMessages.rw,
     ...assignmentMessages.rw,

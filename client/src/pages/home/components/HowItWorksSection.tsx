@@ -1,61 +1,93 @@
-import { ArrowRight } from 'lucide-react';
-import type { ComponentType, SVGProps } from 'react';
-import type { HowItWorksStep } from '../home.types';
-import { Button } from '@/components/ui/button';
-import PublicIconBadge, { publicAccentAt } from '@/components/public/PublicIconBadge';
+import { useEffect, useRef, useState } from 'react';
+import Button from '@/components/inputs/Button';
 import { useI18n } from '@/i18n/i18n';
+import { cn } from '@/lib/utils';
+import type { HowItWorksStep } from '../home.types';
+import LandingSection from './LandingSection';
 
 interface HowItWorksSectionProps {
   steps: HowItWorksStep[];
   onScrollToForm: () => void;
 }
 
-type StepIcon = ComponentType<SVGProps<SVGSVGElement> & { 'aria-hidden'?: boolean }>;
-
+/**
+ * The three steps sit on one route, pickup to drop-off. The line draws once
+ * when the section comes into view; that is the page's only entrance motion,
+ * and it is skipped when the reader prefers reduced motion.
+ */
 const HowItWorksSection = ({ steps, onScrollToForm }: HowItWorksSectionProps) => {
   const { t } = useI18n();
-  return (
-  <section id="how-it-works" className="section-rhythm w-full border-(--line) bg-(--paper)">
-    <div className="app-container">
-      <header className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <hgroup>
-          <p className="type-eyebrow">{t('home.how.eyebrow')}</p>
-          <h2 className="type-h2 mt-2">
-            {t('home.how.title')}
-          </h2>
-        </hgroup>
-        <div className="flex flex-col items-start gap-4 md:items-end">
-          <p className="max-w-[46ch] text-sm leading-[1.55] text-(--muted)">
-            {t('home.how.description')}
-          </p>
-          <Button type="button" onClick={onScrollToForm} className="link-arrow">
-            {t('home.how.action')}
-            <ArrowRight data-slot="icon" className="size-4" aria-hidden="true" />
-          </Button>
-        </div>
-      </header>
+  const routeRef = useRef<HTMLOListElement>(null);
+  const [drawn, setDrawn] = useState(false);
 
-      <ol className="grid gap-6 md:grid-cols-3">
+  useEffect(() => {
+    const element = routeRef.current;
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      setDrawn(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setDrawn(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const line = 'bg-(--ink) transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+
+  return (
+    <LandingSection
+      id="how-it-works"
+      title={t('home.how.title')}
+      description={t('home.how.description')}
+      actions={
+        <Button type="button" onClick={onScrollToForm}>
+          {t('landing.how.action')}
+        </Button>
+      }
+    >
+      <ol ref={routeRef} className="relative grid grid-cols-1 md:grid-cols-3 md:gap-8">
+        {/* The route across all three stops, from the first dot to the last. */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute top-[5.5px] left-1.5 hidden h-px origin-left md:block md:right-[calc((100%-4rem)/3-6px)]',
+            line,
+            drawn ? 'scale-x-100' : 'scale-x-0',
+          )}
+        />
         {steps.map((step, index) => {
-          const Icon = step.icon as StepIcon;
+          const isEnd = index === 0 || index === steps.length - 1;
           return (
-            <li key={step.step} className="relative rounded-md border border-(--line) p-6">
-              <div className="flex items-center justify-between gap-4">
-                <span className="type-meta">0{index + 1}</span>
-                <PublicIconBadge
-                  icon={Icon}
-                  tone={publicAccentAt(index)}
-                  size="md"
+            <li key={step.step} className="relative pb-8 pl-8 last:pb-0 md:pb-0 md:pl-0">
+              {/* On small screens the route runs down the left edge instead. */}
+              {index < steps.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className={cn('absolute top-3 bottom-0 left-[5.5px] w-px origin-top md:hidden', line, drawn ? 'scale-y-100' : 'scale-y-0')}
                 />
-              </div>
-              <h3 className="type-h3 mt-8">{step.title}</h3>
-              <p className="mt-3 text-sm leading-[1.55] text-(--muted)">{step.description}</p>
+              ) : null}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute top-0 left-0 size-3 rounded-full border border-(--ink) md:relative md:block',
+                  isEnd ? 'bg-(--brand-accent)' : 'bg-(--paper)',
+                )}
+              />
+              <p className="text-xs text-(--muted) md:mt-5">{t('landing.how.step', { number: index + 1 })}</p>
+              <h3 className="type-h3 mt-1">{step.title}</h3>
+              <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-(--muted)">{step.description}</p>
             </li>
           );
         })}
       </ol>
-    </div>
-  </section>
+    </LandingSection>
   );
 };
 
