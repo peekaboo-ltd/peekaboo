@@ -16,6 +16,7 @@ import '../widgets/pk_button.dart';
 import '../widgets/pk_card.dart';
 import '../widgets/pk_icon_button.dart';
 import '../widgets/pk_section_card.dart';
+import '../widgets/pk_skeleton.dart';
 import '../widgets/pk_text_field.dart';
 
 /// Profile screen ported from mobile/app/(tabs)/profile.tsx: avatar
@@ -261,10 +262,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final stats = ref.watch(dashboardProvider).stats;
 
     if (user == null) {
+      if (auth.isLoading) {
+        return Scaffold(
+          body: const SafeArea(
+            child: ProfileSkeleton(),
+          ),
+        );
+      }
       return Scaffold(
         body: Center(
           child: Text(
-            auth.isLoading ? tr('profile.loading') : tr('profile.noData'),
+            tr('profile.noData'),
             style: type.body.copyWith(color: t.muted),
           ),
         ),

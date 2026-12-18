@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
 import 'pk_card.dart';
 import 'pk_icon_button.dart';
+import 'pk_skeleton.dart';
 
 /// Inline error card: icon + copy, no colored variants (toast rule, §6.4).
 class ErrorView extends StatelessWidget {
@@ -41,7 +42,8 @@ class ErrorView extends StatelessWidget {
   }
 }
 
-/// Static loading placeholder blocks (surface fill, no shimmer animation).
+/// Loading placeholder block. Delegates to [PkSkeleton], which pulses and
+/// caps the corner radius at the control radius.
 class SkeletonBlock extends StatelessWidget {
   final double height;
   final double? width;
@@ -51,20 +53,12 @@ class SkeletonBlock extends StatelessWidget {
     super.key,
     required this.height,
     this.width,
-    this.radius = PkSpace.radiusCard,
+    this.radius = PkSpace.radiusControl,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: width,
-      decoration: BoxDecoration(
-        color: context.tokens.surface,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      PkSkeleton(height: height, width: width, radius: radius);
 }
 
 class AssignmentSkeletonCard extends StatelessWidget {
@@ -104,7 +98,8 @@ class AssignmentDetailsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SingleChildScrollView(
+    return const PkSkeletonRegion(
+      child: SingleChildScrollView(
       padding: EdgeInsets.all(PkSpace.s16),
       child: Column(
         children: [
@@ -114,6 +109,7 @@ class AssignmentDetailsSkeleton extends StatelessWidget {
           SizedBox(height: PkSpace.s16),
           SkeletonBlock(height: 160),
         ],
+      ),
       ),
     );
   }
