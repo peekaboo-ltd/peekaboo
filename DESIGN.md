@@ -257,14 +257,12 @@ additionally differentiate by `strokeDasharray` (`CHART_DASH`) because hue alone
 colour-blind readers and low-contrast displays. Grid lines use `--line`; axis text uses `--muted`
 at 12px/400.
 
-Three components cover every chart in the app, and a new chart SHOULD be one of them rather than
-a fourth bespoke file:
+One component covers every chart in the app, and a new chart SHOULD use it rather than
+a bespoke file:
 
 | Component | Use |
 | --- | --- |
 | `components/charts/SeriesChart` | Any cartesian chart. `kind` is `line`, `bar`, or `area` — these differ by one mark, so they are a prop, not three files. |
-| `components/charts/DonutChart` | Part-to-whole. Renders its legend as real text beside the arcs, so categories stay selectable and translatable. |
-| `components/charts/Sparkline` | A trend shape beside a number that already states the value. No axes, no grid, no tooltip. |
 
 Every chart takes a required `ariaLabel`: marks carry no text, so without it the chart is invisible
 to a screen reader.
