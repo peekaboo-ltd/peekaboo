@@ -154,3 +154,16 @@ export const InlineSkeleton = ({ className }: { className?: string }) => (
     )}
   />
 );
+
+/** A public page while its code loads: the bar, then a heading and text. */
+export const PublicPageSkeleton = () => (
+  <LoadingRegion className="min-h-screen bg-(--paper)">
+    <div className="h-14 border-b border-(--line)" />
+    <div className="app-container flex flex-col gap-4 pt-12">
+      <Skeleton className="h-9 w-2/3 max-w-xl" />
+      <Skeleton className="h-4 w-full max-w-2xl" />
+      <Skeleton className="h-4 w-4/5 max-w-xl" />
+      <Skeleton className="mt-6 h-64 w-full rounded-(--radius-card)" />
+    </div>
+  </LoadingRegion>
+);

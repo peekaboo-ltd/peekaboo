@@ -1,68 +1,67 @@
-import { ReactElement } from 'react';
+import { lazy, ReactElement, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Home } from '../pages/home';
-import { PublicOrderDetails, TrackOrder } from '../pages/public/orders';
-import PublicOrderTracking from '@/pages/public/orders/PublicOrderTracking';
-import OrderDetailsRoute from '@/pages/orders/OrderDetailsRoute';
-import PublicOrderPaymentSuccess from '@/pages/public/orders/PublicOrderPaymentSuccess';
-import PublicOrderPaymentPending from '@/pages/public/orders/PublicOrderPaymentPending';
 import PublicLayout from '@/containers/navigation/PublicLayout';
 import { NotFoundPage, UnauthorizedPage } from '../pages/common';
 import { Login, RegisterPage } from '@/pages/auth';
-import AuthCallback from '@/pages/auth/AuthCallback';
-import ForgotPassword from '@/pages/auth/ForgotPassword';
-import ResetPassword from '@/pages/auth/ResetPassword';
-import CompleteAccount from '@/pages/auth/CompleteAccount';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Dashboard } from '@/pages/dashboard';
 import { AuthenticatedLayout } from '../containers/navigation/AuthenticatedLayout';
-import { OrdersPage } from '@/pages/orders';
-import { OrderAssignmentsPage } from '@/pages/order-assignments';
-import {
-  UsersPage,
-  UserProfilePage,
-  UserDetailsPage,
-  UsersTrackingPage,
-  UserLocationHistoryPage,
-  RiderManagementPage,
-  RiderPerformanceDetailsPage,
-  RiderAttendanceDetailsPage,
-  RiderProblemReportDetailsPage,
-} from '@/pages/users';
-import { About, OrderFees } from '@/pages/about';
-import { PublicServiceDetailsPage, Services } from '@/pages/services';
-import { ContactUsPage } from '@/pages/contact';
-import {
-  LegalPage,
-  TermsAndConditionsPage,
-  RefundPolicyPage,
-  CancellationPolicyPage,
-} from '@/pages/legal';
-import {
-  InviteOrganization,
-  OrganizationSettingsPage,
-  OrganizationsPage,
-  ManageOrganizationPage,
-} from '@/pages/organizations';
-import {
-  BusinessPlansPage,
-  CreateBusinessPlanPage,
-  ManageBusinessPlanPage,
-} from '@/pages/business-plans';
-import { PaymentsPage } from '@/pages/payments';
-import { BillingPaymentsPage, BillingReportPage } from '@/pages/billing';
-import {
-  OrganizationOnboarding,
-  AdminOnboarding,
-  UserManagementOnboarding,
-  CompleteOnboarding,
-} from '@/pages/onboarding';
 import SessionExpiredModal from '@/components/auth/SessionExpiredModal';
-import BatchesPage from '@/pages/batches/BatchesPage';
-import BatchDetailsPage from '@/pages/batches/BatchDetailsPage';
-import BatchPreviewPage from '@/pages/batches/BatchPreviewPage';
-import OrderAssignmentDetails from '@/pages/order-assignments/OrderAssignmentDetails';
-import PaymentDetailsPage from '@/pages/payments/PaymentDetailsPage';
+import { PublicPageSkeleton } from '@/components/skeletons';
+
+// Every page except the home page, sign-in and the error pages loads on
+// demand, so the first visit downloads only what it shows. Signed-in pages
+// fall back to a skeleton inside the app shell (AuthenticatedLayout).
+const PublicOrderDetails = lazy(() => import('@/pages/public/orders/PublicOrderDetails'));
+const TrackOrder = lazy(() => import('@/pages/public/orders/TrackOrder'));
+const PublicOrderTracking = lazy(() => import('@/pages/public/orders/PublicOrderTracking'));
+const OrderDetailsRoute = lazy(() => import('@/pages/orders/OrderDetailsRoute'));
+const PublicOrderPaymentSuccess = lazy(() => import('@/pages/public/orders/PublicOrderPaymentSuccess'));
+const PublicOrderPaymentPending = lazy(() => import('@/pages/public/orders/PublicOrderPaymentPending'));
+const AuthCallback = lazy(() => import('@/pages/auth/AuthCallback'));
+const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
+const CompleteAccount = lazy(() => import('@/pages/auth/CompleteAccount'));
+const Dashboard = lazy(() => import('@/pages/dashboard/Dashboard'));
+const OrdersPage = lazy(() => import('@/pages/orders/OrdersPage'));
+const OrderAssignmentsPage = lazy(() => import('@/pages/order-assignments/OrderAssignmentsPage'));
+const UsersPage = lazy(() => import('@/pages/users/UsersPage'));
+const UserProfilePage = lazy(() => import('@/pages/users/UserProfilePage'));
+const UserDetailsPage = lazy(() => import('@/pages/users/UserDetailsPage'));
+const UsersTrackingPage = lazy(() => import('@/pages/users/UsersTrackingPage'));
+const UserLocationHistoryPage = lazy(() => import('@/pages/users/UserLocationHistoryPage'));
+const RiderManagementPage = lazy(() => import('@/pages/users/RiderManagementPage'));
+const RiderPerformanceDetailsPage = lazy(() => import('@/pages/users/RiderPerformanceDetailsPage'));
+const RiderAttendanceDetailsPage = lazy(() => import('@/pages/users/RiderAttendanceDetailsPage'));
+const RiderProblemReportDetailsPage = lazy(() => import('@/pages/users/RiderProblemReportDetailsPage'));
+const About = lazy(() => import('@/pages/about/About'));
+const OrderFees = lazy(() => import('@/pages/about/OrderFees'));
+const Services = lazy(() => import('@/pages/services/Services'));
+const PublicServiceDetailsPage = lazy(() => import('@/pages/services/PublicServiceDetailsPage'));
+const ContactUsPage = lazy(() => import('@/pages/contact/ContactUsPage'));
+const LegalPage = lazy(() => import('@/pages/legal/LegalPage'));
+const TermsAndConditionsPage = lazy(() => import('@/pages/legal/TermsAndConditionsPage'));
+const RefundPolicyPage = lazy(() => import('@/pages/legal/RefundPolicyPage'));
+const CancellationPolicyPage = lazy(() => import('@/pages/legal/CancellationPolicyPage'));
+const InviteOrganization = lazy(() => import('@/pages/organizations/InviteOrganization'));
+const OrganizationSettingsPage = lazy(() => import('@/pages/organizations/OrganizationSettingsPage'));
+const OrganizationsPage = lazy(() => import('@/pages/organizations/OrganizationsPage'));
+const ManageOrganizationPage = lazy(() => import('@/pages/organizations/ManageOrganizationPage'));
+const BusinessPlansPage = lazy(() => import('@/pages/business-plans/BusinessPlansPage'));
+const CreateBusinessPlanPage = lazy(() => import('@/pages/business-plans/CreateBusinessPlanPage'));
+const ManageBusinessPlanPage = lazy(() => import('@/pages/business-plans/ManageBusinessPlanPage'));
+const PaymentsPage = lazy(() => import('@/pages/payments/PaymentsPage'));
+const BillingPaymentsPage = lazy(() => import('@/pages/billing/BillingPaymentsPage'));
+const BillingReportPage = lazy(() => import('@/pages/billing/BillingReportPage'));
+const OrganizationOnboarding = lazy(() => import('@/pages/onboarding/OrganizationOnboarding'));
+const AdminOnboarding = lazy(() => import('@/pages/onboarding/AdminOnboarding'));
+const UserManagementOnboarding = lazy(() => import('@/pages/onboarding/UserManagementOnboarding'));
+const CompleteOnboarding = lazy(() => import('@/pages/onboarding/CompleteOnboarding'));
+const BatchesPage = lazy(() => import('@/pages/batches/BatchesPage'));
+const BatchDetailsPage = lazy(() => import('@/pages/batches/BatchDetailsPage'));
+const BatchPreviewPage = lazy(() => import('@/pages/batches/BatchPreviewPage'));
+const OrderAssignmentDetails = lazy(() => import('@/pages/order-assignments/OrderAssignmentDetails'));
+const PaymentDetailsPage = lazy(() => import('@/pages/payments/PaymentDetailsPage'));
 import LocalizedSEO from '@/components/seo/LocalizedSEO';
 import RedirectWithParams from './RedirectWithParams';
 
@@ -107,6 +106,7 @@ const guarded = (
 const Router = () => {
   return (
     <>
+      <Suspense fallback={<PublicPageSkeleton />}>
       <Routes>
         {/* ─── Public layout ───────────────────────────────────────────────── */}
         <Route path="/" element={<PublicLayout />}>
@@ -689,6 +689,7 @@ const Router = () => {
           )}
         />
       </Routes>
+      </Suspense>
       <SessionExpiredModal />
     </>
   );
