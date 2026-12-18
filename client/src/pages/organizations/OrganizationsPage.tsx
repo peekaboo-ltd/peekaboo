@@ -90,7 +90,7 @@ const OrganizationsPage = () => {
         />
       </motion.section>
 
-      <StatStrip
+      <StatStrip tone="business"
         loading={isFetching}
         items={[
           { label: t('organizations.total'), value: stats?.total?.toString() ?? '0' },

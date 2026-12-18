@@ -40,7 +40,7 @@ const BusinessBillingPage = () => {
         </Section>
       ) : (
         <>
-          <StatStrip
+          <StatStrip tone="money"
             items={[
               { label: t('billing.amountDueNow'), value: formatCurrency(billing.amount, billing.currency) },
               { label: t('billing.deliveriesSoFar'), value: billing.totalOrders, to: '/billing/deliveries' },

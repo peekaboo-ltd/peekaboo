@@ -45,37 +45,37 @@ export const getDashboardStats = (
     case RoleTypes.STAFF:
       if (!isAdmin(metrics)) return [];
       return [
-        { label: t('dashboard.metric.totalOrders'), value: count(metrics.totalOrders), to: '/orders' },
-        { label: t('dashboard.metric.ordersThisMonth'), value: count(metrics.ordersThisMonth), to: '/orders' },
-        { label: t('dashboard.metric.activeAssignments'), value: count(metrics.activeAssignments), to: '/assignments' },
-        { label: t('dashboard.metric.totalRevenue'), value: money(metrics.totalRevenue), to: '/payments' },
-        { label: t('dashboard.metric.activeRiders'), value: count(metrics.activeRiders), to: '/riders' },
+        { label: t('dashboard.metric.totalOrders'), value: count(metrics.totalOrders), to: '/orders', tone: 'send' },
+        { label: t('dashboard.metric.ordersThisMonth'), value: count(metrics.ordersThisMonth), to: '/orders', tone: 'send' },
+        { label: t('dashboard.metric.activeAssignments'), value: count(metrics.activeAssignments), to: '/assignments', tone: 'ride' },
+        { label: t('dashboard.metric.totalRevenue'), value: money(metrics.totalRevenue), to: '/payments', tone: 'money' },
+        { label: t('dashboard.metric.activeRiders'), value: count(metrics.activeRiders), to: '/riders', tone: 'ride' },
       ];
     case RoleTypes.BUSINESS:
       if (!isBusiness(metrics)) return [];
       return [
-        { label: t('dashboard.metric.totalOrders'), value: count(metrics.totalOrders), to: '/orders' },
-        { label: t('dashboard.metric.activeOrders'), value: count(metrics.activeOrders), to: `/orders?status=${ACTIVE_ORDER_STATUSES}` },
-        { label: t('dashboard.metric.completedOrders'), value: count(metrics.completedOrders), to: `/orders?status=${DONE_ORDER_STATUSES}` },
-        { label: t('dashboard.metric.deliverySuccessRate'), value: percent(metrics.deliverySuccessRate) },
-        { label: t('dashboard.metric.billingPayments'), value: money(metrics.billingAndPaymentsThisMonth), to: '/billing' },
+        { label: t('dashboard.metric.totalOrders'), value: count(metrics.totalOrders), to: '/orders', tone: 'send' },
+        { label: t('dashboard.metric.activeOrders'), value: count(metrics.activeOrders), to: `/orders?status=${ACTIVE_ORDER_STATUSES}`, tone: 'send' },
+        { label: t('dashboard.metric.completedOrders'), value: count(metrics.completedOrders), to: `/orders?status=${DONE_ORDER_STATUSES}`, tone: 'send' },
+        { label: t('dashboard.metric.deliverySuccessRate'), value: percent(metrics.deliverySuccessRate), tone: 'send' },
+        { label: t('dashboard.metric.billingPayments'), value: money(metrics.billingAndPaymentsThisMonth), to: '/billing', tone: 'money' },
       ];
     case RoleTypes.RIDER:
       if (!isRider(metrics)) return [];
       return [
-        { label: t('dashboard.metric.pendingAssignments'), value: count(metrics.pendingAssignments), to: '/assignments' },
-        { label: t('dashboard.metric.activeAssignments'), value: count(metrics.activeAssignments), to: '/assignments' },
-        { label: t('dashboard.metric.deliveriesThisMonth'), value: count(metrics.deliveriesThisMonth) },
-        { label: t('dashboard.metric.acceptanceRate'), value: percent(metrics.acceptanceRate) },
-        { label: t('dashboard.metric.totalEarnings'), value: money(metrics.totalEarnings) },
+        { label: t('dashboard.metric.pendingAssignments'), value: count(metrics.pendingAssignments), to: '/assignments', tone: 'ride' },
+        { label: t('dashboard.metric.activeAssignments'), value: count(metrics.activeAssignments), to: '/assignments', tone: 'ride' },
+        { label: t('dashboard.metric.deliveriesThisMonth'), value: count(metrics.deliveriesThisMonth), tone: 'ride' },
+        { label: t('dashboard.metric.acceptanceRate'), value: percent(metrics.acceptanceRate), tone: 'ride' },
+        { label: t('dashboard.metric.totalEarnings'), value: money(metrics.totalEarnings), tone: 'money' },
       ];
     case RoleTypes.CUSTOMER:
     default:
       if (!isCustomer(metrics)) return [];
       return [
-        { label: t('dashboard.metric.activeOrders'), value: count(metrics.activeOrders), to: `/orders?status=${ACTIVE_ORDER_STATUSES}` },
-        { label: t('dashboard.metric.completedOrders'), value: count(metrics.completedOrders), to: `/orders?status=${DONE_ORDER_STATUSES}` },
-        { label: t('dashboard.metric.totalSpent'), value: money(metrics.totalSpent) },
+        { label: t('dashboard.metric.activeOrders'), value: count(metrics.activeOrders), to: `/orders?status=${ACTIVE_ORDER_STATUSES}`, tone: 'send' },
+        { label: t('dashboard.metric.completedOrders'), value: count(metrics.completedOrders), to: `/orders?status=${DONE_ORDER_STATUSES}`, tone: 'send' },
+        { label: t('dashboard.metric.totalSpent'), value: money(metrics.totalSpent), tone: 'money' },
       ];
   }
 };

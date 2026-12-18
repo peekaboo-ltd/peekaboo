@@ -117,7 +117,7 @@ const RidersPage = () => {
     <InternalPage>
       <PageHeader title={t('nav.sidebar.performance')} />
 
-      <StatStrip
+      <StatStrip tone="ride"
         loading={isFetching}
         items={[
           { label: t('riderManagement.ridersFiltered'), value: formatNumbers(totalCount) || '0' },

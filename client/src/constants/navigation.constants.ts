@@ -1,3 +1,4 @@
+import type { AreaTone } from '@/lib/areaTone';
 import { RoleTypes } from '@/types/auth.type';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -30,12 +31,16 @@ export interface SidebarNav {
   path: string;
   icon: IconProp;
   roles: RoleTypes[];
+  /** Overrides the section's area, e.g. Billing under the company section is money. */
+  tone?: AreaTone;
 }
 
 export interface SidebarSection {
   key: string;
   /** Sections without a label sit at the top, e.g. Dashboard. */
   labelKey?: string;
+  /** The area this section belongs to; its icons sit on that area's tint. */
+  tone?: AreaTone;
   items: SidebarNav[];
 }
 
@@ -55,6 +60,7 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
   {
     key: 'operations',
     labelKey: 'nav.section.operations',
+    tone: 'send',
     items: [
       // Riders work from their assignments, so theirs comes first.
       { label: 'Assignments', labelKey: 'nav.sidebar.assignments', path: '/assignments', icon: faUserCheck, roles: [RIDER] },
@@ -66,6 +72,7 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
   {
     key: 'riders',
     labelKey: 'nav.section.riders',
+    tone: 'ride',
     items: [
       { label: 'Performance', labelKey: 'nav.sidebar.performance', path: '/riders', icon: faMotorcycle, roles: [ADMIN] },
       { label: 'Attendance', labelKey: 'nav.sidebar.attendance', path: '/riders/attendance', icon: faClipboardCheck, roles: [ADMIN] },
@@ -76,24 +83,27 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
   {
     key: 'businesses',
     labelKey: 'nav.section.businesses',
+    tone: 'business',
     items: [
       { label: 'Organizations', labelKey: 'nav.sidebar.organizations', path: '/organizations', icon: faBuilding, roles: [ADMIN] },
       { label: 'Plans', labelKey: 'nav.sidebar.plans', path: '/plans', icon: faTag, roles: [ADMIN] },
-      { label: 'Billing', labelKey: 'nav.sidebar.billing', path: '/billing', icon: faCreditCard, roles: [ADMIN] },
+      { label: 'Billing', labelKey: 'nav.sidebar.billing', path: '/billing', icon: faCreditCard, roles: [ADMIN], tone: 'money' },
     ],
   },
   {
     key: 'company',
     labelKey: 'nav.section.company',
+    tone: 'business',
     items: [
       { label: 'Team', labelKey: 'nav.sidebar.team', path: '/users', icon: faUserGroup, roles: [BUSINESS] },
-      { label: 'Billing', labelKey: 'nav.sidebar.billing', path: '/billing', icon: faCreditCard, roles: [BUSINESS] },
+      { label: 'Billing', labelKey: 'nav.sidebar.billing', path: '/billing', icon: faCreditCard, roles: [BUSINESS], tone: 'money' },
       { label: 'Settings', labelKey: 'nav.sidebar.settings', path: '/company', icon: faGear, roles: [BUSINESS] },
     ],
   },
   {
     key: 'finance',
     labelKey: 'nav.section.finance',
+    tone: 'money',
     items: [
       { label: 'Payments', labelKey: 'nav.sidebar.payments', path: '/payments', icon: faCreditCard, roles: [ADMIN] },
     ],

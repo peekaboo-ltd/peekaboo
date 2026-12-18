@@ -1,4 +1,5 @@
 import SeriesChart from '@/components/charts/SeriesChart';
+import type { AreaTone } from '@/lib/areaTone';
 import { Skeleton } from '@/components/ui/skeleton';
 import Select from '@/components/inputs/Select';
 import { Section } from '@/components/layout/InternalPage';
@@ -11,6 +12,14 @@ const METRIC_LABEL_KEYS: Record<string, string> = {
   REVENUE: 'dashboard.metric.totalRevenue',
   ACTIVE_USERS: 'dashboard.metric.activeUsers',
   DELIVERIES: 'dashboard.metric.deliveries',
+};
+
+/** The area each metric belongs to, which colours its chart. */
+const METRIC_TONES: Record<string, AreaTone> = {
+  ORDERS: 'send',
+  REVENUE: 'money',
+  ACTIVE_USERS: 'ride',
+  DELIVERIES: 'ride',
 };
 
 const compactFormat = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
@@ -57,6 +66,7 @@ const DashboardChart = ({ metric, onMetricChange, data, role, isLoading }: Dashb
             height={224}
             ariaLabel={label(metric)}
             formatValue={metric === 'REVENUE' ? compact : undefined}
+            tone={METRIC_TONES[metric]}
           />
         ) : (
           <p className="flex h-full items-center justify-center text-sm text-(--muted)">{t('dashboard.noData')}</p>

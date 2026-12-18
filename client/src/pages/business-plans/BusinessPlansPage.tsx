@@ -137,7 +137,7 @@ const BusinessPlansPage = () => {
         />
       </section>
 
-      <StatStrip
+      <StatStrip tone="business"
         loading={isFetching}
         items={[
           { label: t('businessPlans.total'), value: stats.total.toString() },

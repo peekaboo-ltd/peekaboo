@@ -98,7 +98,7 @@ const AdminBillingListPage = () => {
   return (
     <InternalPage>
       <PageHeader title={t('billing.title')} />
-      <StatStrip
+      <StatStrip tone="money"
         loading={organizations.isLoading || billings.isLoading}
         items={[
           { label: t('billing.businesses'), value: rows.length },

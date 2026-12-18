@@ -1,4 +1,5 @@
-import { statusLabel } from '@/components/inputs/statusTone';
+import { cn } from '@/lib/utils';
+import { getStatusTone, STATUS_TONE_FILL, statusLabel } from '@/components/inputs/statusTone';
 import { Link } from 'react-router-dom';
 import { Section } from '@/components/layout/InternalPage';
 import { useI18n } from '@/i18n/i18n';
@@ -38,7 +39,7 @@ const StatusBreakdown = ({ title, items, to }: { title: string; items: StatusSha
                 </span>
                 <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-(--surface)" aria-hidden>
                   <span
-                    className="block h-full rounded-full bg-(--ink)"
+                    className={cn('block h-full rounded-full', STATUS_TONE_FILL[getStatusTone(item.status)])}
                     style={{ width: `${max ? (item.percent / max) * 100 : 0}%` }}
                   />
                 </span>

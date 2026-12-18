@@ -1,3 +1,4 @@
+import { AREA_DOT, type AreaTone } from '@/lib/areaTone';
 import { Fragment, type ReactNode } from 'react';
 import { DetailPageSkeleton, InlineSkeleton } from '@/components/skeletons';
 import { Link } from 'react-router-dom';
@@ -183,6 +184,8 @@ export interface StatItem {
   to?: string;
   /** A second, quieter line under the number, e.g. the amount behind a count. */
   hint?: ReactNode;
+  /** The area this number belongs to, when it differs from the strip's. */
+  tone?: AreaTone;
 }
 
 /**
@@ -190,7 +193,18 @@ export interface StatItem {
  * `loading`, labels stay and each number is a placeholder, so a zero is never
  * shown for data that hasn't arrived.
  */
-export const StatStrip = ({ items, className, loading }: { items: StatItem[]; className?: string; loading?: boolean }) => (
+export const StatStrip = ({
+  items,
+  className,
+  loading,
+  tone,
+}: {
+  items: StatItem[];
+  className?: string;
+  loading?: boolean;
+  /** The area these numbers belong to: a small dot in its hue before each label. */
+  tone?: AreaTone;
+}) => (
   <dl
     aria-busy={loading || undefined}
     className={cn(
@@ -199,9 +213,13 @@ export const StatStrip = ({ items, className, loading }: { items: StatItem[]; cl
     )}
   >
     {items.map((item, index) => {
+      const itemTone = item.tone ?? tone;
       const body = (
         <>
-          <dt className="text-xs text-(--muted)">{item.label}</dt>
+          <dt className="flex items-center gap-1.5 text-xs text-(--muted)">
+            {itemTone ? <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', AREA_DOT[itemTone])} /> : null}
+            {item.label}
+          </dt>
           <dd className="type-metric mt-1 break-words">{loading ? <InlineSkeleton className="h-[1.1em] w-20" /> : item.value}</dd>
           {item.hint ? (
             <dd className="mt-0.5 text-xs text-(--muted)">{loading ? <InlineSkeleton className="w-14" /> : item.hint}</dd>

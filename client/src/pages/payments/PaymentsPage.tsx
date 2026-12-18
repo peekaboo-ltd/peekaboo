@@ -380,7 +380,7 @@ const PaymentsPage = () => {
           </p>
         )}
 
-        <StatStrip
+        <StatStrip tone="money"
           loading={statsLoading}
           items={[
             { label: t('payments.totalRevenue'), value: formatCurrency(stats?.totalRevenue || 0) },
